@@ -1091,7 +1091,7 @@ body.mappa-aperta{overflow:hidden}
     </article>
 
     <article class="card">
-      <div class="cardhead"><div><h2>Exit poll</h2></div><span class="cmeta">seggi su 350</span></div>
+      <div class="cardhead"><div><h2 id="exitTitolo">Exit poll</h2></div><span class="cmeta">seggi su 350</span></div>
       <p class="subcopy" id="exitSub">Dalle 20, alla chiusura delle urne nella Spagna peninsulare, le televisioni diffondono le prime stime dei seggi. Se un istituto indica un minimo e un massimo, mostriamo il valore centrale e, sotto, l’intervallo completo.</p>
       <div class="feedprog solo-red" id="boxStime"><div><b>Stime pubblicate dalla redazione</b><span id="statoStime">lettura di stime.json…</span></div></div>
       <div class="tablewrap" style="padding-top:4px"><table id="exitTable" class="conf"></table></div>
@@ -1232,7 +1232,7 @@ body.mappa-aperta{overflow:hidden}
     <div class="nota" id="progressNote">In Spagna spesso bastano poche ore per scrutinare oltre il 95% dei seggi elettorali. I risultati dei piccoli comuni rurali, in genere più favorevoli al PP, tendono ad arrivare per primi. Il voto di Madrid, Barcellona e delle altre grandi città pesa di più nelle fasi successive. I voti degli spagnoli residenti all’estero (CERA) vengono conteggiati nei giorni seguenti e possono cambiare l’assegnazione dell’ultimo seggio in alcune province.</div>
   </section>
 
-  <footer><span id="footSrc">Voti: Ministero dell’Interno · Exit poll: le fonti indicate in tabella</span><span id="footProxy" class="solo-red">—</span></footer>
+  <footer><span id="footSrc">Voti: Ministero dell’Interno · Exit poll e sondaggi delle 20: le fonti indicate in tabella</span><span id="footProxy" class="solo-red">—</span></footer>
 </section>
 
 <!-- ============================ TAB 2 — CARD ============================ -->
@@ -1543,8 +1543,11 @@ function exitDi(k) {
   const base = Object.fromEntries(Object.entries(seggi).map(([g, v]) => [g, Math.floor(v)]));
   const tot = sum(seggi), resto = Math.round(Math.min(tot, SEGGI)) - sum(base);
   Object.entries(seggi).map(([g, v]) => [g, v - Math.floor(v)]).sort((a, b) => b[1] - a[1]).slice(0, Math.max(0, resto)).forEach(([g]) => base[g]++);
-  return { k, tipo: 'exit', n: e.n || k, s: e.s || e.n || k, ora: e.ora || '', seggi: base, forc };
+  return { k, tipo: 'exit', n: e.n || k, s: e.s || e.n || k, ora: e.ora || '', seggi: base, forc, sond: !!e.sondaggio };
 }
+/* una stima con «sondaggio»: true in stime.json è il sondaggio diffuso alla chiusura dei seggi (come quello
+   di Sigma Dos per RTVE), non un exit poll: i testi lo chiamano così. exitCat: 'exit', 'sond' o 'misto' */
+const exitCat = L => { const n = L.filter(e => e.sond).length; return !n ? 'exit' : n === L.length ? 'sond' : 'misto'; };
 /* ---------- la proiezione dalla media dei sondaggi ----------
    La media nazionale (stime.json, campo «sondaggi», scritto da strumenti/sondaggi.py) si
    distribuisce sulle province con il voto del 2023, poi D'Hondt provincia per provincia:
@@ -1655,7 +1658,7 @@ function fonteAttiva(sel) {
   return F.find(x => x.tipo === 'stima') || F[0];
 }
 function nomeFonte(f, lungo) {
-  if (f.tipo === 'exit') return (lungo && !/exit poll/i.test(f.n) ? 'Exit poll ' : '') + f.n;
+  if (f.tipo === 'exit') return (lungo && !/exit poll/i.test(f.n) ? (f.sond ? 'Sondaggio ' : 'Exit poll ') : '') + f.n;
   if (f.tipo === 'scrutinio') return 'Scrutinio ' + alPct(f.frac);
   if (f.tipo === 'stima') return lungo ? 'Proiezione dalla media dei sondaggi' : f.n;
   if (f.tipo === 'proiez') return lungo ? 'Proiezione sui dati comunali · scrutinio ' + alPct(f.frac) : 'Proiezione ' + alPct(f.frac).replace(/^(al|allo|all’) /, '');
@@ -1732,7 +1735,7 @@ function renderKpi() {
     $('kAffMeta').textContent = ax ? affOraIT(ax[0]).replace(/^a/, 'A') + (ax[3] ? ' · Nel 2023 aveva votato il ' + affPct(ax[3]) + ' alla stessa ora.' : '') : 'Nel 2023 ha votato il 70,4% degli elettori residenti in Spagna.';
     $('kPrimo').textContent = '—'; $('kPrimoMeta').textContent = 'Nel 2023 il PP è arrivato primo con il 33,1%.';
   }
-  $('kFonte').textContent = f.tipo === 'scrutinio' ? 'Scrutinio' : f.tipo === 'exit' ? 'Exit poll' : f.tipo === 'stima' ? 'Sondaggi' : f.tipo === 'proiez' ? 'Proiezione' : f.n;
+  $('kFonte').textContent = f.tipo === 'scrutinio' ? 'Scrutinio' : f.tipo === 'exit' ? (f.sond ? 'Sondaggio delle 20' : 'Exit poll') : f.tipo === 'stima' ? 'Sondaggi' : f.tipo === 'proiez' ? 'Proiezione' : f.n;
   $('kFonteMeta').textContent = f.tipo === 'scrutinio' ? 'Seggi calcolati sui voti scrutinati · scrutinio ' + alPct(f.frac) : f.tipo === 'exit' ? f.n + (f.ora ? ', ore ' + f.ora : '') : f.tipo === 'manuale' ? 'inseriti dalla redazione' : f.tipo === 'stima' ? 'Stima basata sulla media dei sondaggi, in attesa degli exit poll' : f.tipo === 'proiez' ? 'sui dati comunali con lo scrutinio ' + alPct(f.frac) + ' · stima del risultato finale' : 'Seggi del Congresso uscente, in attesa dei primi risultati';
 }
 
@@ -1807,7 +1810,7 @@ function renderVerdetto() {
   const dD = MAGG - t.D;
   const titolo = t.D >= MAGG ? 'Il blocco di PP e Vox a ' + t.D + ' seggi: maggioranza assoluta' : 'Il blocco di PP e Vox a ' + t.D + ' seggi: ' + (dD === 1 ? 'ne manca uno' : 'ne mancano ' + dD) + ' per la maggioranza';
   const pp = f.seggi.PP || 0, vox = f.seggi.VOX || 0, psoe = f.seggi.PSOE || 0;
-  const chi = f.tipo === 'scrutinio' || f.tipo === 'manuale' ? 'Il riparto assegna' : f.tipo === 'exit' ? (PROVA ? 'La stima di prova assegna' : 'L’exit poll assegna') : 'La proiezione assegna';
+  const chi = f.tipo === 'scrutinio' || f.tipo === 'manuale' ? 'Il riparto assegna' : f.tipo === 'exit' ? (PROVA ? 'La stima di prova assegna' : f.sond ? 'Il sondaggio assegna' : 'L’exit poll assegna') : 'La proiezione assegna';
   let det = chi + ' <b>' + pp + '</b> seggi al PP, <b>' + vox + '</b> a Vox e <b>' + psoe + '</b> al PSOE. ';
   det += 'Con gli alleati, il PSOE arriva a <b>' + t.S + '</b> seggi.' + (t.N ? ' Con l’appoggio di Junts, PNV e Coalizione canaria salirebbe a <b>' + (t.S + t.N) + '</b>.' : '') + ' ';
   if (t.D < MAGG && t.D + t.N >= MAGG) det += 'Anche il blocco di PP e Vox potrebbe raggiungere la maggioranza con i loro voti. Tutti e tre hanno finora escluso un’intesa che comprenda Vox.';
@@ -1931,7 +1934,7 @@ function renderEmiciclo() {
   else if (f.tipo === 'proiez') m = 'Stima dei seggi basata sui risultati comunali disponibili ' + alPct(f.frac) + ' dello scrutinio. Qui trovi i valori centrali. Gli intervalli sono nel riquadro “La proiezione a fine spoglio”. ';
   else if (f.tipo === 'stima') m = 'Stima dei seggi basata sulla media dei sondaggi e calcolata provincia per provincia. Qui trovi i valori centrali. Gli intervalli sono nel riquadro “Che cosa indicano i sondaggi”. ';
   else m = 'Composizione del Congresso eletto il 23 luglio 2023. ';
-  m += 'In modalità automatica il grafico mostra prima la stima basata sui sondaggi, poi gli exit poll. Dal 15% dello scrutinio può mostrare la proiezione basata sui risultati comunali, se l’ordine in cui sono arrivati i dati supera il controllo di affidabilità. Dal 90% mostra i seggi calcolati sui voti scrutinati. Il blocco “PP e Vox” comprende anche UPN. Con il PSOE sono raggruppati Frente Amplio, Podemos, Front Valencià, Adelante Andalucía, ERC, Bildu e BNG. Junts, PNV e Coalizione canaria formano la voce “Nazionalisti di centro”.';
+  m += 'In modalità automatica il grafico mostra prima la stima basata sui sondaggi, poi gli exit poll o i sondaggi delle 20. Dal 15% dello scrutinio può mostrare la proiezione basata sui risultati comunali, se l’ordine in cui sono arrivati i dati supera il controllo di affidabilità. Dal 90% mostra i seggi calcolati sui voti scrutinati. Il blocco “PP e Vox” comprende anche UPN. Con il PSOE sono raggruppati Frente Amplio, Podemos, Front Valencià, Adelante Andalucía, ERC, Bildu e BNG. Junts, PNV e Coalizione canaria formano la voce “Nazionalisti di centro”.';
   $('seatMethod').textContent = m;
 }
 function applicaFiltro() {
@@ -1949,6 +1952,7 @@ function applicaFiltro() {
 /* ---------- exit poll ---------- */
 function renderExit() {
   const ex = EXIT_ORDINE().map(exitDi).filter(Boolean);
+  $('exitTitolo').textContent = { exit: 'Exit poll', sond: 'Sondaggi delle 20', misto: 'Exit poll e sondaggi' }[ex.length ? exitCat(ex) : 'exit'];
   $('statoStime').textContent = S.stime.aggiornato ? 'stime.json aggiornato alle ' + String(S.stime.aggiornato).replace(' · exit poll da ', ' · Fonte degli exit poll: ') + (ex.length ? ' · ' + ex.length + ' exit poll' : ' · nessun exit poll') : 'stime.json: nessun exit poll ancora';
   if (!ex.length) {
     $('exitTable').innerHTML = '<tbody><tr><td class="attesa" style="text-align:left;padding:14px 18px;color:var(--t3);white-space:normal">Le prime stime sono attese dalle 20. Nel 2023 alcune sovrastimarono i seggi del PP e attribuirono a PP e Vox una maggioranza che non emerse dallo scrutinio.</td></tr></tbody>';
@@ -4455,7 +4459,7 @@ function testoCondivisione() {
   const f = fonteAttiva();
   if (f.tipo === 'base') return 'Spagna, elezioni generali del 29 novembre: lo spoglio in diretta, con i 350 seggi, gli exit poll e la mappa delle province';
   const t = totBlocchi(f);
-  const chi = f.tipo === 'scrutinio' ? (f.frac >= 1 ? 'scrutinio concluso' : 'scrutinio ' + alPct(f.frac)) : f.tipo === 'exit' ? 'exit poll ' + f.n : 'seggi';
+  const chi = f.tipo === 'scrutinio' ? (f.frac >= 1 ? 'scrutinio concluso' : 'scrutinio ' + alPct(f.frac)) : f.tipo === 'exit' ? (f.sond ? 'sondaggio ' : 'exit poll ') + f.n : 'seggi';
   return 'Spagna, ' + chi + ': PP e Vox a ' + t.D + ' seggi su 350 (maggioranza a 176), PSOE e alleati a ' + t.S + '. Lo spoglio in diretta';
 }
 function linkSocial(rete) {
@@ -4663,7 +4667,7 @@ window.CARD = (function () {
     return { f, D, t, conVoti, scr, scrF, ex: EXIT_ORDINE().map(exitDi).filter(Boolean), bil: bilici(), ambito: g('ambito').value, data: g('dataFonte').value };
   }
   const fonteMin = s => 'Fonte: Ministero dell’Interno, dati provvisori (' + s.data + ')';
-  const nomeF = f => f.tipo === 'scrutinio' ? 'Seggi sui voti scrutinati ' + alPct(f.frac) : f.tipo === 'exit' ? 'Seggi stimati da ' + (/exit poll/i.test(f.n) ? f.n : 'exit poll ' + f.n) : f.tipo === 'proiez' ? 'Seggi stimati dalla proiezione sui dati comunali' : f.tipo === 'stima' ? 'Seggi stimati dalla media dei sondaggi' : f.tipo === 'manuale' ? 'Seggi inseriti dalla redazione' : 'Seggi del Congresso uscente';
+  const nomeF = f => f.tipo === 'scrutinio' ? 'Seggi sui voti scrutinati ' + alPct(f.frac) : f.tipo === 'exit' ? (f.sond ? 'Seggi stimati dal sondaggio ' + f.n : 'Seggi stimati da ' + (/exit poll/i.test(f.n) ? f.n : 'exit poll ' + f.n)) : f.tipo === 'proiez' ? 'Seggi stimati dalla proiezione sui dati comunali' : f.tipo === 'stima' ? 'Seggi stimati dalla media dei sondaggi' : f.tipo === 'manuale' ? 'Seggi inseriti dalla redazione' : 'Seggi del Congresso uscente';
 
   /* ---------- 1 · i seggi ---------- */
   function card1(x, s) {
@@ -4817,7 +4821,8 @@ window.CARD = (function () {
   }
   /* ---------- 5 · gli exit poll ---------- */
   function card5(x, s) {
-    const z = cornice(x, { badge: 'EXIT POLL', kicker: s.ambito, title: titolo('c5', s), sub: 'Seggi stimati alla chiusura delle urne · maggioranza a 176', fonte: 'Fonti: ' + s.ex.map(e => e.n).join(', ') });
+    const cat = exitCat(s.ex);
+    const z = cornice(x, { badge: cat === 'sond' ? 'SONDAGGIO DELLE 20' : cat === 'misto' ? 'EXIT POLL E SONDAGGI' : 'EXIT POLL', kicker: s.ambito, title: titolo('c5', s), sub: 'Seggi stimati alla chiusura delle urne · maggioranza a 176', fonte: 'Fonti: ' + s.ex.map(e => e.n).join(', ') });
     if (!s.ex.length) return attesa(x, z, 'Gli exit poll arrivano alle 20');
     const ex = s.ex.slice(0, formato === 'ig' ? 3 : 4), gs = [...new Set(ex.flatMap(e => Object.keys(e.seggi)))].sort((a, b) => (B23.gs[b] || 0) - (B23.gs[a] || 0)).slice(0, 9);
     const righeT = gs.length + 2, h = (z.y1 - z.y0) / (righeT + .5), x0 = z.M + 280, cw = (z.Wd - z.M - x0) / ex.length, fz = Math.min(28, h * .5);
@@ -4993,7 +4998,7 @@ window.CARD = (function () {
   const Il = g => { const t = IL(g); return t.charAt(0).toUpperCase() + t.slice(1); };
   const elencoE = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1] : a.join('');
   /* il nome di un exit poll di prova, «Prova A · exit poll simulato», nei post diventa «exit poll simulato A» */
-  const nomeExit = f => { const m = /^Prova (\S+) · (exit poll .*)$/.exec(f.n); return m ? m[2] + ' ' + m[1] : /exit poll/i.test(f.n) ? f.n : 'exit poll ' + (f.s || f.n); };
+  const nomeExit = f => { const m = /^Prova (\S+) · (exit poll .*)$/.exec(f.n); return m ? m[2] + ' ' + m[1] : /exit poll/i.test(f.n) ? f.n : (f.sond ? 'sondaggio ' : 'exit poll ') + (f.s || f.n); };
 
   /* ---------- 10 · il Senato ---------- */
   function card10(x, s) {
@@ -5142,13 +5147,13 @@ window.CARD = (function () {
 
   /* ---------- titoli e testi ---------- */
   function autoTitolo(id, s) {
-    if (id === 'c1') { if (s.f.tipo === 'base') return 'Il Congresso uscente: il blocco di PP e Vox a ' + s.t.D + ' seggi'; const certo = s.f.tipo === 'scrutinio' || s.f.tipo === 'manuale'; if (certo) return s.t.D >= MAGG ? 'Il blocco di PP e Vox ha la maggioranza con ' + s.t.D + ' seggi su 350' : 'Il blocco di PP e Vox si ferma a ' + s.t.D + ' seggi: la maggioranza è a 176'; const sec = s.f.tipo === 'exit' ? (PROVA ? 'Secondo l’exit poll di prova' : 'Secondo l’exit poll ' + (s.f.s || s.f.n)) : s.f.tipo === 'proiez' ? 'Secondo la proiezione' : 'Secondo i sondaggi'; return sec + ', PP e Vox ' + (s.t.D >= MAGG ? 'avrebbero la maggioranza: ' + s.t.D + ' seggi' : 'si fermerebbero a ' + s.t.D + ' seggi su 176'); }
+    if (id === 'c1') { if (s.f.tipo === 'base') return 'Il Congresso uscente: il blocco di PP e Vox a ' + s.t.D + ' seggi'; const certo = s.f.tipo === 'scrutinio' || s.f.tipo === 'manuale'; if (certo) return s.t.D >= MAGG ? 'Il blocco di PP e Vox ha la maggioranza con ' + s.t.D + ' seggi su 350' : 'Il blocco di PP e Vox si ferma a ' + s.t.D + ' seggi: la maggioranza è a 176'; const sec = s.f.tipo === 'exit' ? (PROVA ? 'Secondo l’exit poll di prova' : (s.f.sond ? 'Secondo il sondaggio ' : 'Secondo l’exit poll ') + (s.f.s || s.f.n)) : s.f.tipo === 'proiez' ? 'Secondo la proiezione' : 'Secondo i sondaggi'; return sec + ', PP e Vox ' + (s.t.D >= MAGG ? 'avrebbero la maggioranza: ' + s.t.D + ' seggi' : 'si fermerebbero a ' + s.t.D + ' seggi su 176'); }
     if (id === 'c2') { if (!s.conVoti) return 'Il voto in Spagna, partito per partito'; const o = Object.entries(s.D.gv).sort((a, b) => b[1] - a[1]); return Il(o[0][0]) + ' è il primo partito con il ' + nf(o[0][1] / s.D.naz.validi * 100, 1) + '%. ' + Il(o[1][0]) + ' ottiene il ' + nf(o[1][1] / s.D.naz.validi * 100, 1) + '%'; }
     if (id === 'c3') return 'Il partito più votato in ogni circoscrizione';
     if (id === 'c17') return 'Il partito più votato in ogni comunità autonoma';
     if (id === 'c16') return affTitolo16();
     if (id === 'c4') { const n = s.bil.filter(b => b.manca < 1000).length; return n ? 'Per ' + n + (n === 1 ? ' seggio' : ' seggi') + ' il margine è inferiore a mille voti' : 'L’ultimo seggio, provincia per provincia'; }
-    if (id === 'c5') { if (!s.ex.length) return 'Gli exit poll'; const v = s.ex.map(e => totBlocchi(e).D), a = Math.min(...v), b = Math.max(...v); return (s.ex.length === 1 ? 'L’exit poll assegna' : 'Gli exit poll assegnano') + ' al blocco di PP e Vox ' + (a === b ? a : 'tra ' + a + ' e ' + b) + ' seggi'; }
+    if (id === 'c5') { if (!s.ex.length) return 'Gli exit poll'; const v = s.ex.map(e => totBlocchi(e).D), a = Math.min(...v), b = Math.max(...v), cat = exitCat(s.ex); return (s.ex.length === 1 ? (cat === 'sond' ? 'Il sondaggio delle 20 assegna' : 'L’exit poll assegna') : cat === 'sond' ? 'I sondaggi delle 20 assegnano' : cat === 'misto' ? 'Exit poll e sondaggi assegnano' : 'Gli exit poll assegnano') + ' al blocco di PP e Vox ' + (a === b ? a : 'tra ' + a + ' e ' + b) + ' seggi'; }
     if (id === 'c6') { const u = TR.p[TR.p.length - 1], k = TR.vista, V = trVista(k), chi = k === 'D' ? 'il blocco di PP e Vox' : k === 'S' ? 'il PSOE con gli alleati' : IL(k); if (!u) return 'Lo scrutinio, aggiornamento dopo aggiornamento'; return u.p ? 'Secondo la proiezione, ' + chi + ' avrebbe ' + u.p[k] + ' seggi' + (u.a[k] !== u.b[k] ? ', tra ' + u.a[k] + ' e ' + u.b[k] : '') : (u.r ? 'Con i voti scrutinati, ' + chi + ' arriva a ' + u.r[k] + ' seggi' : 'Lo scrutinio, aggiornamento dopo aggiornamento'); }
     if (id === 'c7') { const t = flPassaggio(flStima()); return t ? 'Secondo la stima, ' + t.n + ' elettori ' + FL_DI[t.j] + ' su 100 sono passati ' + FL_AL[t.k] : 'Da dove vengono i voti'; }
     if (id === 'c8') return affTitolo8();
@@ -5169,7 +5174,7 @@ window.CARD = (function () {
     if (id === 'c17') return '🗺️ Spagna, la mappa mostra il partito più votato nelle 17 comunità autonome e a Ceuta e Melilla.' + tag + u;
     if (id === 'c16') { const L = affCcaaLista(); if (!L) return ''; const f = o => o.n + ' ' + segno(o.p - o.p23); return '🗳️ Spagna, l’affluenza ' + affNome(L.h) + ' nelle comunità autonome rispetto al 2023: ' + L.v.slice(0, 3).map(f).join(', ') + ' punti. In coda ' + f(L.v[L.v.length - 1]) + '.' + tag + u; }
     if (id === 'c4') { const b = s.bil[0]; return '⚖️ ' + (b ? 'A ' + b.n + ' ' + AL(b.b.g) + ' servirebbero ' + nf(b.manca) + ' voti in più per ottenere l’ultimo seggio, che con i voti scrutinati va ' + AL(b.a.g) + '.' : 'Spagna, i seggi in bilico circoscrizione per circoscrizione.') + tag + u; }
-    if (id === 'c5') return '📊 Spagna, i seggi attribuiti al blocco di PP e Vox ' + (s.ex.length === 1 ? 'nell’exit poll' : 'nei diversi exit poll') + '. ' + s.ex.map(e => e.s + ' ' + totBlocchi(e).D).join(', ') + '. Per la maggioranza assoluta ne servono 176.' + tag + u;
+    if (id === 'c5') return '📊 Spagna, i seggi attribuiti al blocco di PP e Vox ' + (s.ex.length === 1 ? (exitCat(s.ex) === 'sond' ? 'nel sondaggio delle 20' : 'nell’exit poll') : exitCat(s.ex) === 'sond' ? 'nei sondaggi delle 20' : exitCat(s.ex) === 'misto' ? 'negli exit poll e nei sondaggi delle 20' : 'nei diversi exit poll') + '. ' + s.ex.map(e => e.s + ' ' + totBlocchi(e).D).join(', ') + '. Per la maggioranza assoluta ne servono 176.' + tag + u;
     if (id === 'c6') { const u = TR.p[TR.p.length - 1], k = TR.vista, V = trVista(k), chi = k === 'D' ? 'il blocco di PP e Vox' : k === 'S' ? 'il PSOE con gli alleati' : IL(k); if (!u) return ''; return '📈 Spagna, ' + (u.p ? s.scrF + ' la proiezione assegna ' + u.p[k] + ' seggi ' + (k === 'D' ? 'al blocco di PP e Vox' : V.a) + (u.a[k] !== u.b[k] ? ' (intervallo ' + u.a[k] + '–' + u.b[k] + ')' : '') : u.r ? s.scrF + ' ' + chi + ' arriva a ' + u.r[k] + ' seggi' : 'lo scrutinio è appena cominciato') + (V.magg ? '. La maggioranza assoluta è a 176.' : '.') + tag + u_; }
     if (id === 'c7') { const E = flStima(), t = flPassaggio(E); return '🔀 Spagna, come è cambiato il voto dal ' + (E ? E.a0 : '2023') + '? ' + (t ? 'Secondo la stima della redazione, basata sui comuni già scrutinati, circa ' + t.n + ' elettori ' + FL_DI[t.j] + ' su 100 sono passati ' + FL_AL[t.k] + '.' : 'La stima della redazione sui comuni già scrutinati.') + tag + u_; }
     if (id === 'c8') {

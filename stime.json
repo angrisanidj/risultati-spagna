@@ -1,6 +1,56 @@
 {
-  "aggiornato": "",
-  "exit": {},
+  "aggiornato": "20:00 · exit poll da Sigma Dos per RTVE e FORTA",
+  "exit": {
+    "rtve-sigmados": {
+      "n": "Sigma Dos per RTVE e FORTA",
+      "s": "Sigma Dos",
+      "ora": "20:00",
+      "sondaggio": true,
+      "seggi": {
+        "PP": [
+          129,
+          134
+        ],
+        "PSOE": [
+          119,
+          124
+        ],
+        "VOX": [
+          44,
+          48
+        ],
+        "FA": [
+          10,
+          11
+        ],
+        "ERC": [
+          9,
+          10
+        ],
+        "BILDU": [
+          7,
+          8
+        ],
+        "AA": [
+          4,
+          5
+        ],
+        "JUNTS": [
+          4,
+          5
+        ],
+        "FV": 4,
+        "PNV": [
+          2,
+          3
+        ],
+        "BNG": 2,
+        "UPN": 2,
+        "UPC": 1,
+        "CC": 1
+      }
+    }
+  },
   "sondaggi": {
     "letto": "2026-11-28T16:15Z",
     "ultimo": "2026-11-27",

@@ -871,6 +871,11 @@ footer a{color:var(--t2)}
 /* i comuni */
 .mapwrap{position:relative}
 .mapwrap .mapback{left:8px;bottom:8px}
+/* prima dei dati la mappa mostra il 2023: lo dice un cartello ben visibile in alto a sinistra */
+.map2023{position:relative;margin:0 56px 8px 0;background:rgba(242,193,78,.12);border:1px solid rgba(242,193,78,.55);border-radius:var(--r-s);padding:7px 11px;color:#f2c14e;font-size:13px;line-height:1.35}
+.map2023 b{display:block;font-weight:700;color:#f6d57f}
+.map2023 span{display:block;color:#e9cf8d;font-size:12px}
+.map2023.hidden{display:none}
 .mapcarico{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--t2);font-size:13px;background:rgba(19,12,14,.6)}
 #comCanvas{display:block;width:100%;height:auto;max-width:820px;margin:0 auto;touch-action:none;cursor:pointer;-webkit-user-select:none;user-select:none}
 #comCanvas.zoom{touch-action:none}
@@ -1167,6 +1172,7 @@ footer a{color:var(--t2)}
     <div class="mapgrid">
       <div>
         <div class="mapwrap">
+          <div id="map2023" class="map2023 hidden"><b>Voto del 23 luglio 2023</b><span>I risultati di oggi arrivano dalle 21</span></div>
           <svg id="provMap" role="img" aria-label="Mappa delle province spagnole"></svg>
           <canvas id="comCanvas" class="hidden" role="img" aria-label="Mappa dei comuni spagnoli"></canvas>
           <span id="comHint" class="maphint hidden"></span>
@@ -3119,19 +3125,21 @@ function renderMappa() {
     coloriComuni();
     $('mapPill').textContent = liv === 'com23' ? 'voto del 23 luglio 2023' : S.mapMode === 'aff' ? (() => { const cp = affCopertura(affMomentoMappa()); return 'affluenza ' + affNome(affMomentoMappa()) + ' · ' + nf(cp.rep) + ' comuni su ' + nf(cp.tot || 8131); })() : COM.conVoti ? nf(COM.conVoti) + ' comuni su 8.131 con voti' : 'In attesa dei risultati comunali';
     $('mapTitolo').textContent = 'La mappa dei comuni';
+    $('map2023').classList.add('hidden');
     aggiornaZoom(); ridisegna();
   } else {
     document.querySelectorAll('#provMap path[data-c]').forEach(p => { p.style.fill = filtroPrimoAttivo() && primoCirc(p.dataset.c) !== S.filtroPrimo ? COL_SPENTO : coloreCirc(p.dataset.c); p.classList.toggle('sel', p.dataset.c === S.sel); });
     const ps = S.sel && $('provMap').querySelector('path[data-c="' + S.sel + '"]');
     $('evSel').setAttribute('d', ps ? ps.getAttribute('d') : '');
     $('mapPill').textContent = D && D.conVoti ? D.conVoti + ' circoscrizioni su 52 con voti' : mappa2023() ? 'voto del 23 luglio 2023' : 'in attesa';
+    $('map2023').classList.toggle('hidden', !mappa2023());
     $('mapTitolo').textContent = 'La mappa delle province';
     aggiornaZoom();
   }
   $('provMap').classList.toggle('hassel', voluta === 'prov' && !!S.sel);
   $('mapSub').textContent = voluta === 'com'
     ? (liv === 'com23' ? 'Il voto del 2023 in ognuno degli 8.131 comuni. ' : ciSonoComuniLive() ? 'La mappa mostra i comuni per cui sono disponibili i primi risultati. In grigio quelli ancora in attesa. ' : 'I risultati dei comuni compaiono man mano che il Ministero li pubblica. Nel frattempo puoi consultare il voto del 2023 nella scheda accanto. ') + 'Seleziona un comune sulla mappa o cercalo per nome. La mappa ingrandisce la provincia e mostra i risultati. Usa due dita per aumentare lo zoom.'
-    : 'Ogni provincia forma una circoscrizione. A queste si aggiungono Ceuta e Melilla. Le Canarie sono nel riquadro in basso a sinistra. Seleziona una circoscrizione per vedere i voti, i seggi e la lista a cui andrebbe l’ultimo seggio.';
+    : (mappa2023() ? 'Fino ai primi risultati la mappa mostra il voto del 2023. ' : '') + 'Ogni provincia forma una circoscrizione. A queste si aggiungono Ceuta e Melilla. Le Canarie sono nel riquadro in basso a sinistra. Seleziona una circoscrizione per vedere i voti, i seggi e la lista a cui andrebbe l’ultimo seggio.';
   if (matchMedia('(pointer: coarse)').matches) $('mapSub').textContent += voluta === 'com' ? ' Trascina la mappa con un dito per spostarla. Per scorrere la pagina, tocca al di fuori della mappa.' : ' Trascina con un dito per spostarti sulla mappa. Usa due dita per ingrandire. Per scorrere la pagina, tocca fuori dalla mappa.';
   $('mapNote').textContent = voluta === 'com'
     ? 'Confini dei comuni: IGN, nella versione di es-atlas (MIT). Voto 2023 per comune: Ministero dell’Interno, senza il voto dall’estero, che si conta solo per provincia. ' + (COM.errore && liv === 'com' ? 'Risultati comunali disponibili: ' + COM.errore + '.' : '')
@@ -3208,7 +3216,7 @@ function renderDettaglio() {
   const x = S.D && S.D.circ[c], b = B23.circ[c], nome = CIRC[c][0];
   let h = '<div class="dh"><h3>' + esc(nome) + '</h3><span class="muted" style="font-size:12px">' + esc(CIRC[c][3]) + ' · ' + seggiCirc(c) + (seggiCirc(c) === 1 ? ' seggio' : ' seggi') + (CIRC[c][1] !== CIRC[c][2] && !PROVA ? ' (' + CIRC[c][2] + ' nel 2023)' : '') + '</span></div>';
   if (!x || x.vuota || !x.validi) {
-    h += '<div class="dm">Nessun voto contato. Nel 2023: ' + Object.entries(b.seg).sort((a, z) => z[1] - a[1]).map(([g, n]) => nomeBreve(infoG(g)) + ' ' + n).join(', ') + '.</div>';
+    h += '<div class="dm">In attesa dei primi risultati. Nel 2023: ' + Object.entries(b.seg).sort((a, z) => z[1] - a[1]).map(([g, n]) => nomeBreve(infoG(g)) + ' ' + n).join(', ') + '.</div>';
     box.innerHTML = h + affRigaProv(c) + senatoProv(c); return;
   }
   h += '<div class="dm">Scrutinio ' + pctScr(x.frac) + ' · ' + nf(x.validi) + ' voti validi' + (x.censoEsc ? ' · affluenza ' + pct(x.votanti / x.censoEsc) : '') + ' · soglia ' + nf(Math.ceil(x.D.min)) + ' voti</div>';

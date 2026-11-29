@@ -868,6 +868,7 @@ footer a{color:var(--t2)}
     <article class="kpi"><span>Fonte dell’emiciclo</span><strong id="kFonte">Congresso 2023</strong><small id="kFonteMeta">composizione uscente fino ai primi dati</small></article>
   </section>
 
+  <div id="alert" class="alert hidden"></div>
   <section id="verdetto" class="verdetto"></section>
 
   <section class="card hidden" id="affCard" style="margin-bottom:14px">
@@ -919,9 +920,8 @@ footer a{color:var(--t2)}
     <p class="methodnote" id="sondNota"></p>
   </section>
 
-  <div id="alert" class="alert hidden"></div>
 
-  <section class="card" style="margin-bottom:14px">
+  <section class="card" id="natCard" style="margin-bottom:14px">
     <div class="cardhead">
       <div><h2>Voto nazionale</h2></div>
       <div style="display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end">
@@ -941,7 +941,7 @@ footer a{color:var(--t2)}
     <div class="manual-actions"><button id="applyManual" class="primary">Applica i seggi</button><button id="clearManual" class="sm">Rimuovi i seggi manuali</button></div>
   </section>
 
-  <section class="main-grid">
+  <section class="main-grid" id="mainGrid">
     <article class="card">
       <div class="cardhead">
         <div><h2>I 350 seggi</h2></div>
@@ -983,7 +983,7 @@ footer a{color:var(--t2)}
     <p class="methodnote" id="simNota"></p>
   </section>
 
-  <section class="card" style="margin-bottom:14px">
+  <section class="card" id="barreCard" style="margin-bottom:14px">
     <div class="cardhead">
       <h2>Il voto, partito per partito</h2>
       <span class="cmeta" id="barsKicker">In attesa</span>
@@ -1016,7 +1016,7 @@ footer a{color:var(--t2)}
     <p class="methodnote" id="senNota"></p>
   </section>
 
-  <section class="card" style="margin-bottom:14px">
+  <section class="card" id="mappaCard" style="margin-bottom:14px">
     <div class="cardhead">
       <div><h2 id="mapTitolo">La mappa delle province</h2></div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end">
@@ -1056,7 +1056,7 @@ footer a{color:var(--t2)}
     <p class="methodnote" id="mapNote"></p>
   </section>
 
-  <section class="card" style="margin-bottom:14px">
+  <section class="card" id="scrCard" style="margin-bottom:14px">
     <div class="cardhead"><div><h2>Stato dello scrutinio</h2></div><span class="cmeta" id="progPill">—</span></div>
     <div class="progress"><span id="progressBar"></span></div>
     <div class="progresslabels"><span id="progressText">In attesa dei dati del Ministero</span><span id="progressPct" class="mono">—</span></div>
@@ -1478,9 +1478,10 @@ function fonteAttiva(sel) {
   if (want !== 'auto') { const f = F.find(x => x.k === want); if (f) return f; }
   const man = F.find(x => x.k === 'manuale'); if (man) return man;
   const scr = F.find(x => x.k === 'scrutinio');
-  /* a spoglio quasi finito i voti contati; prima la proiezione dello spoglio, dal 10% dei seggi
-     elettorali e solo se ha superato il controllo sull'ordine di arrivo; senza, i voti contati dal 40% */
-  if (scr && scr.frac >= 0.97) return scr;
+  /* verso la fine dello spoglio (dal 90%) i voti contati; prima la proiezione dello spoglio, dal 15%
+     dei seggi elettorali e solo se ha superato il controllo sull'ordine di arrivo; senza, i voti contati
+     dal 40% */
+  if (scr && scr.frac >= FINE_SPOGLIO) return scr;
   const pz = F.find(x => x.tipo === 'proiez'); if (pz && proiezioneNeiTitoli()) return pz;
   if (scr && scr.frac >= AUTO_SCRUTINIO) return scr;
   const ex = F.find(x => x.tipo === 'exit'); if (ex) return ex;
@@ -1503,8 +1504,37 @@ function totBlocchi(f) {
 /* =====================================================================
    4 · DISEGNO
    ===================================================================== */
+/* L'ordine dei blocchi segue la fase della serata: nella giornata conta l'affluenza, dalle 20 gli
+   exit poll, dai primi voti contati lo spoglio. I blocchi si spostano interi e solo quando la fase
+   cambia, così chi legge non vede la pagina saltare a ogni aggiornamento. */
+/* dal 90% dello scrutinio il risultato reale va sopra (verdetto, emiciclo, voto nazionale) e la
+   proiezione sotto: il backtest all'80% sbaglia già meno di un seggio su PP+Vox con i soli voti contati */
+const FINE_SPOGLIO = 0.90;
+const ORDINE_FASI = {
+  giornata: ['affCard', 'verdetto', 'sondCard', 'proiezCard', 'trCard', 'natCard', 'manualPanel', 'mainGrid', 'bilicoCard', 'simCard', 'barreCard', 'flCard', 'senCard', 'mappaCard', 'scrCard'],
+  exit: ['verdetto', 'mainGrid', 'natCard', 'manualPanel', 'affCard', 'sondCard', 'proiezCard', 'trCard', 'bilicoCard', 'simCard', 'barreCard', 'flCard', 'senCard', 'mappaCard', 'scrCard'],
+  spoglio: ['verdetto', 'proiezCard', 'trCard', 'natCard', 'manualPanel', 'mainGrid', 'bilicoCard', 'barreCard', 'flCard', 'mappaCard', 'senCard', 'affCard', 'sondCard', 'simCard', 'scrCard'],
+  fine: ['verdetto', 'natCard', 'manualPanel', 'mainGrid', 'proiezCard', 'trCard', 'bilicoCard', 'barreCard', 'flCard', 'mappaCard', 'senCard', 'affCard', 'sondCard', 'simCard', 'scrCard']
+};
+let FASE_ORDINE = null;
+function faseSerata() {
+  if (S.D && S.D.naz.validi > 0) return S.D.naz.frac >= FINE_SPOGLIO ? 'fine' : 'spoglio';
+  return EXIT_ORDINE().map(exitDi).filter(Boolean).length ? 'exit' : 'giornata';
+}
+function ordinaBlocchi() {
+  const f = PARAM.get('fase') || faseSerata();   /* ?fase=… solo per vedere un ordine in prova */
+  if (f === FASE_ORDINE || !ORDINE_FASI[f]) return;
+  FASE_ORDINE = f;
+  const dopo = $('alert'), padre = dopo && dopo.parentNode;
+  if (!padre) return;
+  let rif = dopo;
+  for (const id of ORDINE_FASI[f]) { const el = $(id); if (el) { padre.insertBefore(el, rif.nextSibling); rif = el; } }
+  document.body.dataset.fase = f;
+}
+
 function render() {
   S.D = elabora(S.dati);
+  ordinaBlocchi();
   renderKpi(); renderVerdetto(); renderTabella(); renderEmiciclo(); renderExit(); renderBilico();
   renderAffluenza(); renderProiezione(); registraTraccia(); renderTraccia(); renderFlussi(); renderSondaggi(); renderSimulatore(); renderBarre(); renderSenato(); renderMappa(); renderScrutinio();
   if (window.CARD) window.CARD.segnaSporco();
@@ -1545,7 +1575,7 @@ function barraMaggioranza(t) {
    maggioranza, a destra la maggioranza; la forchetta all'80% e al 95% delle simulazioni, la
    proiezione (linea bianca) e i seggi dei voti contati (segno giallo). Sulla linea del PSOE un
    cerchio segna dove arriva con i nazionalisti di centro (Junts, PNV, CC), come nel 2023. Si
-   vedono dal 10% dello scrutinio, con il riquadro della proiezione; prima un rigo dice quando
+   vedono dal 15% dello scrutinio, con il riquadro della proiezione; prima un rigo dice quando
    partono. */
 let VP_STRETTO = null;
 function lineaProiezione() {
@@ -1553,7 +1583,7 @@ function lineaProiezione() {
   const tit = '<h4>Proiezione del risultato finale</h4>';
   if (!proiezioneValida()) {
     if (D.naz.frac >= 0.999) return '';
-    return '<div class="vproj">' + tit + '<div class="vpt">' + (D.naz.frac < PROIEZ_RIQUADRO ? 'Parte dal 10% dello scrutinio (ora ' + pctScr(D.naz.frac) + '): prima è troppo incerta.' : 'In attesa dei dati dei comuni.') + '</div></div>';
+    return '<div class="vproj">' + tit + '<div class="vpt">' + (D.naz.frac < PROIEZ_RIQUADRO ? 'Parte dal 15% dello scrutinio (ora ' + pctScr(D.naz.frac) + '): prima è troppo incerta.' : 'In attesa dei dati dei comuni.') + '</div></div>';
   }
   const R = PROIEZ.R, B = blocchiProiezione(R), t = totBlocchi({ seggi: R.seggi }), C = esitoControllo();
   const tc = sum(D.gs) >= 350 ? totBlocchi({ seggi: D.gs }) : null;
@@ -1718,7 +1748,7 @@ function renderEmiciclo() {
   else if (f.tipo === 'proiez') m = 'Proiezione dello spoglio dai comuni contati ' + alPct(f.frac) + ': valori centrali, le forchette sono nel riquadro «Come finirà lo spoglio». ';
   else if (f.tipo === 'stima') m = 'Proiezione dei seggi dalla media dei sondaggi, provincia per provincia: valori centrali, le forchette sono nel riquadro «Come potrebbe finire». ';
   else m = 'Congresso uscente, eletto il 23 luglio 2023. ';
-  m += 'In automatico l’emiciclo mostra la proiezione dei sondaggi fino agli exit poll, gli exit poll fino al 10% dello scrutinio, poi la proiezione dello spoglio (se ha superato il controllo sull’ordine di arrivo) e, a spoglio quasi finito, i voti contati. I blocchi: PP e Vox con UPN; PSOE e alleati con Frente Amplio, Podemos, Front Valencià, Adelante Andalucía, ERC, Bildu e BNG; nazionalisti di centro Junts, PNV e Coalizione canaria.';
+  m += 'In automatico l’emiciclo mostra la proiezione dei sondaggi fino agli exit poll, gli exit poll fino al 15% dello scrutinio, poi la proiezione dello spoglio (se ha superato il controllo sull’ordine di arrivo) e, dal 90% dello scrutinio, i voti contati. I blocchi: PP e Vox con UPN; PSOE e alleati con Frente Amplio, Podemos, Front Valencià, Adelante Andalucía, ERC, Bildu e BNG; nazionalisti di centro Junts, PNV e Coalizione canaria.';
   $('seatMethod').textContent = m;
 }
 function applicaFiltro() {
@@ -2193,7 +2223,7 @@ function trMira() {
   let h = '<p>Al ' + pct(q.x, 1) + ' dello scrutinio</p>';
   if (q.p) h += riga('var(--t1)', 'proiezione', q.p[k]) + riga('', 'forchetta all’80%', fc(q.a[k], q.b[k])) + (q.a95 ? riga('', 'al 95%', fc(q.a95[k], q.b95[k])) : '');
   if (q.r) h += riga('var(--amber)', 'voti contati', q.r[k]);
-  if (!q.p) h += '<p class="n">' + (q.x < PROIEZ_RIQUADRO ? 'La proiezione parte dal 10%' : 'Proiezione non disponibile') + '</p>';
+  if (!q.p) h += '<p class="n">' + (q.x < PROIEZ_RIQUADRO ? 'La proiezione parte dal 15%' : 'Proiezione non disponibile') + '</p>';
   tip.innerHTML = h;
   tip.classList.remove('hidden');
   const sv = $('trSvg'), pl = parseFloat(getComputedStyle(sv).paddingLeft) || 0, w = tip.offsetWidth;
@@ -2277,7 +2307,7 @@ function renderTraccia() {
   $('trNum').innerHTML = W >= 480 ? '' : (uu.p ? '<b>' + esc(trEtichetta(uu, kk)) + '</b>' : '') + (uu.p && uu.r ? ' · ' : '') + (uu.r ? '<span class="g">voti contati ' + uu.r[kk] + '</span>' : '');
   const u = TR.p[TR.p.length - 1], V = trVista(TR.vista);
   $('trMeta').textContent = (TR_RIC.attivo ? 'ricostruzione della notte in corso · ' : '') + 'scrutinio ' + pctScr(u.x);
-  $('trNota').textContent = 'Sull’asse orizzontale i seggi elettorali scrutinati, su quello verticale i seggi di ' + V.n + '. La linea gialla è il riparto D’Hondt sui voti contati fino a quel momento; quella chiara è la proiezione dello spoglio, con le fasce della forchetta che comprendono 95 e 80 simulazioni su 100. La proiezione compare dal 10% dello scrutinio, quando sono arrivati i dati dei comuni, e si ferma a spoglio quasi concluso. All’inizio si contano soprattutto i comuni piccoli, che non votano come le città: il conteggio si muove molto, la proiezione molto meno. Passando sul grafico col mouse, o toccandolo, si leggono i numeri di ogni momento della notte. La pagina tiene la storia della notte: chi la ricarica ritrova il grafico.';
+  $('trNota').textContent = 'Sull’asse orizzontale i seggi elettorali scrutinati, su quello verticale i seggi di ' + V.n + '. La linea gialla è il riparto D’Hondt sui voti contati fino a quel momento; quella chiara è la proiezione dello spoglio, con le fasce della forchetta che comprendono 95 e 80 simulazioni su 100. La proiezione compare dal 15% dello scrutinio, quando sono arrivati i dati dei comuni, e si ferma a spoglio quasi concluso. All’inizio si contano soprattutto i comuni piccoli, che non votano come le città: il conteggio si muove molto, la proiezione molto meno. Passando sul grafico col mouse, o toccandolo, si leggono i numeri di ogni momento della notte. La pagina tiene la storia della notte: chi la ricarica ritrova il grafico.';
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('#trVista button'); if (!b) return;
@@ -3011,14 +3041,15 @@ async function aggiornaComuni() {
    - solo con i dati dei comuni: in ogni provincia dove il Ministero ha contato qualcosa, i comuni
      ricevuti devono coprire almeno l'85% dei seggi elettorali che il Ministero dà per scrutinati
      (altrimenti mancano province, o i comuni sono rimasti indietro);
-   - dal 10% dei seggi elettorali scrutinati, il riquadro come l'emiciclo e il titolo: al 5% il
-     backtest su aprile 2019 (da giugno 2016) sbagliava PP e Vox di 8 seggi, perché si contano
-     quasi solo paesi e lo spostamento delle città non si vede ancora; dal 10% di 3,5;
+   - dal 15% dei seggi elettorali scrutinati, il riquadro come l'emiciclo e il titolo (scelta
+     della redazione del 29/11; prima era il 10%): al 5% il backtest su aprile 2019 (da giugno
+     2016) sbagliava PP e Vox di 8 seggi, perché si contano quasi solo paesi e lo spostamento
+     delle città non si vede ancora; dal 10% di 3,5;
    - il controllo sull'ordine di arrivo (vedi proxy/lib/lavoratore.js): se con i comuni contati
      stanotte il modello, rifatto dal 2019 al 2023, sbaglia più del doppio di quanto sbagliava in
      media nel backtest allo stesso punto, il riquadro avverte e la proiezione non va nei titoli. */
 const PROIEZ = { w: null, id: 0, idR: -1, R: null, controllo: null, inCorso: false, ancora: false, errore: '' };
-const PROIEZ_RIQUADRO = 0.10, PROIEZ_TITOLI = 0.10;
+const PROIEZ_RIQUADRO = 0.15, PROIEZ_TITOLI = 0.15;
 /* l'errore medio del backtest (il peggiore dei due scenari con i comuni piccoli per primi), per
    punto dello spoglio: seggi spostati e scarto su PP+Vox */
 const BACKTEST = [[0.02, 21.8, 5.5], [0.05, 17.2, 2.8], [0.1, 11.5, 2.1], [0.2, 5.4, 2.6], [0.3, 3.1, 1.6], [0.4, 2.8, 1.4], [0.5, 2.3, 1.0], [0.6, 1.8, 0.7], [0.7, 1.2, 0.6], [0.8, 0.7, 0.5], [0.9, 0.4, 0.2]];
@@ -3090,7 +3121,7 @@ function blocchiProiezione(R) {
   const pr = a => a.filter(x => x >= MAGG).length / a.length;
   return { intD: [q(t.D, 0.1), q(t.D, 0.9)], intD95: [q(t.D, 0.025), q(t.D, 0.975)], intS: [q(t.S, 0.1), q(t.S, 0.9)], intS95: [q(t.S, 0.025), q(t.S, 0.975)], pD: pr(t.D), pS: pr(t.S), pSN: pr(t.SN) };
 }
-/* il riquadro: dal 10%, con i comuni completi; nei titoli: dal 10%, se il controllo è superato */
+/* il riquadro: dal 15%, con i comuni completi; nei titoli: dal 15%, se il controllo è superato */
 const proiezioneValida = () => !!(PROIEZ.R && PROIEZ.R.frac >= PROIEZ_RIQUADRO && PROIEZ.R.frac < 0.999 && coperturaComuni().ok);
 const proiezioneNeiTitoli = () => { if (!proiezioneValida() || PROIEZ.R.frac < PROIEZ_TITOLI) return false; const c = esitoControllo(); return !!(c && c.ok); };
 function renderProiezione() {
@@ -3099,7 +3130,7 @@ function renderProiezione() {
   const cop = PROIEZ.R ? coperturaComuni() : null;
   $('proiezStato').textContent = !PROIEZ.R ? (PROIEZ.errore ? 'Proiezione: ' + PROIEZ.errore : '') :
     !cop.ok ? 'Proiezione nascosta: i comuni ricevuti non coprono lo scrutinio in ' + cop.mancano.length + (cop.mancano.length === 1 ? ' provincia (' : ' province (') + cop.mancano.slice(0, 6).map(c => CIRC[c][0]).join(', ') + (cop.mancano.length > 6 ? '…' : '') + ').' :
-    R.frac < PROIEZ_RIQUADRO ? 'Proiezione pronta, si mostra dal 10% dei seggi elettorali scrutinati (ora ' + pctScr(R.frac) + ').' : '';
+    R.frac < PROIEZ_RIQUADRO ? 'Proiezione pronta, si mostra dal 15% dei seggi elettorali scrutinati (ora ' + pctScr(R.frac) + ').' : '';
   card.classList.toggle('hidden', !proiezioneValida());
   if (!proiezioneValida()) return;
   const t = totBlocchi({ seggi: R.seggi }), B = blocchiProiezione(R), C = esitoControllo();
@@ -3109,7 +3140,7 @@ function renderProiezione() {
   $('proiezControllo').innerHTML = !C ? '<b>Controllo sull’ordine di arrivo:</b> in preparazione.'
     : '<b>Controllo sull’ordine di arrivo:</b> con gli stessi comuni contati finora, il modello rifatto dal 2019 al 2023 sbaglia di ' + nf(C.spostati) + (C.spostati === 1 ? ' seggio' : ' seggi') + ' in tutto e di ' + nf(C.destra) + ' su PP e Vox' +
       (C.ok ? '. È in linea con il backtest: l’ordine di arrivo di stanotte non lo mette in difficoltà.' : ', più del doppio di quanto sbagliava in media nel backtest a questo punto. Con questo ordine di arrivo la proiezione è meno affidabile del solito: si legge con cautela, e non va nei titoli della pagina.') +
-      (C.ok && R.frac < PROIEZ_TITOLI ? ' Dal 10% dello scrutinio guiderà anche l’emiciclo e il titolo.' : '');
+      (C.ok && R.frac < PROIEZ_TITOLI ? ' Dal 15% dello scrutinio guiderà anche l’emiciclo e il titolo.' : '');
   $('proiezBlocchi').innerHTML =
     '<div class="bloc' + (t.D >= MAGG ? ' win' : '') + '"><div><div class="bn"><i style="background:' + BLOCCHI.D.c + '"></i>PP e Vox</div><div class="bp">fra ' + B.intD[0] + ' e ' + B.intD[1] + ' seggi · maggioranza in ' + probIT(B.pD) + ' simulazioni</div></div><div><div class="bv">' + t.D + '</div><div class="bd">' + (t.D >= MAGG ? 'maggioranza' : 'mancano ' + (MAGG - t.D)) + '</div></div></div>' +
     '<div class="bloc' + (t.S >= MAGG ? ' win' : '') + '"><div><div class="bn"><i style="background:' + BLOCCHI.S.c + '"></i>PSOE e alleati</div><div class="bp">fra ' + B.intS[0] + ' e ' + B.intS[1] + ' seggi · con i nazionalisti di centro la maggioranza in ' + probIT(B.pSN) + ' simulazioni</div></div><div><div class="bv">' + t.S + '</div><div class="bd">' + (t.S >= MAGG ? 'maggioranza' : 'mancano ' + (MAGG - t.S)) + ' · con i nazionalisti ' + (t.S + t.N) + '</div></div></div>';
@@ -3123,7 +3154,7 @@ function renderProiezione() {
       '<td class="m-off mute">' + (D ? D.gs[g] || 0 : '—') + '</td><td>' + pct(qv) + '</td><td class="m-off mute">' + (qc != null ? pct(qc) : '—') + '</td></tr>';
   });
   $('proiezTable').innerHTML = h + '</tbody>';
-  $('proiezNota').textContent = (PROVA ? 'Nella prova generale la proiezione parte da novembre 2019, come nel backtest: indovinare il 2023 dal 2023 sarebbe troppo facile. ' : '') + 'Il modello è della redazione. Provato rifacendo lo spoglio di aprile 2019, novembre 2019 e 2023 in 30 notti simulate ciascuno, con i comuni piccoli contati per primi: con il 10% dei seggi elettorali scrutinati il riparto sui voti contati sbagliava in media di 19-39 seggi, la proiezione di 7-12; con il 30%, 8-16 contro 3-4; sulla somma di PP e Vox, con il 10%, 4-13 seggi contro 2-4. Nelle elezioni con grandi spostamenti fra città e campagna, come nel 2019, i primissimi minuti sono i più incerti. Si mostra dal 10% dello scrutinio, solo quando sono arrivati i dati dei comuni. Non conta il voto dall’estero, che arriva giorni dopo.';
+  $('proiezNota').textContent = (PROVA ? 'Nella prova generale la proiezione parte da novembre 2019, come nel backtest: indovinare il 2023 dal 2023 sarebbe troppo facile. ' : '') + 'Il modello è della redazione. Provato rifacendo lo spoglio di aprile 2019, novembre 2019 e 2023 in 30 notti simulate ciascuno, con i comuni piccoli contati per primi: con il 10% dei seggi elettorali scrutinati il riparto sui voti contati sbagliava in media di 19-39 seggi, la proiezione di 7-12; con il 30%, 8-16 contro 3-4; sulla somma di PP e Vox, con il 10%, 4-13 seggi contro 2-4. Nelle elezioni con grandi spostamenti fra città e campagna, come nel 2019, i primissimi minuti sono i più incerti. Si mostra dal 15% dello scrutinio, solo quando sono arrivati i dati dei comuni. Non conta il voto dall’estero, che arriva giorni dopo.';
 }
 
 /* ---------- scrutinio ---------- */

@@ -3589,12 +3589,22 @@ function affRegressione(pts) {
   const b = sxy / sxx;
   return { b, a: my - b * mx, r: sxy / Math.sqrt(sxx * syy), mx, my };
 }
+/* per i partiti regionali contano solo le province dove nel 2023 superavano il 5%: altrove non si
+   presentano, e migliaia di comuni allo 0% gonfierebbero il legame */
+let AFF_PROV_REG = null;
+function provinceRegionali() {
+  if (AFF_PROV_REG || !AFF.w) return AFF_PROV_REG || new Set();
+  const t = {};
+  for (const [ine, b] of Object.entries(AFF.w)) { const p = ine.slice(0, 2), x = t[p] = t[p] || [0, 0]; x[0] += b.censo || 0; x[1] += (b.censo || 0) * AFF_X.NAZ.f(b.q || {}); }
+  return (AFF_PROV_REG = new Set(Object.keys(t).filter(p => t[p][0] && t[p][1] / t[p][0] >= 0.05)));
+}
 function affPunti(h, xk) {
-  const out = [], f = AFF_X[xk || AFF.x].f;
+  const out = [], f = AFF_X[xk || AFF.x].f, soloReg = (xk || AFF.x) === 'NAZ', PR = soloReg ? provinceRegionali() : null;
   if (!AFF.w) return out;
   for (const ine of h < affFIN() ? (AFF.m ? Object.keys(AFF.m) : []) : affElenco()) {
     const u = affComune(ine, h), b = AFF.w[ine];
     if (!u || !b || !(u.p > 0) || !(u.p23 > 0) || !(u.censo > 0)) continue;
+    if (soloReg && !PR.has(ine.slice(0, 2))) continue;
     out.push({ ine, n: b.n, g: b.g, c: u.censo, x: f(b.q) * 100, y: u.p - u.p23 });
   }
   return out;
@@ -3706,7 +3716,7 @@ function renderAffluenza() {
     const pts = affPunti(h), R = affRegressione(pts), W = Math.max(320, Math.min(980, (box.clientWidth || 760) - 4)), H = W < 480 ? 300 : 380;
     box.innerHTML = svgCorr(pts, R, W, H, h);
     $('affCorrTesto').innerHTML = affLettura(R, h, AFF.x, true);
-    $('affLeg').innerHTML = AFF_GRUPPI.filter(g => pts.some(p => p.g === g)).map(g => '<span><i style="background:' + AFF_COL(g) + '"></i>primo nel 2023: ' + esc(AFF_NOMI[g]) + '</span>').join('') + '<span>Ogni punto rappresenta un comune. I punti più grandi indicano comuni con più elettori · ' + nf(pts.length) + ' comuni</span>';
+    $('affLeg').innerHTML = AFF_GRUPPI.filter(g => pts.some(p => p.g === g)).map(g => '<span><i style="background:' + AFF_COL(g) + '"></i>primo nel 2023: ' + esc(AFF_NOMI[g]) + '</span>').join('') + '<span>Ogni punto rappresenta un comune. I punti più grandi indicano comuni con più elettori · ' + (AFF.x === 'NAZ' ? 'Calcolato sui ' + nf(pts.length) + ' comuni delle ' + provinceRegionali().size + ' province dove nel 2023 i partiti regionali hanno superato il 5%' : nf(pts.length) + ' comuni') + '</span>';
   }
   $('affNota').textContent = 'I dati sull’affluenza provengono dal Ministero dell’Interno, che fornisce anche il confronto con il 2023 alla stessa ora. Alla chiusura usiamo i dati dello scrutinio e li confrontiamo con l’affluenza finale del 2023. Per i comuni attendiamo che tutti i seggi elettorali abbiano comunicato i risultati. Raggruppiamo i territori in base al partito più votato nel 2023, usando Sumar come riferimento per il Frente Amplio. I voti dei residenti all’estero sono esclusi. ' +
     'Nel grafico, sia la linea di tendenza sia l’indice di correlazione r tengono conto del numero di elettori di ciascun comune. I comuni più popolosi pesano di più. Il grafico indica dove è cambiata maggiormente l’affluenza e quali partiti vi avevano ottenuto più consensi nel 2023. Dai dati comunali non si può risalire alle scelte dei singoli elettori.' +
@@ -4731,7 +4741,7 @@ window.CARD = (function () {
   function card9(x, s) {
     const G = affGraficoPronto(), ig = formato === 'ig', nx = AFF_X[AFF.x].n;
     const z = cornice(x, { badge: 'AFFLUENZA E VOTO', kicker: s.ambito, title: titolo('c9', s),
-      sub: G ? (ig ? 'Un punto per comune · il voto ' + AFF_X[AFF.x].a + ' nel 2023' : 'Un punto per comune: l’affluenza ' + affNome(G.h) + ' rispetto al 2023 e il voto ' + AFF_X[AFF.x].a + ' nel 2023') : '',
+      sub: G && AFF.x === 'NAZ' ? (ig ? 'Un punto per comune · ' + provinceRegionali().size + ' province con i regionali oltre il 5%' : 'Un punto per comune, nelle ' + provinceRegionali().size + ' province dove nel 2023 i partiti regionali superavano il 5%') : G ? (ig ? 'Un punto per comune · il voto ' + AFF_X[AFF.x].a + ' nel 2023' : 'Un punto per comune: l’affluenza ' + affNome(G.h) + ' rispetto al 2023 e il voto ' + AFF_X[AFF.x].a + ' nel 2023') : '',
       fonte: ig ? 'Fonte: Ministero dell’Interno · elaborazione' : 'Fonte: Ministero dell’Interno (' + s.data + ') · elaborazione della redazione',
       nota: 'Ogni punto rappresenta un comune: i più grandi hanno più elettori e pesano di più nella linea di tendenza e nella correlazione r. Le scelte dei singoli elettori restano sconosciute.' });
     if (!G) return attesa(x, z, 'Il grafico compare quando l’80% dei comuni ha comunicato il dato');

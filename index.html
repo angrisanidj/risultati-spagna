@@ -415,8 +415,9 @@ td:has(> small.forchetta:not([style])){white-space:nowrap}
 button.mostra{display:block;margin:6px auto 12px;padding:7px 14px;border-radius:999px}
 button.mostra.hidden{display:none}
 @media(max-width:560px){
-  .tablewrap table th:first-child,.tablewrap table td:first-child{position:sticky;left:0;z-index:1;background:#1b1214;box-shadow:-4px 0 0 #1b1214,1px 0 0 var(--line-2)}
-  .tablewrap table tr.tot td:first-child{background:#1b1214}
+  .tablewrap.scorre table th:first-child,.tablewrap.scorre table td:first-child{position:sticky;left:0;z-index:1;background:#1b1214;box-shadow:-4px 0 0 #1b1214,1px 0 0 var(--line-2),inset 0 -1px 0 var(--line)}
+  .tablewrap.scorre table tr.tot td:first-child{background:#1b1214}
+  .tablewrap table.pochi th:not(:first-child),.tablewrap table.pochi td:not(:first-child){width:27%}
   table.conf th,table.conf td{padding:7px 6px}
   table.conf th:first-child,table.conf td:first-child{padding-left:12px}
   #provList.corta>:nth-child(n+13){display:none}
@@ -1651,6 +1652,8 @@ function ordinaBlocchi() {
   document.body.dataset.fase = f;
 }
 
+/* «Maggioranza assoluta, 14 seggi oltre la soglia di 176» / «Mancano 24 seggi alla maggioranza» */
+const fraseMagg = n => n >= MAGG ? (n > MAGG ? 'Maggioranza assoluta, ' + (n - MAGG) + (n - MAGG === 1 ? ' seggio' : ' seggi') + ' oltre la soglia di 176' : 'Maggioranza assoluta esatta, 176 seggi') : 'Mancano ' + (MAGG - n) + (MAGG - n === 1 ? ' seggio' : ' seggi') + ' alla maggioranza';
 function render() {
   S.D = elabora(S.dati);
   ordinaBlocchi();
@@ -1994,8 +1997,8 @@ function renderSondaggi() {
   $('sondSub').textContent = 'Partiamo dalla media degli ultimi sondaggi pubblicati. Per stimare i seggi, distribuiamo i voti sul territorio in base ai risultati provinciali del 2023 e applichiamo il metodo D’Hondt per il riparto. Tra parentesi trovi l’intervallo di seggi in cui ricadono 8 simulazioni su 10.';
   const t = totBlocchi({ seggi: P.centro });
   $('sondBlocchi').innerHTML =
-    '<div class="bloc' + (t.D >= MAGG ? ' win' : '') + '"><div><div class="bn"><i style="background:' + BLOCCHI.D.c + '"></i>PP e Vox</div><div class="bp">fra ' + P.intD[0] + ' e ' + P.intD[1] + ' seggi · maggioranza in ' + probIT(P.pD) + '</div></div><div><div class="bv">' + t.D + '</div><div class="bd">' + (t.D >= MAGG ? 'maggioranza' : 'Mancano ' + (MAGG - t.D) + ' seggi alla maggioranza') + '</div></div></div>' +
-    '<div class="bloc' + (t.S >= MAGG ? ' win' : '') + '"><div><div class="bn"><i style="background:' + BLOCCHI.S.c + '"></i>PSOE e alleati</div><div class="bp">fra ' + P.intS[0] + ' e ' + P.intS[1] + ' seggi · con i nazionalisti di centro, maggioranza in ' + probIT(P.pSN) + '</div></div><div><div class="bv">' + t.S + '</div><div class="bd">' + (t.S >= MAGG ? 'maggioranza' : 'Mancano ' + (MAGG - t.S) + ' seggi alla maggioranza') + ' · Con i nazionalisti di centro si arriva a ' + (t.S + t.N) + '</div></div></div>';
+    '<div class="bloc' + (t.D >= MAGG ? ' win' : '') + '"><div><div class="bn"><i style="background:' + BLOCCHI.D.c + '"></i>PP e Vox</div><div class="bp">fra ' + P.intD[0] + ' e ' + P.intD[1] + ' seggi · maggioranza in ' + probIT(P.pD) + '</div></div><div><div class="bv">' + t.D + '</div><div class="bd">' + fraseMagg(t.D) + '</div></div></div>' +
+    '<div class="bloc' + (t.S >= MAGG ? ' win' : '') + '"><div><div class="bn"><i style="background:' + BLOCCHI.S.c + '"></i>PSOE e alleati</div><div class="bp">fra ' + P.intS[0] + ' e ' + P.intS[1] + ' seggi · con i nazionalisti di centro ' + (t.S + t.N) + ', maggioranza in ' + probIT(P.pSN) + '</div></div><div><div class="bv">' + t.S + '</div><div class="bd">' + fraseMagg(t.S) + '</div></div></div>';
   const ks = Object.keys(m).concat(P.centro.UPN ? ['UPN'] : []).sort((a, b) => (m[b] || 0) - (m[a] || 0) || (P.centro[b] || 0) - (P.centro[a] || 0));
   const si = so.seggiIstituti || {};
   let h = '<thead><tr><th>Partito</th><th>Media<small>dei sondaggi, %</small></th><th class="m-off">Voti<small>nel 2023, %</small></th><th>Seggi<small>stimati</small></th><th class="m-off">Seggi<small>nel 2023</small></th><th class="m-off">Istituti<small>media dei seggi stimati</small></th></tr></thead><tbody>';
@@ -3369,8 +3372,8 @@ function renderProiezione() {
       (C.ok ? '. Lo scarto è in linea con quello osservato nelle simulazioni precedenti.' : ', oltre il doppio dell’errore medio osservato nei test a questo punto dello scrutinio. Con i dati disponibili la proiezione è meno affidabile del solito. Per questo non viene usata nei titoli della pagina.') +
       (C.ok && R.frac < PROIEZ_TITOLI ? ' Dal 15% dello scrutinio la proiezione sarà usata anche nel grafico dei seggi e nel titolo.' : '');
   $('proiezBlocchi').innerHTML =
-    '<div class="bloc' + (t.D >= MAGG ? ' win' : '') + '"><div><div class="bn"><i style="background:' + BLOCCHI.D.c + '"></i>PP e Vox</div><div class="bp">fra ' + B.intD[0] + ' e ' + B.intD[1] + ' seggi · maggioranza in ' + probIT(B.pD) + '</div></div><div><div class="bv">' + t.D + '</div><div class="bd">' + (t.D >= MAGG ? 'maggioranza' : 'Mancano ' + (MAGG - t.D) + ' seggi alla maggioranza') + '</div></div></div>' +
-    '<div class="bloc' + (t.S >= MAGG ? ' win' : '') + '"><div><div class="bn"><i style="background:' + BLOCCHI.S.c + '"></i>PSOE e alleati</div><div class="bp">fra ' + B.intS[0] + ' e ' + B.intS[1] + ' seggi · con i nazionalisti di centro, maggioranza in ' + probIT(B.pSN) + '</div></div><div><div class="bv">' + t.S + '</div><div class="bd">' + (t.S >= MAGG ? 'maggioranza' : 'Mancano ' + (MAGG - t.S) + ' seggi alla maggioranza') + ' · Con i nazionalisti di centro si arriva a ' + (t.S + t.N) + '</div></div></div>';
+    '<div class="bloc' + (t.D >= MAGG ? ' win' : '') + '"><div><div class="bn"><i style="background:' + BLOCCHI.D.c + '"></i>PP e Vox</div><div class="bp">fra ' + B.intD[0] + ' e ' + B.intD[1] + ' seggi · maggioranza in ' + probIT(B.pD) + '</div></div><div><div class="bv">' + t.D + '</div><div class="bd">' + fraseMagg(t.D) + '</div></div></div>' +
+    '<div class="bloc' + (t.S >= MAGG ? ' win' : '') + '"><div><div class="bn"><i style="background:' + BLOCCHI.S.c + '"></i>PSOE e alleati</div><div class="bp">fra ' + B.intS[0] + ' e ' + B.intS[1] + ' seggi · con i nazionalisti di centro ' + (t.S + t.N) + ', maggioranza in ' + probIT(B.pSN) + '</div></div><div><div class="bv">' + t.S + '</div><div class="bd">' + fraseMagg(t.S) + '</div></div></div>';
   const gs = Object.keys(R.seggi).concat(Object.keys(R.int).filter(g => R.int[g][1] > 0)).filter((g, i, a) => a.indexOf(g) === i)
     .sort((a, b) => (R.seggi[b] || 0) - (R.seggi[a] || 0) || (R.voti[b] || 0) - (R.voti[a] || 0));
   let h = '<thead><tr><th>Partito</th><th>Seggi<small>stimati</small></th><th class="m-off">Seggi<small>sui voti scrutinati</small></th><th>Voti<small>stimati</small></th><th class="m-off">Voti<small>scrutinati</small></th></tr></thead><tbody>';
@@ -3921,6 +3924,25 @@ function sommariAnalisi() {
   }
   $('cittaSom').innerHTML = (nv ? 'Primo partito nelle grandi città (' + nv + ' su ' + CITTA.length + ' con voti): ' : 'Nel 2023, primo partito nelle dodici città più grandi: ') + Object.entries(pc).sort((a, b) => b[1] - a[1]).map(([g, n]) => esc(nomeBreve(infoG(g))) + ' <b>' + n + '</b>').join(', ') + '.';
 }
+/* Le tabelle sul telefono: la prima colonna resta ferma (con la sua linea) solo se la tabella
+   scorre davvero di lato; con tre colonne o meno i numeri si avvicinano ai nomi. */
+function segnaTabelle() {
+  document.querySelectorAll('.tablewrap').forEach(w => {
+    const t = w.querySelector('table'); if (!t || !w.offsetParent) return;
+    const visibili = [...t.querySelectorAll('thead th')].filter(th => getComputedStyle(th).display !== 'none').length;
+    t.classList.toggle('pochi', visibili > 0 && visibili <= 3);
+    w.classList.toggle('scorre', w.scrollWidth > w.clientWidth + 2);
+  });
+}
+function avviaTabelle() {
+  let att = 0;
+  const pianifica = () => { if (!att) att = requestAnimationFrame(() => { att = 0; segnaTabelle(); }); };
+  new MutationObserver(pianifica).observe($('tab-live'), { childList: true, subtree: true });
+  addEventListener('resize', pianifica);
+  document.addEventListener('click', () => setTimeout(pianifica, 60));   /* le sezioni apribili e le linguette */
+  document.addEventListener('toggle', pianifica, true);
+  pianifica();
+}
 function avviaApribili() {
   document.querySelectorAll('.card.apribile').forEach(c => {
     const b = c.querySelector('button.apri'), k = 'apri:' + c.id;
@@ -4355,7 +4377,7 @@ function eventi() {
 async function avvio() {
   REDAZIONE = await verificaRedazione();
   document.body.classList.toggle('redazione', REDAZIONE);
-  costruisciManuale(); avviaApribili(); avviaBlocchi(); eventi(); eventiSocial(); trMiraEventi(); caricaTraccia(); caricaStoria(); setInterval(caricaStoria, 120000);
+  costruisciManuale(); avviaApribili(); avviaTabelle(); avviaBlocchi(); eventi(); eventiSocial(); trMiraEventi(); caricaTraccia(); caricaStoria(); setInterval(caricaStoria, 120000);
   $('footProxy').textContent = 'Proxy: ' + (() => { try { return new URL(PROXY).host; } catch (_) { return PROXY; } })();
   render();
   caricaSenato().then(() => { renderSenato(); renderDettaglio(); });

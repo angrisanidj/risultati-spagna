@@ -29,6 +29,7 @@ La scaletta per la sera del voto: cosa succede, a che ora, cosa guardare e cosa 
 | 14:00 | Compare la scheda «L'affluenza» e si apre la finestra della rilevazione delle 14 | Fino al 100% dei seggi la pagina chiede l'affluenza ogni minuto, poi si ferma fino alle 18. |
 | 14:30 circa | Arriva l'affluenza delle 14: la Spagna e le province subito, i comuni entro due minuti | La scheda mostra il dato e il confronto con il 2023 alla stessa ora; la tabella «Dove si vota di più» si riempie man mano. Il grafico di correlazione compare quando ha comunicato l'80% dei comuni. Se resta «in attesa» dopo le 15, apri `…/api/mir?affluenza=1`. |
 | 18:30 circa | Arriva l'affluenza delle 18, allo stesso modo | Il riquadro «Affluenza» in alto mostra l'ultima rilevazione fino all'inizio dello scrutinio. |
+| Sempre | Un blocco dà problemi | Chiedi a Claude «togli X a tutti»: modifica `blocchi.json` e pubblica; le pagine aperte lo tolgono entro un paio di minuti, senza ricaricare. Solo sul tuo schermo: scheda «I blocchi della pagina», casella «qui». |
 | 19:00 | Niente di automatico | Apri le pagine dell'elenco. La diagnostica deve dare 200. |
 | 19:17 | Parte il registratore della notte (GitHub Actions), con la riserva degli exit poll | Verso le 19:20, nella pagina del workflow c'è un giro in corso, giallo, con due lavori: «registra» ed «exit». **Se alle 19:50 non c'è**, vedi sotto. |
 | 19:30 | La pagina accende il feed da sola | La riga di stato passa da «Aggiornamento automatico spento…» a «Collegato · il Ministero non ha ancora voti contati». |
@@ -38,6 +39,7 @@ La scaletta per la sera del voto: cosa succede, a che ora, cosa guardare e cosa 
 | primi dati | Il Ministero pubblica lo scrutinio | Riga di stato: «In diretta · Ministero HH:MM · scrutinio X%». Arrivano la mappa dei comuni e il grafico «La forchetta che si stringe» (prima solo la linea gialla dei voti contati). |
 | 15% | **Compare la proiezione dello spoglio** | Il riquadro «Come finirà lo spoglio», le linee della proiezione sotto la barra della maggioranza, la linea chiara nel grafico della forchetta. Se non compare, in redazione il riquadro dello scrutinio dice perché. L'emiciclo passa dagli exit poll alla proiezione, se ha superato il controllo sull'ordine di arrivo. |
 | 80% | **Compaiono i flussi elettorali** | «Da dove vengono i voti». Servono i comuni completi per almeno il 60% degli elettori: a volte arrivano qualche minuto dopo. |
+| 90% (per provincia) | Nei seggi in bilico compare la stima del voto dall'estero: il voto CERA del 2023 aggiunto ai voti contati, D'Hondt rifatto. Nel 2023 spostò un seggio a Madrid dal PSOE al PP | Se segnala un cambio, è una stima da scrivere come tale: il voto dall'estero si conta da mercoledì. |
 | 90% | L'emiciclo e il titolo passano ai voti contati; voto nazionale ed emiciclo salgono sopra la proiezione e la forchetta | — |
 | fine spoglio | Il registratore si ferma da solo | Il giro nella pagina del workflow diventa verde. |
 

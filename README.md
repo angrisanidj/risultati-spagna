@@ -81,6 +81,20 @@ Nella scheda «Card» ci sono due card in più, che seguono sempre l'ultimo dato
 
 Con `?prova=2023` le rilevazioni di oggi sono simulate a partire da quelle vere del 2023 (alle 18 ha comunicato solo il 62% dei comuni, per vedere il grafico che aspetta).
 
+## Le analisi apribili
+
+Tre schede di analisi partono chiuse, con il titolo, una riga di sintesi e il pulsante giallo «Apri l'analisi», e si aprono toccando l'intestazione (la pagina ricorda la scelta, in questo browser): **Il voto nelle comunità autonome** (voti contati e seggi del D'Hondt provincia per provincia, sommati per comunità, con la differenza dal 2023), **Le grandi città** (i dodici comuni con più elettori, con PP, PSOE, Vox, Frente Amplio e l'affluenza a conteggio finito), **Voti e seggi** (quote di voti e di seggi, voti per seggio, i seggi con un proporzionale puro nazionale, cioè D'Hondt sui 350 senza soglia, e l'indice di sproporzione di Gallagher, confrontato con il 2023). Prima dei voti contati mostrano il 2023. I flussi (**Da dove vengono i voti**, dall'80% dello scrutinio) restano sempre aperti, subito dopo «Il voto, partito per partito».
+
+Nella tabella del voto nazionale la colonna **Sondaggi** dà la media degli ultimi sondaggi e, a voti contati, quanto il risultato se ne discosta; dal 90% dello scrutinio la scheda degli exit poll aggiunge i seggi sbagliati da ognuno e lo scarto su PP e Vox.
+
+**Il voto dall'estero, una stima.** Il voto dei residenti all'estero (CERA) si conta allo scrutinio generale, dal mercoledì dopo il voto. Nella scheda dei seggi in bilico, per ogni provincia contata almeno al 90%, la pagina aggiunge ai voti di stanotte il voto dall'estero del 2023 di ogni partito (il totale della provincia nel 2023 meno la somma dei comuni) e rifà il D'Hondt: se un seggio cambia, lo scrive come stima. Sui voti del 2023 ritrova lo spostamento vero di allora, a Madrid dal PSOE al PP. Da fare lunedì 30: il passaggio ai risultati definitivi (il campo `def` del Ministero, che comprende il voto dall'estero) e una mappa del voto dall'estero per provincia.
+
+**Le mappe**: un dito sposta la mappa, due la ingrandiscono, la rotellina ingrandisce con Ctrl (o quando la mappa è già ingrandita); i pulsanti + e − sono sempre visibili, «Tutta la Spagna» quando la mappa è ingrandita. Sul telefono la pagina si scorre toccando fuori dalla mappa. La modalità **Affluenza** colora province e comuni secondo l'affluenza rispetto al 2023 (alle 14, alle 18 o alla chiusura), da −5 a +5 punti.
+
+## Togliere un blocco dalla pagina
+
+In modalità redazione, in cima alla pagina, la scheda **«I blocchi della pagina»** elenca i blocchi con due caselle. **«Qui»** toglie il blocco solo dal proprio schermo, subito, e resta salvato in quel browser (per screenshot, dirette, schermi in studio). **«A tutti»** prepara il testo di `blocchi.json` (`{ "nascosti": ["senCard", …] }`): pubblicato il file (lo modifica Claude su richiesta, o si incolla il testo su GitHub), le pagine aperte lo rileggono ogni minuto e tolgono il blocco senza ricaricare. Il file è separato da `stime.json`, dove scrivono i bot. Gli identificativi sono quelli delle sezioni: `affCard`, `verdetto`, `sondCard`, `proiezCard`, `trCard`, `natCard`, `mainGrid`, `bilicoCard`, `barreCard`, `flCard`, `ccaaCard`, `cittaCard`, `vsCard`, `mappaCard`, `senCard`, `simCard`, `scrCard`.
+
 ## I comuni
 
 **Il 2023.** I voti per comune vengono dal pacchetto ufficiale del Ministero `02202307_MUNI.zip` («Área de descargas» di infoelectoral), conservato in `strumenti/fonti/`. Il server di infoelectoral non risponde alla rete della redazione né ai server di GitHub (403): il file è stato scaricato il 10 novembre dal browser integrato di Claude, che invece lo raggiunge. I file sono a lunghezza fissa, descritti nel `FICHEROS.doc` dentro lo zip. Controlli fatti da `strumenti/comuni.py`: in tutti gli 8.131 comuni i voti delle liste tornano con il totale; la somma dei comuni è 204.649 voti validi sotto il totale nazionale, cioè il voto dall'estero (CERA), che il Ministero conta solo per provincia.

@@ -396,6 +396,49 @@ table.conf th .corto{display:none}
 .trsvg .traw,.trsvg .tproj{font-weight:600;stroke:var(--s1);stroke-width:4px;paint-order:stroke;font-variant-numeric:tabular-nums}
 .trsvg .traw{font-size:12.5px;fill:var(--amber)}.trsvg .tproj{font-size:13px;fill:var(--t1)}
 .trwrap{position:relative}
+/* i blocchi tolti dalla redazione: per tutti (blocchi.json) o solo sul suo schermo */
+.fuori{display:none!important}
+.blocchilista{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:6px 14px;padding:4px 18px 10px}
+.blocchilista .br{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:7px 10px;border:1px solid var(--line);border-radius:var(--r-s);font-size:13px;color:var(--t1)}
+.blocchilista .br.via{border-color:rgba(255,102,128,.45);background:rgba(255,102,128,.06)}
+.blocchilista .br small{display:block;color:var(--t3);font-size:11.5px}
+.blocchilista label{display:flex;gap:5px;align-items:center;font-size:12px;color:var(--t2);white-space:nowrap;cursor:pointer}
+.blocchijson{padding:4px 18px 6px}
+.blocchijson label{display:block;font-size:12px;color:var(--t3);margin-bottom:4px}
+.blocchijson textarea{width:100%;box-sizing:border-box;font:12.5px/1.4 ui-monospace,monospace;background:var(--bg);color:var(--t1);border:1px solid var(--line-2);border-radius:var(--r-s);padding:8px}
+.blocchiaz{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.blocchiaz a.sm{display:inline-flex;align-items:center;padding:5px 10px;border:1px solid var(--line-2);border-radius:var(--r-s);color:var(--t1);text-decoration:none;font-size:12.5px}
+.bilici .cera{grid-column:1/-1;margin-top:8px;padding:12px 14px;border:1px dashed var(--line-2);border-radius:var(--r);background:rgba(255,255,255,.02)}
+.bilici .cera h3{margin:0 0 6px;font:600 14px/1.3 var(--sans);color:var(--t1)}
+.bilici .cera p{margin:4px 0;font-size:13px;color:var(--t2)}.bilici .cera p b{color:var(--t1)}
+.bilici .cera p.n{color:var(--t3);font-size:12px;margin-top:8px}
+/* le schede di analisi si aprono a richiesta: chiuse mostrano solo il titolo e una riga */
+.card.apribile>.cardhead{cursor:pointer}
+.card.apribile.chiusa>:not(.cardhead):not(.sommario){display:none!important}
+.card.apribile:not(.chiusa)>.sommario{display:none}
+.card .sommario{color:var(--t2);font-size:13.5px;padding:0 18px 16px;margin:0;max-width:110ch}
+.card .sommario b{color:var(--t1);font-weight:600}
+button.apri{display:inline-flex;align-items:center;gap:8px;margin-left:4px;padding:7px 12px 7px 15px;border-radius:999px;border:1px solid rgba(241,191,0,.55);background:rgba(241,191,0,.12);color:#f6d76b;font:600 13px/1 var(--sans);cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s}
+button.apri::after{content:'';width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .2s}
+.card.apribile:not(.chiusa) button.apri::after{transform:translateY(2px) rotate(-135deg)}
+.card.apribile:not(.chiusa) button.apri{background:transparent;border-color:var(--line-2);color:var(--t2)}
+@media(hover:hover){.card.apribile.chiusa>.cardhead:hover button.apri{background:rgba(241,191,0,.22);border-color:#f1bf00}.card.apribile>.cardhead:hover h2{color:#fff}}
+.card.apribile.chiusa{border-color:rgba(241,191,0,.18)}
+/* le comunità autonome e le grandi città */
+.ccaa{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px;padding:4px 18px 8px}
+.ccr{background:var(--s2);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
+.ccr h3{margin:0;font:600 15px/1.3 var(--sans);color:var(--t1);display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.ccr h3 small{font:500 12px var(--sans);color:var(--t3);white-space:nowrap}
+.ccr .sg{display:flex;flex-wrap:wrap;gap:3px;margin:9px 0 8px}
+.ccr .sg i{width:9px;height:9px;border-radius:50%}
+.ccr .pr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:2px 10px;font-size:12.5px;color:var(--t2);align-items:baseline}
+.ccr .pr .nm{display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ccr .pr i{width:7px;height:7px;border-radius:50%;flex:0 0 7px}
+.ccr .pr b{color:var(--t1);font-weight:600}
+.ccr .pr em{font-style:normal;font-size:11.5px;color:var(--t3)}
+.ccr .vuoto{font-size:12.5px;color:var(--t3)}
+table.cittatab td small{display:block}
+@media(max-width:560px){.ccaa{padding:4px 14px 8px}}
 /* l'affluenza della giornata */
 .affore{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;padding:4px 18px 6px}
 .afft{background:var(--s2);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
@@ -764,7 +807,10 @@ footer a{color:var(--t2)}
 .dh2 .nm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dh2.sotto{color:var(--t3)}
 .forchetta{color:var(--t3);font-size:11.5px;font-weight:500}
-#provMap{display:block;width:100%;max-width:820px;height:auto;margin:0 auto}
+#provMap{display:block;width:100%;max-width:820px;height:auto;margin:0 auto;touch-action:none;-webkit-user-select:none;user-select:none}
+.mapzoom{position:absolute;right:8px;top:8px;z-index:3;display:flex;flex-direction:column;gap:4px}
+.mapzoom button{width:36px;height:36px;border-radius:var(--r-s);border:1px solid var(--line-2);background:rgba(27,18,20,.96);color:var(--t1);font:600 19px/1 var(--sans);cursor:pointer;padding:0}
+.mapzoom button:active{background:var(--s3)}
 #provMap path{stroke:#130c0e;stroke-width:.8;stroke-linejoin:round;cursor:pointer;vector-effect:non-scaling-stroke;transition:fill .3s,opacity .2s}
 /* i contorni evidenziati stanno su uno strato sopra tutto: le province vicine non li coprono */
 #provMap path.ev{fill:none;stroke:#fff;stroke-width:2.2;pointer-events:none;transition:none}
@@ -784,7 +830,7 @@ footer a{color:var(--t2)}
 .mapwrap{position:relative}
 .mapwrap .mapback{left:8px;bottom:8px}
 .mapcarico{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--t2);font-size:13px;background:rgba(19,12,14,.6)}
-#comCanvas{display:block;width:100%;height:auto;max-width:820px;margin:0 auto;touch-action:pan-y;cursor:pointer;-webkit-user-select:none;user-select:none}
+#comCanvas{display:block;width:100%;height:auto;max-width:820px;margin:0 auto;touch-action:none;cursor:pointer;-webkit-user-select:none;user-select:none}
 #comCanvas.zoom{touch-action:none}
 /* sul telefono: la ricerca sopra la mappa, la scheda subito sotto, la legenda in fondo */
 @media(max-width:1080px){
@@ -868,6 +914,18 @@ footer a{color:var(--t2)}
     <article class="kpi"><span>Fonte dell’emiciclo</span><strong id="kFonte">Congresso 2023</strong><small id="kFonteMeta">composizione uscente fino ai primi dati</small></article>
   </section>
 
+  <section class="card solo-red apribile chiusa" id="blocchiCard" data-ricorda="no" style="margin-bottom:14px">
+    <div class="cardhead"><div><h2>I blocchi della pagina</h2></div><div style="display:flex;gap:8px;align-items:center"><span class="cmeta" id="blocchiMeta">—</span><button class="apri" type="button" aria-expanded="false" data-apri="Apri">Apri</button></div></div>
+    <p class="sommario" id="blocchiSom">Solo per la redazione: togli o rimetti i blocchi, sul tuo schermo o per tutti i lettori.</p>
+    <p class="subcopy">«Qui»: solo sul tuo schermo, subito, e resta così in questo browser. «A tutti»: prepara il testo di <code>blocchi.json</code>; quando è pubblicato, le pagine aperte lo rileggono entro un minuto e nascondono il blocco senza ricaricare.</p>
+    <div class="blocchilista" id="blocchiLista"></div>
+    <div class="blocchijson">
+      <label for="blocchiJson">Il testo di <code>blocchi.json</code> con le scelte «a tutti»</label>
+      <textarea id="blocchiJson" readonly rows="4"></textarea>
+      <div class="blocchiaz"><button type="button" class="sm" id="blocchiCopia">Copia il testo</button><a class="sm" href="https://github.com/angrisanidj/risultati-spagna/edit/main/blocchi.json" target="_blank" rel="noopener">Apri il file su GitHub</a></div>
+    </div>
+    <p class="methodnote">Per tutti si fa in due modi: chiedendolo a Claude («nascondi il Senato a tutti»), che modifica il file e lo pubblica, o incollando questo testo nel file su GitHub e salvando. In un paio di minuti il blocco sparisce dalle pagine aperte. Il pannello e le scelte «qui» non li vede nessun altro.</p>
+  </section>
   <div id="alert" class="alert hidden"></div>
   <section id="verdetto" class="verdetto"></section>
 
@@ -992,6 +1050,30 @@ footer a{color:var(--t2)}
     <p class="methodnote" id="barsNote">Percentuali sui voti validi scrutinati in tutta la Spagna; a destra i seggi e la differenza dal 2023. La soglia del 3% vale in ogni provincia, non a livello nazionale: un partito regionale entra con lo 0,5% nazionale, uno diffuso al 2% può restare senza seggi.</p>
   </section>
 
+  <section class="card apribile chiusa" id="ccaaCard" style="margin-bottom:14px">
+    <div class="cardhead"><div><h2>Il voto nelle comunità autonome</h2></div><div style="display:flex;gap:8px;align-items:center"><span class="cmeta" id="ccaaMeta">—</span><button class="apri" type="button" aria-expanded="false">Apri l’analisi</button></div></div>
+    <p class="sommario" id="ccaaSom"></p>
+    <p class="subcopy" id="ccaaSub"></p>
+    <div class="ccaa" id="ccaaGrid"></div>
+    <p class="methodnote" id="ccaaNota"></p>
+  </section>
+
+  <section class="card apribile chiusa" id="cittaCard" style="margin-bottom:14px">
+    <div class="cardhead"><div><h2>Le grandi città</h2></div><div style="display:flex;gap:8px;align-items:center"><span class="cmeta" id="cittaMeta">—</span><button class="apri" type="button" aria-expanded="false">Apri l’analisi</button></div></div>
+    <p class="sommario" id="cittaSom"></p>
+    <p class="subcopy" id="cittaSub"></p>
+    <div class="tablewrap"><table id="cittaTab" class="conf cittatab"></table></div>
+    <p class="methodnote" id="cittaNota"></p>
+  </section>
+
+  <section class="card apribile chiusa" id="vsCard" style="margin-bottom:14px">
+    <div class="cardhead"><div><h2>Voti e seggi</h2></div><div style="display:flex;gap:8px;align-items:center"><span class="cmeta" id="vsMeta">—</span><button class="apri" type="button" aria-expanded="false">Apri l’analisi</button></div></div>
+    <p class="sommario" id="vsSom"></p>
+    <p class="subcopy" id="vsSub"></p>
+    <div class="tablewrap"><table id="vsTab" class="conf"></table></div>
+    <p class="methodnote" id="vsNota"></p>
+  </section>
+
   <section class="card hidden" id="flCard" style="margin-bottom:14px">
     <div class="cardhead"><div><h2>Da dove vengono i voti</h2></div>
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end">
@@ -1031,6 +1113,7 @@ footer a{color:var(--t2)}
           <button data-mode="lista" aria-pressed="false">Un partito</button>
           <button data-mode="sposta" aria-pressed="false">Rispetto al 2023</button>
           <button data-mode="scr" aria-pressed="false">Scrutinio</button>
+          <button data-mode="aff" aria-pressed="false">Affluenza</button>
         </div>
         <select id="mapLista" class="hidden" aria-label="Partito da mostrare"></select>
         <span class="cmeta" id="mapPill">in attesa</span>
@@ -1044,6 +1127,7 @@ footer a{color:var(--t2)}
           <canvas id="comCanvas" class="hidden" role="img" aria-label="Mappa dei comuni spagnoli"></canvas>
           <span id="comHint" class="maphint hidden"></span>
           <button id="mapBack" class="sm mapback hidden">← Tutta la Spagna</button>
+          <div class="mapzoom"><button id="zoomPiu" type="button" title="Ingrandisci" aria-label="Ingrandisci la mappa">+</button><button id="zoomMeno" type="button" title="Riduci" aria-label="Riduci la mappa">−</button></div>
           <div id="mapCarico" class="mapcarico hidden">Carico gli 8.131 comuni…</div>
         </div>
         <div id="mapLegend" class="mapleg" style="margin-top:10px"></div>
@@ -1243,7 +1327,7 @@ function nf(v, d = 0) {
 const pct = (v, d = 1) => v == null || !isFinite(v) ? '—' : nf(v * 100, d) + '%';
 const pctScr = f => f >= 0.995 && f < 1 ? pct(Math.min(f, 0.999), 1) : pct(f, f < 0.1 ? 1 : 0);
 const alPct = f => { const t = pctScr(f); return (/^0/.test(t) ? 'allo ' : /^(1[,%]|11[,%]|8)/.test(t) ? 'all’' : 'al ') + t; };
-const segno = (v, d = 1) => (v > 0 ? '+' : v < 0 ? '−' : '±') + nf(Math.abs(v), d);
+const segno = (v, d = 1) => { const r = Math.round(v * 10 ** d) / 10 ** d; return (r > 0 ? '+' : r < 0 ? '−' : '±') + nf(Math.abs(r), d); };
 function hex2rgb(h) { h = h.replace('#', ''); return [0, 2, 4].map(i => parseInt(h.substr(i, 2), 16)); }
 function mix(a, b, t) {
   const A = hex2rgb(a), B = hex2rgb(b);
@@ -1511,10 +1595,10 @@ function totBlocchi(f) {
    proiezione sotto: il backtest all'80% sbaglia già meno di un seggio su PP+Vox con i soli voti contati */
 const FINE_SPOGLIO = 0.90;
 const ORDINE_FASI = {
-  giornata: ['affCard', 'verdetto', 'sondCard', 'proiezCard', 'trCard', 'natCard', 'manualPanel', 'mainGrid', 'bilicoCard', 'simCard', 'barreCard', 'flCard', 'senCard', 'mappaCard', 'scrCard'],
-  exit: ['verdetto', 'mainGrid', 'natCard', 'manualPanel', 'affCard', 'sondCard', 'proiezCard', 'trCard', 'bilicoCard', 'simCard', 'barreCard', 'flCard', 'senCard', 'mappaCard', 'scrCard'],
-  spoglio: ['verdetto', 'proiezCard', 'trCard', 'natCard', 'manualPanel', 'mainGrid', 'bilicoCard', 'barreCard', 'flCard', 'mappaCard', 'senCard', 'affCard', 'sondCard', 'simCard', 'scrCard'],
-  fine: ['verdetto', 'natCard', 'manualPanel', 'mainGrid', 'proiezCard', 'trCard', 'bilicoCard', 'barreCard', 'flCard', 'mappaCard', 'senCard', 'affCard', 'sondCard', 'simCard', 'scrCard']
+  giornata: ['affCard', 'verdetto', 'sondCard', 'proiezCard', 'trCard', 'natCard', 'manualPanel', 'mainGrid', 'bilicoCard', 'simCard', 'barreCard', 'flCard', 'ccaaCard', 'cittaCard', 'vsCard', 'senCard', 'mappaCard', 'scrCard'],
+  exit: ['verdetto', 'mainGrid', 'natCard', 'manualPanel', 'affCard', 'sondCard', 'proiezCard', 'trCard', 'bilicoCard', 'simCard', 'barreCard', 'flCard', 'ccaaCard', 'cittaCard', 'vsCard', 'senCard', 'mappaCard', 'scrCard'],
+  spoglio: ['verdetto', 'proiezCard', 'trCard', 'natCard', 'manualPanel', 'mainGrid', 'bilicoCard', 'barreCard', 'flCard', 'ccaaCard', 'cittaCard', 'vsCard', 'mappaCard', 'senCard', 'affCard', 'sondCard', 'simCard', 'scrCard'],
+  fine: ['verdetto', 'natCard', 'manualPanel', 'mainGrid', 'proiezCard', 'trCard', 'bilicoCard', 'barreCard', 'flCard', 'ccaaCard', 'cittaCard', 'vsCard', 'mappaCard', 'senCard', 'affCard', 'sondCard', 'simCard', 'scrCard']
 };
 let FASE_ORDINE = null;
 function faseSerata() {
@@ -1536,7 +1620,7 @@ function render() {
   S.D = elabora(S.dati);
   ordinaBlocchi();
   renderKpi(); renderVerdetto(); renderTabella(); renderEmiciclo(); renderExit(); renderBilico();
-  renderAffluenza(); renderProiezione(); registraTraccia(); renderTraccia(); renderFlussi(); renderSondaggi(); renderSimulatore(); renderBarre(); renderSenato(); renderMappa(); renderScrutinio();
+  renderAffluenza(); renderCcaa(); renderCitta(); renderVotiSeggi(); renderProiezione(); registraTraccia(); renderTraccia(); renderFlussi(); sommariAnalisi(); renderSondaggi(); renderSimulatore(); renderBarre(); renderSenato(); renderMappa(); renderScrutinio();
   if (window.CARD) window.CARD.segnaSporco();
 }
 
@@ -1659,24 +1743,27 @@ function partitiInGioco() {
 function renderTabella() {
   const D = S.D, ex = EXIT_ORDINE().map(exitDi).filter(Boolean), gs = partitiInGioco();
   const conVoti = D && D.naz.validi > 0;
-  let h = '<thead><tr><th>Partito</th><th class="c-v">Voti</th><th>%</th><th class="c-r">±2023<small>punti</small></th><th>Seggi<small>scrutinio</small></th><th class="c-r">2023</th>' +
+  const media = S.stime.sondaggi && S.stime.sondaggi.media || null;
+  let h = '<thead><tr><th>Partito</th><th class="c-v">Voti</th><th>%</th><th class="c-r">±2023<small>punti</small></th>' + (media ? '<th class="c-r">Sondaggi<small>media %</small></th>' : '') + '<th>Seggi<small>scrutinio</small></th><th class="c-r">2023</th>' +
     ex.map(e => '<th' + (sum(e.seggi) ? '' : ' class="c-x-vuota"') + '><span class="lungo">' + esc(e.s) + '</span><span class="corto">' + esc(e.s.slice(0, 6)) + '</span><small>exit</small></th>').join('') + '</tr></thead><tbody>';
   for (const g of gs) {
     const p = infoG(g), v = conVoti ? D.gv[g] || 0 : null, q = conVoti ? v / D.naz.validi : null;
     const q23 = (B23.gv[g] || 0) / B23.validi;
     h += '<tr><td><div class="partylabel"><i class="partydot" style="background:' + p.c + '"></i><span>' + esc(nomeBreve(p)) + '</span><span class="bl ' + p.b + '">' + esc(BLOCCHI[p.b].s) + '</span></div>' + (p.minore ? '' : '<span class="pname">' + esc(p.n) + '</span>') + '</td>' +
       '<td class="c-v">' + (conVoti ? nf(v) : '—') + '</td><td>' + (conVoti ? pct(q, 2) : '—') + '</td>' +
-      '<td class="c-r ' + (conVoti && q23 ? (q - q23 >= 0 ? 'plus' : 'minus') : 'mute') + '">' + (conVoti && q23 ? segno((q - q23) * 100) : '—') + '</td>' +
+      '<td class="c-r ' + (conVoti && q23 ? (Math.abs(q - q23) < 0.0005 ? 'mute' : q - q23 > 0 ? 'plus' : 'minus') : 'mute') + '">' + (conVoti && q23 ? segno((q - q23) * 100) : '—') + '</td>' +
+      (media ? '<td class="c-r">' + (media[g] != null ? nf(media[g], 1) + (conVoti ? '<small class="' + (Math.abs(q * 100 - media[g]) < 0.05 ? 'mute' : q * 100 - media[g] > 0 ? 'plus' : 'minus') + '" style="display:block">voto ' + segno(q * 100 - media[g]) + '</small>' : '') : '<span class="mute">—</span>') + '</td>' : '') +
       '<td class="seat">' + (conVoti ? D.gs[g] || 0 : '—') + '</td><td class="c-r mute">' + (B23.gs[g] || 0) + '</td>' +
       ex.map(e => { const n = e.seggi[g], fo = e.forc[g]; return '<td' + (sum(e.seggi) ? '' : ' class="c-x-vuota"') + '>' + (n != null ? n + (fo ? '<small class="forchetta" style="display:block">' + fo[0] + '–' + fo[1] + '</small>' : '') : '<span class="mute">—</span>') + '</td>'; }).join('') + '</tr>';
   }
   if (conVoti) {
-    h += '<tr class="tot"><td>Schede bianche</td><td class="c-v">' + nf(D.naz.bianche) + '</td><td>' + pct(D.naz.bianche / D.naz.validi, 2) + '</td><td class="c-r"></td><td></td><td class="c-r"></td>' + ex.map(() => '<td></td>').join('') + '</tr>';
+    h += '<tr class="tot"><td>Schede bianche</td><td class="c-v">' + nf(D.naz.bianche) + '</td><td>' + pct(D.naz.bianche / D.naz.validi, 2) + '</td><td class="c-r"></td>' + (media ? '<td class="c-r"></td>' : '') + '<td></td><td class="c-r"></td>' + ex.map(() => '<td></td>').join('') + '</tr>';
   }
   $('natTable').innerHTML = h + '</tbody>';
   $('natNote').textContent = conVoti
     ? 'Voti validi contati: ' + nf(D.naz.validi) + ', schede bianche comprese; nulle ' + nf(D.naz.nulle) + '. Le liste territoriali sono sommate nel partito nazionale: il PSOE comprende il PSC catalano, il PSdeG galiziano e il PSE basco. Il Frente Amplio è confrontato con Sumar del 2023; Front Valencià e Adelante Andalucía non hanno un termine di confronto. La differenza dal 2023 è sulla percentuale finale di allora.'
     : 'La tabella si riempie con i primi voti contati. Nella colonna 2023 i seggi di allora, ricalcolati con lo stesso metodo: PP 137, PSOE 121, Vox 33, Sumar 31. Il Frente Amplio è confrontato con Sumar del 2023.';
+  if (media) $('natNote').textContent += ' Sondaggi: la media degli ultimi sondaggi pubblicati (in Spagna non si possono diffondere nei cinque giorni prima del voto); «voto» è quanto il risultato se ne discosta, in punti.';
 }
 
 /* ---------- emiciclo ---------- */
@@ -1783,6 +1870,13 @@ function renderExit() {
   ['D', 'S', 'N'].forEach(b => {
     h += '<tr class="rbl"><td><i style="background:' + BLOCCHI[b].c + '"></i>' + esc(BLOCCHI[b].n) + '</td>' + ex.map(e => { const t = totBlocchi(e)[b]; return '<td><b' + (t >= MAGG ? ' style="color:var(--green)"' : '') + '>' + t + '</b></td>'; }).join('') + '</tr>';
   });
+  const D = S.D;
+  if (D && D.naz.validi > 0 && D.naz.frac >= FINE_SPOGLIO) {
+    const reale = D.gs, tR = totBlocchi({ seggi: reale });
+    h += '<tr class="rsez"><td colspan="' + (ex.length + 1) + '">Contro lo scrutinio ' + esc(alPct(D.naz.frac)) + '</td></tr>';
+    h += '<tr><td>Seggi sbagliati</td>' + ex.map(e => { /* solo i partiti che l'exit poll stima: chi non li dà tutti non sbaglia quelli che non dà */ let s2 = 0; for (const g in e.seggi) s2 += Math.abs((e.seggi[g] || 0) - (reale[g] || 0)); return '<td><b>' + Math.round(s2 / 2) + '</b></td>'; }).join('') + '</tr>';
+    h += '<tr><td>PP e Vox, scarto</td>' + ex.map(e => { const d = totBlocchi(e).D - tR.D; return '<td><b class="' + (d === 0 ? '' : d > 0 ? 'plus' : 'minus') + '">' + (d > 0 ? '+' : d < 0 ? '−' : '±') + Math.abs(d) + '</b></td>'; }).join('') + '</tr>';
+  }
   $('exitTable').innerHTML = h + '</tbody>';
   $('exitValidation').innerHTML = ex.map(e => { const t = sum(e.seggi); return esc(e.s) + ': <b class="' + (t === SEGGI ? 'okk' : 'ko') + '">' + t + '</b>'; }).join(' · ') + ' seggi in totale (centri delle forchette)';
 }
@@ -1799,6 +1893,29 @@ function bilici() {
   }
   return out.sort((a, b) => a.manca - b.manca);
 }
+/* =====================================================================
+   IL VOTO DALL'ESTERO (CERA), STIMA — si conta allo scrutinio generale, dal mercoledì: stanotte
+   non c'è. Ai voti contati di ogni provincia si aggiunge il voto dall'estero del 2023 dello
+   stesso partito (alla sua lista più votata nella provincia), si rifà il D'Hondt e si segnalano
+   le province dove un seggio cambierebbe. Nel 2023 spostò un seggio a Madrid dal PSOE al PP.
+   ===================================================================== */
+function ceraStima() {
+  const D = S.D, out = [];
+  if (!D || !AFF.cera) return out;
+  for (const c of COD) {
+    const x = D.circ[c], cera = AFF.cera[c];
+    if (!x || x.vuota || !x.validi || !x.liste || !x.liste.length || !cera || x.frac < FINE_SPOGLIO) continue;   /* a scrutinio parziale il voto estero peserebbe troppo */
+    const tot = Object.values(cera).reduce((a, b) => a + b, 0); if (!tot) continue;
+    const prima = {}; for (const l of x.liste) if (!prima[l.g] || l.v > prima[l.g].v) prima[l.g] = l;
+    const liste = x.liste.map(l => ({ ...l, v: l.v + (prima[l.g] === l ? cera[l.g] || 0 : 0) }));
+    const Dn = dhondt(liste, x.validi + tot, x.seggi), seg = {};
+    for (const l of liste) if (Dn.seggi[l.k]) seg[l.g] = (seg[l.g] || 0) + Dn.seggi[l.k];
+    const perde = Object.keys(x.seg).filter(g => (seg[g] || 0) < x.seg[g]), prende = Object.keys(seg).filter(g => seg[g] > (x.seg[g] || 0));
+    if (perde.length || prende.length) out.push({ c, n: CIRC[c][0], perde, prende, voti: tot, frac: x.frac });
+  }
+  return out;
+}
+
 function renderBilico() {
   const L = bilici();
   if (!L.length) {
@@ -1813,6 +1930,12 @@ function renderBilico() {
       '<div class="bx"><span>l’ultimo va a</span><i style="background:' + A.c + '"></i><b>' + esc(nomeBreve(A)) + '</b><span>· lo insegue</span><i style="background:' + B.c + '"></i><b>' + esc(nomeBreve(B)) + '</b></div>' +
       '<div class="bm">' + nf(x.manca) + '<small>voti</small></div></div>';
   }).join('');
+  const C = ceraStima(), elenco = g => g.map(k => esc(nomeBreve(infoG(k)))).join(' e ');
+  const pronte = COD.filter(c => S.D.circ[c] && !S.D.circ[c].vuota && S.D.circ[c].frac >= FINE_SPOGLIO).length;
+  if (AFF.cera) $('bilici').innerHTML += '<div class="cera"><h3>Il voto dall’estero, una stima</h3>' + (!pronte ? '<p>La stima compare per ogni provincia quando ha contato il 90% dei seggi elettorali.</p>' : C.length
+    ? C.map(e => '<p><b>' + esc(e.n) + '</b>: con il voto dall’estero del 2023, ' + (e.perde.length && e.prende.length ? 'l’ultimo seggio passerebbe ' + (e.perde.length === 1 ? 'dal ' : 'da ') + elenco(e.perde) + ' ' + (e.prende.length === 1 ? 'al ' : 'a ') + elenco(e.prende) : e.prende.length ? 'un seggio in più per ' + elenco(e.prende) : 'un seggio in meno per ' + elenco(e.perde)) + ' (' + nf(e.voti) + ' voti dall’estero nel 2023).</p>').join('')
+    : '<p>Nelle ' + pronte + ' circoscrizioni contate almeno al 90%, con il voto dall’estero del 2023 aggiunto ai voti contati nessun seggio cambierebbe.</p>') +
+    '<p class="n">Il voto dall’estero si conta allo scrutinio generale, da mercoledì. Qui si aggiungono ai voti di stanotte quelli dall’estero del 2023, partito per partito: è una stima, non un risultato. Nel 2023 spostò un seggio a Madrid dal PSOE al PP.</p></div>';
   $('bilicoNote').textContent = 'I voti che mancano sono quelli che servirebbero alla lista che insegue, a parità di voti delle altre, per superare l’ultimo quoziente eletto. Finché lo scrutinio non è completo i margini cambiano a ogni aggiornamento; il voto dall’estero (CERA), contato giorni dopo, può ancora spostare i casi più stretti. Le prime dodici, dalla più stretta.';
 }
 
@@ -2582,6 +2705,7 @@ function coloreQuote(q, q2, frac, modo) {
   return COL_VUOTO;
 }
 function coloreCirc(c) {
+  if (S.mapMode === 'aff') return coloreAff(affProv(c, affMomentoMappa()));
   const x = S.D && S.D.circ[c];
   return coloreQuote(quoteCirc(c), q23(c), x && !x.vuota ? x.frac : 0, S.mapMode);
 }
@@ -2694,14 +2818,15 @@ function quoteComune(ine, liv) {
    zoom, il trascinamento e il resto della pagina non li ricalcolano. */
 COM.versione = 0;
 function coloriComuni() {
-  const liv = S.mapLiv, modo = liv === 'com23' && (S.mapMode === 'sposta' || S.mapMode === 'scr') ? 'primo' : S.mapMode;
-  const chiave = COM.versione + '|' + liv + '|' + modo + '|' + S.mapLista;
+  const liv = S.mapLiv, modo = liv === 'com23' && (S.mapMode === 'sposta' || S.mapMode === 'scr' || S.mapMode === 'aff') ? 'primo' : S.mapMode;
+  const hA = affMomentoMappa();
+  const chiave = COM.versione + '|' + liv + '|' + modo + '|' + S.mapLista + (modo === 'aff' ? '|' + hA + ':' + AFF.mLetto + ':' + (AFF.naz ? 1 : 0) + ':' + (AFF.w ? 1 : 0) : '');
   if (COM.colChiave === chiave) return;
   const col = new Map(), primi = {}, primo = new Map();
   let conVoti = 0;
   for (const o of COM.lista) {
     const { q, frac } = quoteComune(o.ine, liv);
-    col.set(o.ine, coloreQuote(q, COM.q23[o.ine], frac, modo));
+    col.set(o.ine, modo === 'aff' ? coloreAff(affComune(o.ine, hA)) : coloreQuote(q, COM.q23[o.ine], frac, modo));
     if (q) {
       let gm = null, vm = -1; for (const k in q) if (q[k] > vm) { vm = q[k]; gm = k; }
       if (gm) { primi[gm] = (primi[gm] || 0) + 1; primo.set(o.ine, gm); }
@@ -2726,8 +2851,8 @@ function vistaProvincia(c) {
   return [x0 - m, y0 - m, x1 - x0 + 2 * m, y1 - y0 + 2 * m];
 }
 /* da coordinate della mappa a pixel del canvas e ritorno */
-function trasformazione() {
-  const cv = $('comCanvas'), W = cv.clientWidth, H = cv.clientHeight, [vx, vy, vw, vh] = VISTA.vb || vistaIntera();
+function trasformazione(el) {
+  const cv = el || $('comCanvas'), R = cv.getBoundingClientRect(), W = R.width || cv.clientWidth, H = R.height || cv.clientHeight, [vx, vy, vw, vh] = VISTA.vb || vistaIntera();
   const s = Math.min(W / vw, H / vh), ox = (W - vw * s) / 2 - vx * s, oy = (H - vh * s) / 2 - vy * s;
   return { s, ox, oy, W, H };
 }
@@ -2777,23 +2902,62 @@ function comuneIn(sx, sy) {
   x.restore();
   return trovato;
 }
-function zoomA(f, sx, sy) {
-  const T = trasformazione(), [vx, vy, vw, vh] = VISTA.vb || vistaIntera();
-  const nw = clamp(vw / f, 8, MAPPA.w * 1.2), k = nw / vw, nh = vh * k;
+/* la mappa che si vede: le province (SVG) o i comuni (canvas); hanno le stesse coordinate */
+const mappaVisibile = () => $('comCanvas').classList.contains('hidden') ? $('provMap') : $('comCanvas');
+/* il centro della vista resta dentro la Spagna: la mappa non scappa fuori dal riquadro */
+function limitaVista(v) {
+  const [x, y, w, h] = v, cx = clamp(x + w / 2, 0, MAPPA.w), cy = clamp(y + h / 2, 0, MAPPA.h);
+  return [cx - w / 2, cy - h / 2, w, h];
+}
+function zoomA(f, sx, sy, el) {
+  const T = trasformazione(el), [vx, vy, vw, vh] = VISTA.vb || vistaIntera();
+  const nw = clamp(vw / f, 8, MAPPA.w), k = nw / vw, nh = vh * k;
   const mx = (sx - T.ox) / T.s, my = (sy - T.oy) / T.s;   /* il punto sotto il dito resta fermo */
-  VISTA.vb = [mx - (mx - vx) * k, my - (my - vy) * k, nw, nh];
+  VISTA.vb = nw >= MAPPA.w * 0.98 ? null : limitaVista([mx - (mx - vx) * k, my - (my - vy) * k, nw, nh]);
   aggiornaZoom(); ridisegna();
 }
-function spostaDi(dx, dy) {
-  const T = trasformazione(), [vx, vy, vw, vh] = VISTA.vb || vistaIntera();
-  VISTA.vb = [vx - dx / T.s, vy - dy / T.s, vw, vh];
+function spostaDi(dx, dy, el) {
+  const T = trasformazione(el), [vx, vy, vw, vh] = VISTA.vb || vistaIntera();
+  VISTA.vb = limitaVista([vx - dx / T.s, vy - dy / T.s, vw, vh]);
   aggiornaZoom(); ridisegna();
+}
+/* i gesti sulla mappa delle province, come su quella dei comuni */
+function eventiSvg() {
+  const sv = $('provMap'), punti = new Map();
+  let mosso = 0, pizzico = null, trascinato = false;
+  const pos = e => { const r = sv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  sv.addEventListener('pointerdown', e => {
+    punti.set(e.pointerId, pos(e)); mosso = 0; trascinato = false;
+    if (punti.size === 2) { const [a, b] = [...punti.values()]; pizzico = Math.hypot(a[0] - b[0], a[1] - b[1]); }
+  });
+  sv.addEventListener('pointermove', e => {
+    if (!punti.has(e.pointerId)) return;
+    const p = pos(e), prima = punti.get(e.pointerId); punti.set(e.pointerId, p);
+    if (punti.size === 2 && pizzico) {
+      const [a, b] = [...punti.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+      zoomA(d / pizzico, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, sv); pizzico = d; mosso += 10; trascinato = true;
+    } else if (punti.size === 1) {
+      const dx = p[0] - prima[0], dy = p[1] - prima[1];
+      mosso += Math.abs(dx) + Math.abs(dy);
+      if (mosso > 6) { if (!trascinato) { try { sv.setPointerCapture(e.pointerId); } catch (_) { } } trascinato = true; spostaDi(dx, dy, sv); }
+    }
+  });
+  const fine = e => { punti.delete(e.pointerId); if (punti.size < 2) pizzico = null; };
+  sv.addEventListener('pointerup', fine); sv.addEventListener('pointercancel', fine);
+  /* dopo uno spostamento il tocco non seleziona la provincia */
+  sv.addEventListener('click', e => { if (trascinato) { e.stopImmediatePropagation(); e.preventDefault(); trascinato = false; } }, true);
+  sv.addEventListener('wheel', e => {
+    if (!e.ctrlKey && !e.metaKey && !ingrandita()) return;   /* senza Ctrl la rotellina scorre la pagina, finché la mappa non è ingrandita */
+    e.preventDefault(); const p = pos(e); zoomA(e.deltaY < 0 ? 1.25 : 0.8, p[0], p[1], sv);
+  }, { passive: false });
 }
 const ingrandita = () => { const v = VISTA.vb; return !!v && (v[2] < MAPPA.w * 0.98 || v[0] !== 0 || v[1] !== 0); };
 function aggiornaZoom() {
+  if (VISTA.vb && VISTA.vb.some(v => !isFinite(v))) VISTA.vb = null;   /* una vista non valida torna a tutta la Spagna */
   const z = ingrandita();
   $('comCanvas').classList.toggle('zoom', z);
   $('mapBack').classList.toggle('hidden', !z);
+  $('provMap').setAttribute('viewBox', (VISTA.vb || vistaIntera()).map(v => +v.toFixed(2)).join(' '));
 }
 function eventiCanvas() {
   const cv = $('comCanvas'), punti = new Map();
@@ -2817,7 +2981,7 @@ function eventiCanvas() {
     } else if (punti.size === 1) {
       const dx = p[0] - prima[0], dy = p[1] - prima[1];
       mosso += Math.abs(dx) + Math.abs(dy);
-      if (ingrandita() && mosso > 6) spostaDi(dx, dy);
+      if (mosso > 6) spostaDi(dx, dy);
     }
   });
   const fine = e => {
@@ -2832,7 +2996,7 @@ function eventiCanvas() {
   };
   cv.addEventListener('pointerup', fine); cv.addEventListener('pointercancel', fine);
   cv.addEventListener('pointerleave', () => $('comHint').classList.add('hidden'));
-  cv.addEventListener('wheel', e => { e.preventDefault(); const p = pos(e); zoomA(e.deltaY < 0 ? 1.25 : 0.8, p[0], p[1]); }, { passive: false });
+  cv.addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey && !ingrandita()) return; e.preventDefault(); const p = pos(e); zoomA(e.deltaY < 0 ? 1.25 : 0.8, p[0], p[1]); }, { passive: false });
   window.addEventListener('resize', ridisegna);
 }
 
@@ -2869,7 +3033,7 @@ function renderMappa() {
   document.querySelectorAll('#mapLiv button').forEach(b => b.setAttribute('aria-pressed', b.dataset.liv === liv ? 'true' : 'false'));
   document.querySelectorAll('#mapMode button').forEach(b => {
     b.setAttribute('aria-pressed', b.dataset.mode === S.mapMode ? 'true' : 'false');
-    b.disabled = liv === 'com23' && (b.dataset.mode === 'sposta' || b.dataset.mode === 'scr');
+    b.disabled = liv === 'com23' && (b.dataset.mode === 'sposta' || b.dataset.mode === 'scr' || b.dataset.mode === 'aff');
   });
   const D = S.D, sel = $('mapLista');
   sel.classList.toggle('hidden', S.mapMode !== 'lista');
@@ -2879,7 +3043,7 @@ function renderMappa() {
   $('boxCerca').classList.toggle('hidden', voluta !== 'com');
   if (voluta === 'com') {
     coloriComuni();
-    $('mapPill').textContent = liv === 'com23' ? 'voto del 23 luglio 2023' : COM.conVoti ? nf(COM.conVoti) + ' comuni su 8.131 con voti' : 'in attesa dei comuni';
+    $('mapPill').textContent = liv === 'com23' ? 'voto del 23 luglio 2023' : S.mapMode === 'aff' ? (() => { const cp = affCopertura(affMomentoMappa()); return 'affluenza ' + affNome(affMomentoMappa()) + ' · ' + nf(cp.rep) + ' comuni su ' + nf(cp.tot || 8131); })() : COM.conVoti ? nf(COM.conVoti) + ' comuni su 8.131 con voti' : 'in attesa dei comuni';
     $('mapTitolo').textContent = 'La mappa dei comuni';
     aggiornaZoom(); ridisegna();
   } else {
@@ -2888,12 +3052,13 @@ function renderMappa() {
     $('evSel').setAttribute('d', ps ? ps.getAttribute('d') : '');
     $('mapPill').textContent = D && D.conVoti ? D.conVoti + ' circoscrizioni su 52 con voti' : 'in attesa';
     $('mapTitolo').textContent = 'La mappa delle province';
-    $('mapBack').classList.add('hidden');
+    aggiornaZoom();
   }
   $('provMap').classList.toggle('hassel', voluta === 'prov' && !!S.sel);
   $('mapSub').textContent = voluta === 'com'
     ? (liv === 'com23' ? 'Il voto del 2023 in ognuno degli 8.131 comuni. ' : ciSonoComuniLive() ? 'I comuni dove si è già contato; in grigio quelli che mancano. ' : 'I risultati dei comuni compaiono man mano che il Ministero li pubblica; fino ad allora c’è il 2023 nella scheda accanto. ') + 'Tocca un comune per ingrandire la sua provincia e vedere i voti, o cercalo per nome. Con due dita si ingrandisce.'
     : 'Ogni provincia è una circoscrizione, più Ceuta e Melilla. Le Canarie sono nel riquadro in basso a sinistra. Tocca una provincia per vedere voti, seggi e l’ultimo seggio assegnato.';
+  if (matchMedia('(pointer: coarse)').matches) $('mapSub').textContent += voluta === 'com' ? ' Un dito sposta la mappa; per scorrere la pagina, tocca fuori dalla mappa.' : ' Sulla mappa un dito la sposta e due la ingrandiscono; per scorrere la pagina, tocca fuori dalla mappa.';
   $('mapNote').textContent = voluta === 'com'
     ? 'Confini dei comuni: IGN, nella versione di es-atlas (MIT). Voto 2023 per comune: Ministero dell’Interno, senza il voto dall’estero, che si conta solo per provincia. ' + (COM.errore && liv === 'com' ? 'Comuni di stanotte: ' + COM.errore + '.' : '')
     : 'Confini delle province: IGN, nella versione di es-atlas (MIT).';
@@ -2920,6 +3085,12 @@ function renderLegenda() {
     h = '<h4>' + esc(nomeBreve(p)) + ', quota dei voti</h4><div class="ramp" style="background:linear-gradient(90deg,#2d2224,' + p.c + ')"></div><div class="rampl"><span>0%</span><span>45% e più</span></div>';
   } else if (m === 'sposta') {
     h = '<h4>PP e Vox rispetto al 2023</h4><div class="ramp" style="background:linear-gradient(90deg,#e8384f,#3d2f31,#3a86d8)"></div><div class="rampl"><span>−10 punti</span><span>uguale</span><span>+10 punti</span></div><p>' + (com ? 'Quota di PP, Vox e UPN nel comune, meno quella del 2023 nello stesso comune.' : 'Quota di PP, Vox e UPN sui voti contati, meno quella finale del 2023. Con lo scrutinio parziale pesa l’ordine di arrivo: i comuni piccoli, contati per primi, sono più a destra.') + '</p>';
+  } else if (m === 'aff') {
+    const hA = affMomentoMappa(), mom = affMomenti().filter(i => i < affFIN() || affPronto(affFIN()));
+    h = '<h4>Affluenza ' + esc(affNome(hA)) + ' rispetto al 2023</h4>' +
+      '<div class="mapfonte" style="display:inline-flex;margin:2px 0 8px">' + mom.map(i => '<button data-ham="' + i + '" aria-pressed="' + (i === hA) + '">' + esc(affBreve(i)) + '</button>').join('') + '</div>' +
+      '<div class="ramp" style="background:linear-gradient(90deg,#ff6680,#3d2f31,#4bd28b)"></div><div class="rampl"><span>−5 punti</span><span>uguale</span><span>+5 punti</span></div>' +
+      '<p>' + (hA < affFIN() ? 'La rilevazione del Ministero confrontata con quella del 2023 alla stessa ora' : 'L’affluenza dello scrutinio confrontata con quella finale del 2023') + (com ? '; in grigio i comuni senza il dato.' : '; in grigio le province senza il dato.') + '</p>';
   } else {
     h = '<h4>Seggi elettorali scrutinati</h4><div class="ramp" style="background:linear-gradient(90deg,#2d2224,#ffb199)"></div><div class="rampl"><span>0%</span><span>100%</span></div>';
   }
@@ -3025,7 +3196,7 @@ async function aggiornaComuni() {
     if (!r.ok || !j || !j.prov) throw new Error(j && j.errore ? j.errore : 'HTTP ' + r.status);
     COM.live = j.prov; COM.versione++; COM.errore = j.mancanti ? j.mancanti + ' province mancanti in questo giro' : '';
     chiediProiezione();
-    renderMappa();
+    renderMappa(); renderCitta();
   } catch (e) { COM.errore = e.message; }
   finally {
     COM.giro = false;
@@ -3216,15 +3387,23 @@ function affBase() {
   if (AFF.carica) return AFF.carica;
   const da = COM.d23 ? Promise.resolve(COM.d23) : fetch('dati/comuni2023.json').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
   AFF.carica = da.then(d23 => {
-    const w = {}, prov = {}; let a = 0, b = 0;
+    const w = {}, prov = {}, provG = {}; let a = 0, b = 0;
     for (const [ine, x] of Object.entries(d23.m)) {
       const g = COM.g23[ine] || gruppiFlat(x[6], d23.partiti), q = {};
+      const pg = provG[ine.slice(0, 2)] = provG[ine.slice(0, 2)] || {};
+      for (const k in g) pg[k] = (pg[k] || 0) + g[k];
       for (const k in g) q[k] = x[5] ? g[k] / x[5] : 0;
       const vot = x[5] + x[4], c = ine.slice(0, 2);
       w[ine] = { n: x[0], g: affGr(affPrimo(g)), q, censo: x[2], f23: x[2] ? vot / x[2] * 100 : 0 };
       prov[c] = prov[c] || [0, 0]; prov[c][0] += vot; prov[c][1] += x[2]; a += vot; b += x[2];
     }
     AFF.f23 = { naz: b ? a / b * 100 : 70.4, prov: Object.fromEntries(Object.entries(prov).map(([c, v]) => [c, { p: v[1] ? v[0] / v[1] * 100 : 0, censo: v[1] }])) };
+    AFF.cera = {};
+    for (const c of COD) {
+      const t = B23.circ[c], pg = provG[c] || {}, r = {};
+      if (t) for (const k in t.g) { const v = t.g[k] - (pg[k] || 0); if (v > 0) r[k] = v; }
+      AFF.cera[c] = r;
+    }
     return (AFF.w = w);
   }).catch(e => { AFF.carica = null; throw e; });
   return AFF.carica;
@@ -3526,7 +3705,8 @@ async function giroAffluenza(primo) {
     /* la finestra si chiude quando la Spagna è al 100% e i comuni sono arrivati (o dopo 10 minuti) */
     if (AFF.completaDa[h] && (affCopertura(h).f >= 0.995 || t - AFF.completaDa[h] > AFF_CODA_MS)) AFF.chiusa[h] = true;
   }
-  renderAffluenza(); renderKpi(); renderDettaglio();
+  renderAffluenza(); renderKpi(); renderCitta(); renderBilico();
+  if (S.mapMode === 'aff') renderMappa(); else renderDettaglio();
   if (window.CARD) window.CARD.segnaSporco();
 }
 /* l'ultima rilevazione arrivata per la Spagna (indice in AFF.ore), o -1 */
@@ -3537,11 +3717,232 @@ function affUltimaRil() {
 }
 const affUltima = affUltimaRil;
 function avviaAffluenza() {
-  $('affOra').addEventListener('click', e => { const b = e.target.closest('button[data-h]'); if (!b) return; AFF.ora = Number(b.dataset.h); AFF.oraScelta = true; renderAffluenza(); });
+  $('affOra').addEventListener('click', e => { const b = e.target.closest('button[data-h]'); if (!b) return; AFF.ora = Number(b.dataset.h); AFF.oraScelta = true; renderAffluenza(); if (S.mapMode === 'aff') renderMappa(); });
+  $('mapLegend').addEventListener('click', e => { const b = e.target.closest('button[data-ham]'); if (!b) return; AFF.ora = Number(b.dataset.ham); AFF.oraScelta = true; renderAffluenza(); renderMappa(); });
   $('affLiv').addEventListener('click', e => { const b = e.target.closest('button[data-l]'); if (!b) return; AFF.liv = b.dataset.l; renderAffluenza(); });
   $('affX').addEventListener('click', e => { const b = e.target.closest('button[data-x]'); if (!b) return; AFF.x = b.dataset.x; renderAffluenza(); if (window.CARD) window.CARD.segnaSporco(); });
   giroAffluenza(true);
   if (!PROVA) AFF.timer = setInterval(() => giroAffluenza(false), 60000);
+}
+
+/* =====================================================================
+   LE COMUNITÀ AUTONOME — i voti contati e i seggi del D'Hondt di ogni provincia, sommati per
+   comunità; prima dei voti, il 2023. Le differenze sono sul 2023 (Sumar per il Frente Amplio).
+   ===================================================================== */
+function ccaaRaggruppa() {
+  const out = {};
+  for (const c of COD) {
+    const nome = CIRC[c][3], b = B23.circ[c], x = S.D && S.D.circ[c];
+    const o = out[nome] = out[nome] || { n: nome, seggi: 0, g: {}, validi: 0, seg: {}, mesas: 0, esc: 0, g23: {}, validi23: 0, seg23: {} };
+    o.seggi += seggiCirc(c);
+    if (x && !x.vuota) {
+      o.mesas += x.mesas || 0; o.esc += x.esc || 0;
+      if (x.validi) { o.validi += x.validi; for (const k in x.g) o.g[k] = (o.g[k] || 0) + x.g[k]; for (const k in x.seg) o.seg[k] = (o.seg[k] || 0) + x.seg[k]; }
+    }
+    if (b) { o.validi23 += b.validi; for (const k in b.g) o.g23[k] = (o.g23[k] || 0) + b.g[k]; for (const k in b.seg) o.seg23[k] = (o.seg23[k] || 0) + b.seg[k]; }
+  }
+  return Object.values(out).sort((a, b) => b.seggi - a.seggi || a.n.localeCompare(b.n));
+}
+function puntiniSeggi(seg) {
+  return Object.entries(seg).filter(([, n]) => n > 0)
+    .sort((a, b) => ORD_BLOCCHI.indexOf(infoG(a[0]).b) - ORD_BLOCCHI.indexOf(infoG(b[0]).b) || b[1] - a[1])
+    .map(([g, n]) => Array.from({ length: n }, () => '<i style="background:' + infoG(g).c + '" title="' + esc(nomeBreve(infoG(g))) + '"></i>').join('')).join('');
+}
+function renderCcaa() {
+  const L = ccaaRaggruppa(), conVoti = L.some(o => o.validi > 0);
+  $('ccaaMeta').textContent = conVoti ? L.filter(o => o.validi > 0).length + ' comunità su ' + L.length + ' con voti' : 'il voto del 2023';
+  $('ccaaSub').textContent = conVoti
+    ? 'I voti contati e i seggi assegnati con il D’Hondt in ogni provincia, sommati per comunità autonoma; accanto la differenza dal 2023, in punti e in seggi. Ceuta e Melilla sono città autonome.'
+    : 'Con i primi voti contati qui compare il risultato di ogni comunità autonoma. Fino ad allora, il voto del 2023.';
+  $('ccaaGrid').innerHTML = L.map(o => {
+    const vivo = o.validi > 0, g = vivo ? o.g : o.g23, val = vivo ? o.validi : o.validi23, seg = vivo ? o.seg : o.seg23;
+    const ord = Object.entries(g).sort((a, b) => b[1] - a[1]);
+    const mostra = ord.filter(([k, v], i) => i < 4 || (seg[k] || 0) > 0).slice(0, 6);
+    const scr = vivo ? ' · scrutinio ' + pctScr(o.mesas ? o.esc / o.mesas : 0) : ' · 2023';
+    const righe = mostra.map(([k, v]) => {
+      const p = infoG(k), q = v / val, q23 = o.validi23 ? (o.g23[k] || 0) / o.validi23 : 0, d = vivo && q23 ? (q - q23) * 100 : null, ds = vivo ? (seg[k] || 0) - (o.seg23[k] || 0) : null;
+      return '<span class="nm"><i style="background:' + p.c + '"></i>' + esc(nomeBreve(p)) + '</span><span><b>' + pct(q) + '</b>' + (d != null ? ' <em class="' + (d >= 0 ? 'plus' : 'minus') + '">' + segno(d) + '</em>' : vivo ? ' <em>nuovo</em>' : '') + '</span><span>' + (seg[k] || 0) + (seg[k] === 1 ? ' seggio' : ' seggi') + (ds ? ' <em class="' + (ds > 0 ? 'plus' : 'minus') + '">(' + (ds > 0 ? '+' : '−') + Math.abs(ds) + ')</em>' : '') + '</span>';
+    }).join('');
+    return '<div class="ccr"><h3><span>' + esc(o.n) + '</span><small>' + o.seggi + (o.seggi === 1 ? ' seggio' : ' seggi') + scr + '</small></h3><div class="sg">' + puntiniSeggi(seg) + '</div><div class="pr">' + righe + '</div></div>';
+  }).join('');
+  $('ccaaNota').textContent = 'Fonte: Ministero dell’Interno, voti contati senza il voto dall’estero. I seggi sono quelli del D’Hondt sui voti contati in ogni provincia, non la proiezione: a spoglio in corso possono cambiare. Le liste territoriali sono sommate nel partito nazionale.';
+}
+
+/* =====================================================================
+   LE GRANDI CITTÀ — i dodici comuni con più elettori: il voto di stanotte quando arriva il loro
+   scrutinio, con la differenza dal 2023; l'affluenza quando hanno contato tutti i seggi.
+   ===================================================================== */
+const CITTA = [['28079', 'Madrid'], ['08019', 'Barcellona'], ['46250', 'Valencia'], ['41091', 'Siviglia'], ['50297', 'Saragozza'], ['29067', 'Malaga'],
+  ['30030', 'Murcia'], ['35016', 'Las Palmas'], ['07040', 'Palma'], ['48020', 'Bilbao'], ['14021', 'Cordova'], ['03014', 'Alicante']];
+const CITTA_COL = ['PP', 'PSOE', 'VOX', 'FA'];
+function renderCitta() {
+  const card = $('cittaCard'); if (!card) return;
+  if (!AFF.w) { affBase().then(() => renderCitta()).catch(() => { }); }
+  const w = AFF.w || {};
+  let conVoti = 0;
+  let h = '<thead><tr><th>Città</th><th>Scrutinio</th><th>Primo partito</th>' + CITTA_COL.map(g => '<th>' + esc(nomeBreve(infoG(g))) + '<small>%, ±2023</small></th>').join('') + '<th class="m-off">Affluenza<small>±2023</small></th></tr></thead><tbody>';
+  for (const [ine, nome] of CITTA) {
+    const d = COM.live && Object.keys(COM.live).length ? datoComune(ine) : null, b = w[ine];
+    const vivo = !!(d && d.x[5] > 0);
+    if (vivo) conVoti++;
+    const q = {}; if (vivo) for (const k in d.g) q[k] = d.g[k] / d.x[5];
+    const q23 = b ? b.q : {}, fonte = vivo ? q : q23;
+    const primo = Object.entries(fonte).sort((a, z) => z[1] - a[1])[0];
+    const cella = g => {
+      const v = fonte[g]; if (v == null) return '<td class="mute">—</td>';
+      const dd = vivo && q23[g] != null ? (v - q23[g]) * 100 : null;
+      return '<td><b>' + pct(v) + '</b>' + (dd != null ? '<small class="' + (dd >= 0 ? 'plus' : 'minus') + '">' + segno(dd) + '</small>' : vivo ? '<small class="mute">nuovo</small>' : '') + '</td>';
+    };
+    const fin = vivo && d.frac >= 0.999 && d.x[2] ? (d.x[5] + d.x[4]) / d.x[2] * 100 : null;
+    h += '<tr><td><b>' + esc(nome) + '</b>' + (vivo ? '' : '<small class="mute">nel 2023</small>') + '</td><td>' + (vivo ? pctScr(d.frac) : '<span class="mute">—</span>') + '</td>' +
+      '<td>' + (primo ? '<div class="partylabel"><i class="partydot" style="background:' + infoG(primo[0]).c + '"></i><span>' + esc(nomeBreve(infoG(primo[0]))) + '</span></div>' : '—') + '</td>' +
+      CITTA_COL.map(cella).join('') +
+      '<td class="m-off">' + (fin != null ? '<b>' + nf(fin, 1) + '%</b>' + (b && b.f23 ? '<small class="' + (fin - b.f23 >= 0 ? 'plus' : 'minus') + '">' + segno(fin - b.f23) + '</small>' : '') : b && b.f23 ? '<span class="mute">' + nf(b.f23, 1) + '% nel 2023</span>' : '—') + '</td></tr>';
+  }
+  $('cittaTab').innerHTML = h + '</tbody>';
+  $('cittaMeta').textContent = conVoti ? conVoti + ' città su ' + CITTA.length + ' con voti' : 'il voto del 2023';
+  $('cittaSub').textContent = 'I dodici comuni con più elettori. Le città arrivano di solito più tardi dei paesi, e spostano il risultato verso la fine dello spoglio: qui si vede subito come stanno votando rispetto al 2023.';
+  $('cittaNota').textContent = 'Fonte: Ministero dell’Interno, senza il voto dall’estero. Percentuali sui voti validi contati in ciascun comune; l’affluenza compare quando il comune ha contato tutti i seggi. Il Frente Amplio è confrontato con Sumar del 2023.';
+}
+
+/* la mappa dell'affluenza: il momento scelto nella scheda «L'affluenza» (di solito l'ultimo) */
+function affMomentoMappa() { const h = AFF.ora != null ? AFF.ora : affPredefinito(); return h < 0 ? 0 : Math.min(h, affFIN()); }
+function coloreAff(u) {
+  if (!u || !(u.p > 0) || !(u.p23 > 0)) return COL_VUOTO;
+  const d = u.p - u.p23;
+  return d >= 0 ? mix('#3d2f31', '#4bd28b', clamp(d / 5, 0.08, 1)) : mix('#3d2f31', '#ff6680', clamp(-d / 5, 0.08, 1));
+}
+
+/* =====================================================================
+   VOTI E SEGGI — quanto il sistema spagnolo (D'Hondt in 52 circoscrizioni, molte piccole)
+   allontana i seggi dai voti: quote di voti e di seggi, voti per seggio, i seggi che ogni
+   partito avrebbe con un proporzionale puro (D'Hondt sui 350 in un'unica circoscrizione, senza soglia)
+   e l'indice di sproporzione di Gallagher, confrontato con il 2023.
+   ===================================================================== */
+function gallagher(gv, gs, validi) {
+  let t = 0; const n = sum(gs);
+  for (const g of new Set([...Object.keys(gv), ...Object.keys(gs)])) { const v = (gv[g] || 0) / validi * 100, sg = (gs[g] || 0) / n * 100; t += (v - sg) ** 2; }
+  return Math.sqrt(t / 2);
+}
+function proporzionaleNazionale(gv, validi) {
+  const liste = Object.entries(gv).map(([g, v]) => ({ k: g, v, g }));
+  return dhondt(liste, 0, SEGGI).seggi;   /* validi a 0: nessuna soglia */
+}
+function renderVotiSeggi() {
+  const D = S.D, vivo = !!(D && D.naz.validi > 0);
+  const gv = vivo ? D.gv : B23.gv, gs = vivo ? D.gs : B23.gs, validi = vivo ? D.naz.validi : B23.validi;
+  const G = gallagher(gv, gs, validi), G23 = gallagher(B23.gv, B23.gs, B23.validi), PN = proporzionaleNazionale(gv, validi);
+  const gruppi = Object.keys(gv).filter(g => (gs[g] || 0) > 0 || (PN[g] || 0) > 0 || gv[g] / validi >= 0.01).sort((a, b) => gv[b] - gv[a]);
+  const premio = gruppi.map(g => [g, (gs[g] || 0) - (PN[g] || 0)]).sort((a, b) => b[1] - a[1]);
+  const piu = premio[0], meno = premio[premio.length - 1];
+  $('vsMeta').textContent = vivo ? 'sui voti contati ' + alPct(D.naz.frac) : 'il voto del 2023';
+  $('vsSom').innerHTML = 'Indice di sproporzione <b>' + nf(G, 1) + '</b>' + (vivo ? ' (nel 2023 ' + nf(G23, 1) + ')' : '') + '. ' +
+    (piu && piu[1] > 0 ? 'Il sistema provinciale dà ' + esc(nomeBreve(infoG(piu[0]))) + ' <b>' + piu[1] + ' seggi in più</b> di un proporzionale nazionale' : '') +
+    (meno && meno[1] < 0 ? '; ' + esc(nomeBreve(infoG(meno[0]))) + ' ne perde <b>' + (-meno[1]) + '</b>.' : '.');
+  $('vsSub').textContent = 'Il Congresso si elegge in 52 circoscrizioni: molte province eleggono 3, 4 o 5 deputati, e lì solo i partiti grandi o concentrati in un territorio prendono seggi. Qui si vede quanto i seggi si allontanano dai voti, partito per partito.';
+  let h = '<thead><tr><th>Partito</th><th>Voti<small>%</small></th><th>Seggi<small>%</small></th><th>Seggi<small>' + (vivo ? 'scrutinio' : '2023') + '</small></th><th class="c-r">Voti<small>per seggio</small></th><th>Proporzionale<small>nazionale</small></th><th>Premio<small>seggi</small></th></tr></thead><tbody>';
+  const nS = sum(gs);
+  for (const g of gruppi) {
+    const p = infoG(g), q = gv[g] / validi, qs = (gs[g] || 0) / nS, d = (gs[g] || 0) - (PN[g] || 0);
+    h += '<tr><td><div class="partylabel"><i class="partydot" style="background:' + p.c + '"></i><span>' + esc(nomeBreve(p)) + '</span></div></td><td>' + pct(q) + '</td><td>' + pct(qs) + '</td><td class="seat">' + (gs[g] || 0) + '</td>' +
+      '<td class="c-r mute">' + (gs[g] ? nf(gv[g] / gs[g]) : '—') + '</td><td>' + (PN[g] || 0) + '</td><td class="' + (d > 0 ? 'plus' : d < 0 ? 'minus' : 'mute') + '"><b>' + (d > 0 ? '+' : d < 0 ? '−' : '±') + Math.abs(d) + '</b></td></tr>';
+  }
+  $('vsTab').innerHTML = h + '</tbody>';
+  $('vsNota').textContent = 'L’indice di Gallagher misura la distanza fra quote di voti e quote di seggi: 0 vuol dire seggi esattamente proporzionali ai voti; in Spagna di solito sta fra 4 e 7. Il proporzionale nazionale è un confronto teorico: gli stessi voti, il D’Hondt sui 350 seggi in un’unica circoscrizione e senza soglia. ' +
+    (vivo ? 'Seggi e voti sono quelli dello scrutinio, senza il voto dall’estero: a spoglio in corso possono cambiare.' : 'Fino ai primi voti, il voto del 2023.');
+}
+
+/* le righe che si vedono a scheda chiusa */
+function sommariAnalisi() {
+  const L = ccaaRaggruppa(), vivo = L.some(o => o.validi > 0), primi = {};
+  L.forEach(o => { const g = vivo ? o.g : o.g23; const t = Object.entries(g).sort((a, b) => b[1] - a[1])[0]; if (t) primi[t[0]] = (primi[t[0]] || 0) + 1; });
+  $('ccaaSom').innerHTML = (vivo ? 'Primo partito, sui voti contati: ' : 'Nel 2023 il primo partito era: ') + Object.entries(primi).sort((a, b) => b[1] - a[1]).map(([g, n]) => esc(nomeBreve(infoG(g))) + ' in <b>' + n + '</b>').join(', ') + ' comunità su ' + L.length + '.';
+  const w = AFF.w || {}, pc = {}; let nv = 0;
+  for (const [ine] of CITTA) {
+    const d = COM.live && Object.keys(COM.live).length ? datoComune(ine) : null, vv = !!(d && d.x[5] > 0);
+    let f = null; if (vv) { nv++; f = Object.entries(d.g).sort((a, b) => b[1] - a[1])[0]; } else if (w[ine]) f = Object.entries(w[ine].q).sort((a, b) => b[1] - a[1])[0];
+    if (f) pc[f[0]] = (pc[f[0]] || 0) + 1;
+  }
+  $('cittaSom').innerHTML = (nv ? 'Primo partito nelle grandi città (' + nv + ' su ' + CITTA.length + ' con voti): ' : 'Nel 2023, primo partito nelle dodici città più grandi: ') + Object.entries(pc).sort((a, b) => b[1] - a[1]).map(([g, n]) => esc(nomeBreve(infoG(g))) + ' <b>' + n + '</b>').join(', ') + '.';
+}
+function avviaApribili() {
+  document.querySelectorAll('.card.apribile').forEach(c => {
+    const b = c.querySelector('button.apri'), k = 'apri:' + c.id;
+    let aperta = false;
+    const ricorda = c.dataset.ricorda !== 'no';   /* il pannello dei blocchi riparte sempre chiuso */
+    try { if (ricorda) aperta = localStorage.getItem(k) === '1'; } catch (_) { }
+    const imposta = a => { aperta = a; c.classList.toggle('chiusa', !a); if (b) { b.textContent = a ? 'Chiudi' : (b.dataset.apri || 'Apri l’analisi'); b.setAttribute('aria-expanded', String(a)); } };
+    imposta(aperta);
+    c.querySelector('.cardhead').addEventListener('click', e => {
+      if (e.target.closest('select, input, .mapfonte, button:not(.apri)')) return;
+      imposta(!aperta); try { if (ricorda) localStorage.setItem(k, aperta ? '1' : '0'); } catch (_) { }
+      if (aperta) render();
+    });
+  });
+}
+
+/* =====================================================================
+   I BLOCCHI DELLA PAGINA — la redazione può togliere un blocco solo dal suo schermo (subito,
+   salvato in questo browser) o a tutti i lettori, con blocchi.json: { "nascosti": [id…] }.
+   Le pagine aperte lo rileggono ogni minuto e nascondono i blocchi senza ricaricare.
+   ===================================================================== */
+const BLOCCHI_NOMI = {
+  affCard: 'L’affluenza', verdetto: 'Il verdetto', sondCard: 'I sondaggi', proiezCard: 'Come finirà lo spoglio', trCard: 'La forchetta',
+  natCard: 'Voto nazionale', mainGrid: 'I 350 seggi ed exit poll', bilicoCard: 'I seggi in bilico', barreCard: 'Il voto, partito per partito',
+  flCard: 'Da dove vengono i voti', ccaaCard: 'Comunità autonome', cittaCard: 'Le grandi città', vsCard: 'Voti e seggi',
+  mappaCard: 'La mappa', senCard: 'Il Senato', simCard: 'Il simulatore', scrCard: 'Stato dello scrutinio'
+};
+const BL = { remoti: [], locali: [], bozza: null, toccata: false, letto: false };
+const stessiBlocchi = (a, b) => JSON.stringify([...a].sort()) === JSON.stringify([...b].sort());
+try { BL.locali = JSON.parse(localStorage.getItem('blocchiLocali') || '[]').filter(id => BLOCCHI_NOMI[id]); } catch (_) { }
+function applicaBlocchi() {
+  const via = new Set([...BL.remoti, ...(REDAZIONE ? BL.locali : [])]);
+  for (const id in BLOCCHI_NOMI) { const el = $(id); if (el) el.classList.toggle('fuori', via.has(id)); }
+  if (REDAZIONE) renderPannelloBlocchi();
+}
+async function leggiBlocchi() {
+  try {
+    const r = await fetch('blocchi.json?t=' + Date.now(), { cache: 'no-store' });
+    if (r.ok) { const j = await r.json(); BL.remoti = (Array.isArray(j.nascosti) ? j.nascosti : []).filter(id => BLOCCHI_NOMI[id]); BL.letto = true; }
+  } catch (_) { }
+  /* la bozza «a tutti» segue il file finché la redazione non la tocca, e di nuovo quando il file la raggiunge */
+  if (BL.letto && (!BL.toccata || stessiBlocchi(BL.bozza || [], BL.remoti))) { BL.bozza = BL.remoti.slice(); BL.toccata = false; }
+  applicaBlocchi();
+}
+function renderPannelloBlocchi() {
+  const box = $('blocchiLista'); if (!box) return;
+  const bozza = BL.bozza || BL.remoti;
+  box.innerHTML = Object.entries(BLOCCHI_NOMI).map(([id, n]) => {
+    const tutti = BL.remoti.includes(id), qui = BL.locali.includes(id);
+    return '<div class="br' + (tutti || qui ? ' via' : '') + '"><span>' + esc(n) + '<small>' + (tutti ? 'tolto a tutti' : qui ? 'tolto solo qui' : 'visibile') + '</small></span>' +
+      '<label><input type="checkbox" data-qui="' + id + '"' + (qui ? ' checked' : '') + '>qui</label>' +
+      '<label><input type="checkbox" data-tutti="' + id + '"' + (bozza.includes(id) ? ' checked' : '') + '>a tutti</label></div>';
+  }).join('');
+  const ora = new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Rome' });
+  $('blocchiJson').value = JSON.stringify({ nascosti: bozza, aggiornato: ora }, null, 2);
+  const nT = BL.remoti.length, nQ = BL.locali.filter(id => !BL.remoti.includes(id)).length;
+  $('blocchiMeta').textContent = (nT ? nT + (nT === 1 ? ' tolto' : ' tolti') + ' a tutti' : 'nessuno tolto a tutti') + (nQ ? ' · ' + nQ + ' solo qui' : '');
+  const cambiata = !stessiBlocchi(bozza, BL.remoti);
+  $('blocchiSom').textContent = 'Solo per la redazione: ' + $('blocchiMeta').textContent + '.' + (cambiata ? ' Hai preparato un cambio «a tutti»: va pubblicato in blocchi.json.' : '');
+}
+function avviaBlocchi() {
+  const box = $('blocchiLista');
+  if (box) box.addEventListener('change', e => {
+    const t = e.target; if (!t.dataset) return;
+    if (t.dataset.qui) {
+      const id = t.dataset.qui; BL.locali = t.checked ? [...new Set([...BL.locali, id])] : BL.locali.filter(x => x !== id);
+      try { localStorage.setItem('blocchiLocali', JSON.stringify(BL.locali)); } catch (_) { }
+      applicaBlocchi();
+    } else if (t.dataset.tutti) {
+      const id = t.dataset.tutti, b = BL.bozza || BL.remoti.slice(); BL.bozza = t.checked ? [...new Set([...b, id])] : b.filter(x => x !== id); BL.toccata = true;
+      renderPannelloBlocchi();
+    }
+  });
+  const cp = $('blocchiCopia');
+  if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText($('blocchiJson').value); cp.textContent = 'Copiato'; } catch (_) { $('blocchiJson').select(); cp.textContent = 'Selezionato: copialo'; } setTimeout(() => { cp.textContent = 'Copia il testo'; }, 2000); };
+  leggiBlocchi();
+  setInterval(leggiBlocchi, 60000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') leggiBlocchi(); });
 }
 
 const FEED = { timer: null, pausa: false, firma: null, busy: false };
@@ -3840,7 +4241,10 @@ function eventi() {
     salva(); renderMappa(); if (S.mapLiv === 'com' && !ciSonoComuniLive()) aggiornaComuni();
   });
   $('mapBack').onclick = () => { VISTA.vb = null; S.zoomProv = null; S.selM = null; renderMappa(); };
-  eventiCanvas();
+  const alCentro = f => { const el = mappaVisibile(), r = el.getBoundingClientRect(); zoomA(f, r.width / 2, r.height / 2, el); };
+  $('zoomPiu').onclick = () => alCentro(1.6);
+  $('zoomMeno').onclick = () => alCentro(1 / 1.6);
+  eventiCanvas(); eventiSvg();
   $('cercaCom').oninput = cercaComune;
   $('cercaRis').onclick = e => { const r = e.target.closest('.lanrow[data-m]'); if (!r) return; $('cercaCom').value = ''; $('cercaRis').innerHTML = ''; selezionaComune(r.dataset.m, true); };
   $('bilici').onclick = e => { const r = e.target.closest('.bil'); if (r) seleziona(r.dataset.c, true); };
@@ -3874,7 +4278,7 @@ function eventi() {
 async function avvio() {
   REDAZIONE = await verificaRedazione();
   document.body.classList.toggle('redazione', REDAZIONE);
-  costruisciManuale(); eventi(); eventiSocial(); trMiraEventi(); caricaTraccia(); caricaStoria(); setInterval(caricaStoria, 120000);
+  costruisciManuale(); avviaApribili(); avviaBlocchi(); eventi(); eventiSocial(); trMiraEventi(); caricaTraccia(); caricaStoria(); setInterval(caricaStoria, 120000);
   $('footProxy').textContent = 'Proxy: ' + (() => { try { return new URL(PROXY).host; } catch (_) { return PROXY; } })();
   render();
   caricaSenato().then(() => { renderSenato(); renderDettaglio(); });

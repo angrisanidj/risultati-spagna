@@ -3372,7 +3372,7 @@ async function aggiornaComuni() {
   } catch (e) { COM.errore = e.message; }
   finally {
     COM.giro = false;
-    COM.timer = setTimeout(aggiornaComuni, COM_GIRO_MS);
+    COM.timer = setTimeout(aggiornaComuni, typeof feedLento === 'function' && feedLento() ? 1800000 : COM_GIRO_MS);
   }
 }
 
@@ -4301,10 +4301,10 @@ async function poll(forza) {
     const quando = F.R.quando ? new Date(F.R.quando) : new Date();
     const di = F.copia ? 'copia del Ministero ' : 'Ministero ';
     $('footProxy').textContent = F.copia ? 'Copia dei dati del Ministero pubblicata dalla redazione' : 'Proxy: ' + new URL(PROXY).host;
-    if (firma !== FEED.firma) { FEED.firma = firma; applica(F.R, 'feed', quando); if (!COM.timer && !COM.giro) aggiornaComuni(); }
+    if (firma !== FEED.firma) { FEED.firma = firma; FEED.cambio = Date.now(); applica(F.R, 'feed', quando); if (!COM.timer && !COM.giro) aggiornaComuni(); }
     aggiornaSenato();
     const D = S.D;
-    setFeed(D && D.naz.validi ? 'In diretta · ' + di + oraIT(quando) + ' · scrutinio ' + pctScr(D.naz.frac) : 'Collegamento attivo. Il Ministero non ha ancora pubblicato risultati.', 'ok');
+    setFeed(D && D.naz.validi ? (D.naz.frac >= 0.999 ? (matchMedia('(max-width: 640px)').matches ? 'Scrutinio provvisorio concluso alle ' + oraIT(quando) : 'Scrutinio provvisorio concluso · ' + di + oraIT(quando) + ' · i dati definitivi, con il voto dall’estero, da venerdì 4 dicembre') : 'In diretta · ' + di + oraIT(quando) + ' · scrutinio ' + pctScr(D.naz.frac)) : 'Collegamento attivo. Il Ministero non ha ancora pubblicato risultati.', 'ok');
     $('lastUpdate').textContent = 'Ultimo dato: ' + oraIT(quando);
     avviso('');
   } catch (e) {
@@ -4313,9 +4313,12 @@ async function poll(forza) {
     if (S.dati && REDAZIONE) avviso('I dati del Ministero non sono al momento disponibili (' + e.message + '): la pagina mostra l’ultimo aggiornamento ricevuto.');
   } finally {
     FEED.busy = false;
-    if (!FEED.pausa) FEED.timer = setTimeout(poll, POLL_MS);
+    if (!FEED.pausa) FEED.timer = setTimeout(poll, feedLento() ? 600000 : POLL_MS);
   }
 }
+/* a scrutinio provvisorio concluso, dopo 15 minuti senza cambiamenti, un controllo ogni 10 minuti
+   (i comuni ogni 30): restano possibili le correzioni del Ministero, senza carico inutile */
+function feedLento() { return !!(S.D && S.D.naz.frac >= 0.999 && FEED.cambio && Date.now() - FEED.cambio > 15 * 60000); }
 const STIME_LETTURA = { timer: null, ultima: 0, inCorso: false };
 /* La prova degli exit poll: ?stime=prova legge gli exit poll da stime-prova.json invece che da
    stime.json, così si prova tutto il percorso (screenshot, file, push, Pages) senza mostrare

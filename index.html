@@ -283,6 +283,10 @@ details.metodo:has(>.methodnote:empty){display:none}
 #hemicycle .hcn{font:600 40px Inter,sans-serif}#hemicycle .hcl{font:500 12px Inter,sans-serif}#hemicycle .hcs{font:600 12px Inter,sans-serif}
 @media(max-width:560px){#hemicycle .hcn{font-size:50px}#hemicycle .hcl{font-size:17px;transform:translateY(4px)}#hemicycle .hcs{font-size:14px;transform:translateY(9px)}}
 .cmeta.sotto{display:block;margin-top:4px}
+/* «Voto del 2023 · i risultati di oggi dalle 21»: dove, prima dei dati, si vede il 2023 */
+.tag2023{display:inline-block;margin-top:6px;padding:3px 9px;border-radius:999px;background:rgba(242,193,78,.12);border:1px solid rgba(242,193,78,.55);color:#f2c14e;font-size:12px;font-weight:600;line-height:1.35}
+.tag2023.hidden{display:none}
+.cmeta:empty{display:none}
 #natTable .nascosta{display:none}
 @media(min-width:561px){.tablewrap table.pochi{width:auto;min-width:min(100%,680px)}}
 #sondIst td.istn small{display:block;color:var(--t3);font-size:11.5px;font-weight:400;margin-top:1px}
@@ -789,6 +793,7 @@ footer a{color:var(--t2)}
   .mapside.r .landetail{order:-1}
   .mapfonte button{padding:8px 11px;font-size:12.5px}
   .cardhead{padding:14px 14px 0}
+  .card .sommario{padding:0 14px 14px}
   .subcopy{padding:0 14px}
   .methodnote{padding:6px 14px 14px}
   details.metodo>summary{padding:8px 14px 10px}
@@ -1099,7 +1104,7 @@ footer a{color:var(--t2)}
   </section>
 
   <section class="card apribile chiusa" id="ccaaCard" style="margin-bottom:14px">
-    <div class="cardhead"><div><h2>Il voto nelle comunità autonome</h2><span class="cmeta sotto" id="ccaaMeta">—</span></div><div style="display:flex;gap:8px;align-items:center"><button class="apri" type="button" aria-expanded="false">Apri l’analisi</button></div></div>
+    <div class="cardhead"><div><h2>Il voto nelle comunità autonome</h2><span class="cmeta sotto" id="ccaaMeta">—</span><span id="tag2023ccaa" class="tag2023 hidden">Voto del 2023 · i risultati di oggi dalle 21</span></div><div style="display:flex;gap:8px;align-items:center"><button class="apri" type="button" aria-expanded="false">Apri l’analisi</button></div></div>
     <p class="sommario" id="ccaaSom"></p>
     <p class="subcopy" id="ccaaSub"></p>
     <div class="ccaa" id="ccaaGrid"></div>
@@ -1108,7 +1113,7 @@ footer a{color:var(--t2)}
   </section>
 
   <section class="card apribile chiusa" id="cittaCard" style="margin-bottom:14px">
-    <div class="cardhead"><div><h2>Le grandi città</h2></div><div style="display:flex;gap:8px;align-items:center"><span class="cmeta" id="cittaMeta">—</span><button class="apri" type="button" aria-expanded="false">Apri l’analisi</button></div></div>
+    <div class="cardhead"><div><h2>Le grandi città</h2><span id="tag2023citta" class="tag2023 hidden">Voto del 2023 · i risultati di oggi dalle 21</span></div><div style="display:flex;gap:8px;align-items:center"><span class="cmeta" id="cittaMeta">—</span><button class="apri" type="button" aria-expanded="false">Apri l’analisi</button></div></div>
     <p class="sommario" id="cittaSom"></p>
     <p class="subcopy" id="cittaSub"></p>
     <div class="tablewrap"><table id="cittaTab" class="conf cittatab"></table></div>
@@ -1116,7 +1121,7 @@ footer a{color:var(--t2)}
   </section>
 
   <section class="card apribile chiusa" id="vsCard" style="margin-bottom:14px">
-    <div class="cardhead"><div><h2>Voti e seggi</h2></div><div style="display:flex;gap:8px;align-items:center"><span class="cmeta" id="vsMeta">—</span><button class="apri" type="button" aria-expanded="false">Apri l’analisi</button></div></div>
+    <div class="cardhead"><div><h2>Voti e seggi</h2><span id="tag2023vs" class="tag2023 hidden">Voto del 2023 · i risultati di oggi dalle 21</span></div><div style="display:flex;gap:8px;align-items:center"><span class="cmeta" id="vsMeta">—</span><button class="apri" type="button" aria-expanded="false">Apri l’analisi</button></div></div>
     <p class="sommario" id="vsSom"></p>
     <p class="subcopy" id="vsSub"></p>
     <div class="tablewrap"><table id="vsTab" class="conf"></table></div>
@@ -1138,7 +1143,7 @@ footer a{color:var(--t2)}
   </section>
 
   <section class="card" id="senCard" style="margin-bottom:14px">
-    <div class="cardhead"><div><h2>Il Senato</h2></div><span class="cmeta" id="senMeta">—</span></div>
+    <div class="cardhead"><div><h2>Il Senato</h2><span id="tag2023sen" class="tag2023 hidden">Voto del 2023 · i risultati di oggi dalle 21</span></div><span class="cmeta" id="senMeta">—</span></div>
     <div class="sen-somma"><div id="senBarra" class="sen-barra"></div><div id="senLeg" class="sen-leg"></div></div>
     <div id="senCaldi" class="sen-caldi"></div>
     <details class="sen-tutti" id="senTutti"><summary><span id="senTuttiTit">I 60 collegi</span><span class="mapfonte" id="senFiltri"><button data-f="tutti" aria-pressed="true">Tutti</button><button data-f="patto" aria-pressed="false">Accordo PP-Vox</button></span></summary>
@@ -2223,7 +2228,8 @@ function renderSenato() {
     conVoti++; if (e.finale) finali++;
     for (const g in e.sg) { tot[g] = (tot[g] || 0) + e.sg[g]; assegnati += e.sg[g]; }
   }
-  $('senMeta').textContent = conVoti ? TOT + ' senatori · ' + conVoti + ' collegi su ' + col.length + ' con voti' : TOT + ' senatori eletti in ' + col.length + ' collegi';
+  $('senMeta').textContent = conVoti ? TOT + ' senatori · ' + conVoti + ' collegi su ' + col.length + ' con voti' : TOT + ' senatori in ' + col.length + ' collegi';
+  $('tag2023sen').classList.toggle('hidden', !!conVoti);
   /* la barra e, sotto, i partiti: senatori eletti o in testa e differenza dal 2023; prima dei voti, il 2023 */
   const fonte = conVoti ? tot : SEN.tot23, nb = conVoti ? TOT : 208;
   const gs = ordineBlocchi(Object.keys(fonte).filter(g => fonte[g]), fonte);
@@ -2232,7 +2238,7 @@ function renderSenato() {
   $('senLeg').innerHTML = ord.map(g => {
     const a = fonte[g] || 0, d = a - (SEN.tot23[g] || 0);
     return '<span><i style="background:' + infoG(g).c + '"></i>' + esc(nomeBreve(infoG(g))) + ' <b>' + a + '</b>' + (conVoti ? ' <small class="' + (d > 0 ? 'plus' : d < 0 ? 'minus' : '') + '">(' + (d ? segno(d, 0) : '=') + ')</small>' : '') + '</span>';
-  }).join('') + '<span class="sen-nt">' + (conVoti ? (finali === col.length ? 'Eletti. ' : 'Eletti o in posizione utile sui voti scrutinati' + (assegnati < TOT ? ', ' + (TOT - assegnati) + ' ancora da assegnare' : '') + '. ') + 'Accanto, la variazione rispetto al 2023.' : 'Eletti nel 2023, in attesa dei primi risultati') + '</span>';
+  }).join('') + '<span class="sen-nt">' + (conVoti ? (finali === col.length ? 'Eletti. ' : 'Eletti o in posizione utile sui voti scrutinati' + (assegnati < TOT ? ', ' + (TOT - assegnati) + ' ancora da assegnare' : '') + '. ') + 'Accanto, la variazione rispetto al 2023.' : '') + '</span>';
   /* i seggi più contesi, solo con i voti */
   const caldi = col.filter(d => es[d.k] && es[d.k].margine && es[d.k].eletti.length).sort((a, b) => es[a.k].margine.d - es[b.k].margine.d).slice(0, 4);
   $('senCaldi').innerHTML = caldi.length ? '<h4>I seggi più contesi</h4><div class="sen-grid">' + caldi.map(d => rigaSenato(d, es[d.k])).join('') + '</div>' : '';
@@ -3839,6 +3845,7 @@ function puntiniSeggi(seg) {
 function renderCcaa() {
   const L = ccaaRaggruppa(), conVoti = L.some(o => o.validi > 0);
   $('ccaaMeta').textContent = conVoti ? 'Risultati disponibili in ' + L.filter(o => o.validi > 0).length + ' territori su ' + L.length : '';
+  $('tag2023ccaa').classList.toggle('hidden', !!conVoti);
   $('ccaaSub').textContent = conVoti
     ? 'Per ogni territorio sommiamo i voti scrutinati e i seggi attribuiti nelle singole circoscrizioni. Accanto trovi la variazione rispetto al 2023, in punti percentuali per i voti e in numero di seggi per i deputati. La tabella comprende anche Ceuta e Melilla, le due città autonome.'
     : 'In attesa dei primi risultati per comunità autonoma, mostriamo il voto del 2023.';
@@ -3889,7 +3896,8 @@ function renderCitta() {
       '<td class="m-off">' + (fin != null ? '<b>' + nf(fin, 1) + '%</b>' + (b && b.f23 ? '<small class="' + (fin - b.f23 >= 0 ? 'plus' : 'minus') + '">' + segno(fin - b.f23) + '</small>' : '') : b && b.f23 ? '<span class="mute">' + nf(b.f23, 1) + '% nel 2023</span>' : '—') + '</td></tr>';
   }
   $('cittaTab').innerHTML = h + '</tbody>';
-  $('cittaMeta').textContent = conVoti ? conVoti + ' città su ' + CITTA.length + ' con voti' : 'il voto del 2023';
+  $('cittaMeta').textContent = conVoti ? conVoti + ' città su ' + CITTA.length + ' con voti' : '';
+  $('tag2023citta').classList.toggle('hidden', !!conVoti);
   $('cittaSub').textContent = 'Qui puoi seguire i risultati dei dodici comuni con più elettori e confrontarli con il 2023. Le grandi città tendono a completare lo scrutinio più tardi dei piccoli centri e possono quindi incidere sul risultato nazionale soprattutto verso la fine del conteggio.';
   $('cittaNota').textContent = 'Dati del Ministero dell’Interno, esclusi i voti dei residenti all’estero. Le percentuali sono calcolate sui voti validi scrutinati in ciascun comune. L’affluenza alla chiusura compare quando tutti i seggi elettorali del comune hanno comunicato i risultati. Il riferimento per il Frente Amplio è Sumar nel 2023.';
 }
@@ -3924,10 +3932,13 @@ function renderVotiSeggi() {
   const gruppi = Object.keys(gv).filter(g => (gs[g] || 0) > 0 || (PN[g] || 0) > 0 || gv[g] / validi >= 0.01).sort((a, b) => gv[b] - gv[a]);
   const premio = gruppi.map(g => [g, (gs[g] || 0) - (PN[g] || 0)]).sort((a, b) => b[1] - a[1]);
   const piu = premio[0], meno = premio[premio.length - 1];
-  $('vsMeta').textContent = vivo ? 'sui voti scrutinati ' + alPct(D.naz.frac) : 'il voto del 2023';
-  $('vsSom').innerHTML = 'Indice di sproporzione <b>' + nf(G, 1) + '</b>' + (vivo ? ' (nel 2023 ' + nf(G23, 1) + ')' : '') + '. ' +
-    (piu && piu[1] > 0 ? 'Con il riparto per circoscrizione ' + esc(conArticolo(piu[0])) + ' ottiene <b>' + piu[1] + (piu[1] === 1 ? ' seggio' : ' seggi') + ' in più</b> rispetto a un collegio unico nazionale.' : '') +
-    (meno && meno[1] < 0 ? ' ' + esc(maiuscola(conArticolo(meno[0]))) + ' ne ottiene <b>' + (-meno[1]) + '</b> in meno.' : '');
+  $('vsMeta').textContent = vivo ? 'sui voti scrutinati ' + alPct(D.naz.frac) : '';
+  $('tag2023vs').classList.toggle('hidden', !!vivo);
+  /* prima dei dati è il 2023: al passato */
+  const ott = vivo ? 'ottiene' : 'ottenne';
+  $('vsSom').innerHTML = (vivo ? 'Indice di sproporzione <b>' + nf(G, 1) + '</b> (nel 2023 ' + nf(G23, 1) + '). ' : 'Nel 2023 l’indice di sproporzione era <b>' + nf(G, 1) + '</b>. ') +
+    (piu && piu[1] > 0 ? 'Con il riparto per circoscrizione ' + esc(conArticolo(piu[0])) + ' ' + ott + ' <b>' + piu[1] + (piu[1] === 1 ? ' seggio' : ' seggi') + ' in più</b> rispetto a un collegio unico nazionale' + (vivo ? '.' : '') : '') +
+    (meno && meno[1] < 0 ? (vivo ? ' ' + esc(maiuscola(conArticolo(meno[0]))) : '; ' + esc(conArticolo(meno[0]))) + ' ne ' + ott + ' <b>' + (-meno[1]) + '</b> in meno.' : vivo ? '' : '.');
   $('vsSub').textContent = 'I deputati del Congresso sono eletti in 52 circoscrizioni. Molte province eleggono solo 3, 4 o 5 deputati. In questi casi è più facile ottenere un seggio per le liste che raccolgono molti voti nella provincia, anche se hanno poco seguito nel resto del paese. La tabella confronta, per ogni partito, la quota dei voti con quella dei seggi.';
   let h = '<thead><tr><th>Partito</th><th>Voti<small>%</small></th><th>Seggi<small>%</small></th><th>Seggi<small>' + (vivo ? 'scrutinio' : '2023') + '</small></th><th class="c-r">Voti<small>per seggio</small></th><th>Collegio unico<small>nazionale</small></th><th>Differenza<small>seggi</small></th></tr></thead><tbody>';
   const nS = sum(gs);

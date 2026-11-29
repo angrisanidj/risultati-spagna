@@ -495,6 +495,10 @@ table.afftab td .dbar{display:inline-block;width:70px;height:8px;background:rgba
 table.afftab td .dbar i{position:absolute;top:0;bottom:0;border-radius:2px}
 table.afftab td .dbar:after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;border-left:1px solid var(--t3)}
 table.afftab tr.tot td{border-bottom:0}
+.affdato{display:inline-block;margin:2px 18px 6px;padding:4px 10px;border-radius:var(--r-s);background:var(--s2);border:1px solid var(--line-2);color:var(--t2);font-size:12.5px;line-height:1.4}
+.affdato b{color:var(--t1);font-weight:700}
+.affdato.hidden{display:none}
+.affreg{color:var(--t1);font-weight:700;flex-basis:100%;width:100%}
 .affcorr{padding:4px 18px 0}
 .affcorr svg{display:block;width:100%;height:auto}
 .affcorr svg text{font-family:var(--sans)}
@@ -505,7 +509,7 @@ table.afftab tr.tot td{border-bottom:0}
 .affcorr .attesa b{color:var(--t2)}
 .affleg{display:flex;flex-wrap:wrap;gap:6px 16px;padding:8px 18px 0;font-size:12px;color:var(--t2)}
 .affleg span{display:inline-flex;align-items:center;gap:6px}.affleg i{width:9px;height:9px;border-radius:50%}
-@media(max-width:560px){.affore{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:4px 14px 6px}.afft{padding:9px 7px 10px}.afft>span{font-size:10.5px;letter-spacing:.02em;line-height:1.35;min-height:2.7em}.afft small .sep{display:none}.afft small .rg,.afft small b{display:block}.afft strong{font-size:22px}.afft small{font-size:10.5px;line-height:1.4;letter-spacing:-.01em}.afft small .rg{white-space:nowrap}.afft small .rg.lungo{display:none}.affsez{padding:16px 14px 0}.affcorr{padding:4px 8px 0}.affleg{padding:8px 14px 0}table.afftab td .dbar{display:none}}
+@media(max-width:560px){.affdato{margin:2px 14px 6px}.affore{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:4px 14px 6px}.afft{padding:9px 7px 10px}.afft>span{font-size:10.5px;letter-spacing:.02em;line-height:1.35;min-height:2.7em}.afft small .sep{display:none}.afft small .rg,.afft small b{display:block}.afft strong{font-size:22px}.afft small{font-size:10.5px;line-height:1.4;letter-spacing:-.01em}.afft small .rg{white-space:nowrap}.afft small .rg.lungo{display:none}.affsez{padding:16px 14px 0}.affcorr{padding:4px 8px 0}.affleg{padding:8px 14px 0}table.afftab td .dbar{display:none}}
 .trsvg{touch-action:pan-y;cursor:crosshair}
 .trsvg .mira{stroke:var(--t2);stroke-width:1;stroke-dasharray:3 3;opacity:.7}
 .trsvg.mirando .traw,.trsvg.mirando .tproj{opacity:.15}
@@ -1002,6 +1006,7 @@ body.mappa-aperta{overflow:hidden}
     <p class="subcopy" id="affSub"></p>
     <div class="tablewrap"><table id="affTab" class="conf afftab"></table></div>
     <div class="affsez"><h3>L’affluenza di oggi e il voto del 2023</h3><div class="mapfonte" id="affX"><button data-x="D" aria-pressed="true">PP e Vox</button><button data-x="PSOE" aria-pressed="false">PSOE</button><button data-x="FA" aria-pressed="false">Sumar</button><button data-x="NAZ" aria-pressed="false">Regionali</button></div></div>
+    <div class="affdato hidden" id="affDato"></div>
     <p class="subcopy" id="affCorrTesto"></p>
     <div id="affCorr" class="affcorr"></div>
     <div id="affLeg" class="affleg"></div>
@@ -3647,7 +3652,7 @@ function svgCorr(pts, R, W, H, h) {
   const passoX = W < 480 ? 20 : 10;
   for (let v = 0; v <= xmax; v += passoX) s += '<text class="ax" x="' + X(v) + '" y="' + (H - m.b + 18) + '" text-anchor="' + (v === 0 ? 'start' : v === xmax ? 'end' : 'middle') + '">' + v + '%</text>';
   s += '<text class="ax2" x="' + (W - m.r) + '" y="' + (H - 4) + '" text-anchor="end">voto ' + esc(AFF_X[AFF.x].a) + ' nel 2023</text>';
-  s += '<text class="ax2" x="' + (m.l - 8) + '" y="12">' + (W < 480 ? 'affluenza, punti sul 2023' : 'affluenza ' + esc(affNome(h)) + ', punti in più o in meno del 2023') + '</text>';
+  s += '<text class="ax2" x="' + (m.l - 8) + '" y="12">' + (W < 480 ? 'affluenza ' + esc(affNome(h)) + ', punti sul 2023' : 'affluenza ' + esc(affNome(h)) + ', punti in più o in meno del 2023') + '</text>';
   /* i comuni grandi sotto, i piccoli sopra: si vedono tutti */
   for (const p of pts.slice().sort((a, b) => b.c - a.c)) {
     const r = clamp(Math.sqrt(p.c) / 110, 1.3, 9);
@@ -3708,15 +3713,18 @@ function renderAffluenza() {
   const box = $('affCorr'), cop = affCopertura(h), dati = AFF.w && (h < FIN ? AFF.m : affScrutinio());
   if (!dati) {
     box.innerHTML = '<div class="attesa">' + (AFF.errore ? 'In attesa dei dati comunali: ' + esc(AFF.errore) : 'In attesa dei dati dei comuni.') + '</div>';
-    $('affCorrTesto').textContent = ''; $('affLeg').innerHTML = '';
+    $('affCorrTesto').textContent = ''; $('affLeg').innerHTML = ''; $('affDato').classList.add('hidden');
   } else if (cop.f < AFF_SOGLIA) {
     box.innerHTML = '<div class="attesa">Il grafico compare quando almeno l’80% dei comuni ha ' + (h < FIN ? 'comunicato l’affluenza ' + esc(affNome(h)) : 'completato lo scrutinio') + '. Finora sono disponibili i dati di <b>' + nf(cop.rep) + ' comuni su ' + nf(cop.tot) + '</b> (' + pct(cop.f, 0) + ').</div>';
-    $('affCorrTesto').textContent = ''; $('affLeg').innerHTML = '';
+    $('affCorrTesto').textContent = ''; $('affLeg').innerHTML = ''; $('affDato').classList.add('hidden');
   } else {
     const pts = affPunti(h), R = affRegressione(pts), W = Math.max(320, Math.min(980, (box.clientWidth || 760) - 4)), H = W < 480 ? 300 : 380;
     box.innerHTML = svgCorr(pts, R, W, H, h);
     $('affCorrTesto').innerHTML = affLettura(R, h, AFF.x, true);
-    $('affLeg').innerHTML = AFF_GRUPPI.filter(g => pts.some(p => p.g === g)).map(g => '<span><i style="background:' + AFF_COL(g) + '"></i>primo nel 2023: ' + esc(AFF_NOMI[g]) + '</span>').join('') + '<span>Ogni punto rappresenta un comune. I punti più grandi indicano comuni con più elettori · ' + (AFF.x === 'NAZ' ? 'Calcolato sui ' + nf(pts.length) + ' comuni delle ' + provinceRegionali().size + ' province dove nel 2023 i partiti regionali hanno superato il 5%' : nf(pts.length) + ' comuni') + '</span>';
+    /* a quale dato si riferisce il grafico, ben visibile sopra la frase */
+    $('affDato').classList.remove('hidden');
+    $('affDato').innerHTML = (h < FIN ? '<b>Dato ' + esc(affNome(h).replace(/^alle /, 'delle ')) + '</b> · confronto con il 2023 alla stessa ora' : '<b>Dato alla chiusura</b>, dallo scrutinio · confronto con l’affluenza finale del 2023');
+    $('affLeg').innerHTML = AFF_GRUPPI.filter(g => pts.some(p => p.g === g)).map(g => '<span><i style="background:' + AFF_COL(g) + '"></i>primo nel 2023: ' + esc(AFF_NOMI[g]) + '</span>').join('') + (AFF.x === 'NAZ' ? '<span>Ogni punto rappresenta un comune. I punti più grandi indicano comuni con più elettori.</span><span class="affreg">Calcolato sui ' + nf(pts.length) + ' comuni delle ' + provinceRegionali().size + ' province dove nel 2023 i partiti regionali hanno superato il 5%</span>' : '<span>Ogni punto rappresenta un comune. I punti più grandi indicano comuni con più elettori · ' + nf(pts.length) + ' comuni</span>');
   }
   $('affNota').textContent = 'I dati sull’affluenza provengono dal Ministero dell’Interno, che fornisce anche il confronto con il 2023 alla stessa ora. Alla chiusura usiamo i dati dello scrutinio e li confrontiamo con l’affluenza finale del 2023. Per i comuni attendiamo che tutti i seggi elettorali abbiano comunicato i risultati. Raggruppiamo i territori in base al partito più votato nel 2023, usando Sumar come riferimento per il Frente Amplio. I voti dei residenti all’estero sono esclusi. ' +
     'Nel grafico, sia la linea di tendenza sia l’indice di correlazione r tengono conto del numero di elettori di ciascun comune. I comuni più popolosi pesano di più. Il grafico indica dove è cambiata maggiormente l’affluenza e quali partiti vi avevano ottenuto più consensi nel 2023. Dai dati comunali non si può risalire alle scelte dei singoli elettori.' +

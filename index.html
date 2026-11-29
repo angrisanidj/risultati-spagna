@@ -500,6 +500,8 @@ table.afftab tr.tot td{border-bottom:0}
 .affdato{display:inline-block;margin:2px 18px 6px;padding:4px 10px;border-radius:var(--r-s);background:var(--s2);border:1px solid var(--line-2);color:var(--t2);font-size:12.5px;line-height:1.4}
 .affdato b{color:var(--t1);font-weight:700}
 .affdato.hidden{display:none}
+.affzona{margin:0 18px 8px}.affzona.hidden{display:none}
+@media(max-width:560px){.affzona{margin:0 14px 8px}.affzona .mapfonte{display:flex;width:100%}.affzona .mapfonte button{flex:1 1 auto}}
 .affreg{color:var(--t1);font-weight:700;flex-basis:100%;width:100%}
 .affps{display:block!important;flex-basis:100%;width:100%}.affps b{color:var(--t1)}
 .affcorr{padding:4px 18px 0}
@@ -1009,6 +1011,7 @@ body.mappa-aperta{overflow:hidden}
     <p class="subcopy" id="affSub"></p>
     <div class="tablewrap"><table id="affTab" class="conf afftab"></table></div>
     <div class="affsez"><h3>L’affluenza di oggi e il voto del 2023</h3><div class="mapfonte" id="affX"><button data-x="D" aria-pressed="true">PP e Vox</button><button data-x="PS" aria-pressed="false">PSOE e Sumar</button><button data-x="NAZ" aria-pressed="false">Regionali</button></div></div>
+    <div class="affzona" id="affZonaBox"><div class="mapfonte" id="affZona" role="group" aria-label="Territorio del grafico"><button data-z="tot" aria-pressed="true">Tutta la Spagna</button><button data-z="senza" aria-pressed="false">Senza Catalogna e Paesi Baschi</button></div></div>
     <div class="affdato hidden" id="affDato"></div>
     <p class="subcopy" id="affCorrTesto"></p>
     <div id="affCorr" class="affcorr"></div>
@@ -3472,6 +3475,8 @@ function renderScrutinio() {
    ===================================================================== */
 const AFF = { naz: null, prov: {}, ore: [], quando: null, m: null, mQuando: null, mLetto: 0, ora: null, oraScelta: false, liv: 'com', x: 'D', errore: '', w: null, f23: null, carica: null, timer: null, chiusa: {}, completaDa: {}, richieste: 0, orologio: null };
 const AFF_SOGLIA = 0.8;
+/* Catalogna (Barcellona, Girona, Lleida, Tarragona) e Paesi Baschi (Álava, Gipuzkoa, Bizkaia): il grafico può escluderle */
+const AFF_CP = new Set(['08', '17', '25', '43', '01', '20', '48']);
 const AFF_ORE_2023 = [['14:00', 40.48], ['18:00', 53.13]];   /* se il proxy non risponde */
 const AFF_GRUPPI = ['PP', 'PSOE', 'VOX', 'FA', 'ALT'];
 const AFF_NOMI = { PP: 'PP', PSOE: 'PSOE', VOX: 'Vox', FA: 'Sumar', ALT: 'Partiti regionali e altri' };
@@ -3620,15 +3625,18 @@ function affPunti(h, xk) {
   }
   return out;
 }
-/* le scale del grafico: in verticale simmetrica, tagliata sui comuni estremi */
+/* le scale del grafico: in verticale dai dati, tagliata sui comuni estremi */
 function affScala(pts) {
   const ys = pts.map(p => p.y).sort((a, b) => a - b);
   const q = f => ys.length ? ys[Math.min(ys.length - 1, Math.max(0, Math.floor(f * (ys.length - 1))))] : 0;
-  const est = Math.max(Math.abs(q(0.02)), Math.abs(q(0.98)), 2);
-  const passoY = est > 8 ? 5 : 2;
-  const lim = Math.min(20, Math.max(passoY * 2, Math.ceil(est / passoY) * passoY));
+  /* scala verticale dinamica: dall'1% al 99% dei comuni, sempre con lo zero (l'affluenza uguale al 2023);
+     alle 18, con quasi tutti i comuni sopra il 2023, la parte sotto lo zero si riduce */
+  const a = Math.min(0, q(0.01)), b = Math.max(0, q(0.99)), amp = Math.max(b - a, 4);
+  const passoY = amp > 40 ? 10 : amp > 16 ? 5 : 2;
+  let lo = Math.floor(a / passoY) * passoY, hi = Math.ceil(b / passoY) * passoY;
+  if (hi - lo < passoY * 2) { if (hi <= 0) lo = hi - passoY * 2; else hi = lo + passoY * 2; }
   const xmax = Math.min(100, Math.max(20, Math.ceil(Math.max(0, ...pts.map(p => p.x)) / 10) * 10));
-  return { lim, passoY, xmax };
+  return { lo, hi, passoY, xmax };
 }
 /* la frase che legge il grafico */
 function affLettura(R, h, xk, html) {
@@ -3650,11 +3658,11 @@ function affGraficoPronto(xk) {
 }
 
 function svgCorr(pts, R, W, H, h) {
-  const m = { l: 44, r: 12, t: 30, b: 42 }, { lim, passoY, xmax } = affScala(pts);
+  const m = { l: 44, r: 12, t: 30, b: 42 }, { lo, hi, passoY, xmax } = affScala(pts);
   const X = v => m.l + clamp(v, 0, xmax) / xmax * (W - m.l - m.r);
-  const Y = v => m.t + (lim - clamp(v, -lim, lim)) / (2 * lim) * (H - m.t - m.b);
+  const Y = v => m.t + (hi - clamp(v, lo, hi)) / (hi - lo) * (H - m.t - m.b);
   let s = '';
-  for (let v = -lim; v <= lim + 1e-9; v += passoY)
+  for (let v = lo; v <= hi + 1e-9; v += passoY)
     s += '<line class="' + (v === 0 ? 'zero' : 'gr') + '" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(v) + '" y2="' + Y(v) + '"/><text class="ax" x="' + (m.l - 8) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v) + '</text>';
   const passoX = W < 480 ? 20 : 10;
   for (let v = 0; v <= xmax; v += passoX) s += '<text class="ax" x="' + X(v) + '" y="' + (H - m.b + 18) + '" text-anchor="' + (v === 0 ? 'start' : v === xmax ? 'end' : 'middle') + '">' + v + '%</text>';
@@ -3725,6 +3733,10 @@ function renderAffluenza() {
 
   /* il grafico di correlazione, quando il dato di quel momento è arrivato dall'80% dei comuni */
   $('affX').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.x === AFF.x)));
+  /* tutta la Spagna o senza Catalogna e Paesi Baschi: solo per PP e Vox e per PSOE e Sumar */
+  const senza = !!AFF.senzaCP && AFF.x !== 'NAZ';
+  $('affZonaBox').classList.toggle('hidden', AFF.x === 'NAZ');
+  $('affZona').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.z === 'senza') === senza)));
   const box = $('affCorr'), cop = affCopertura(h), dati = AFF.w && (h < FIN ? AFF.m : affScrutinio());
   if (!dati) {
     box.innerHTML = '<div class="attesa">' + (AFF.errore ? 'In attesa dei dati comunali: ' + esc(AFF.errore) : 'In attesa dei dati dei comuni.') + '</div>';
@@ -3733,17 +3745,19 @@ function renderAffluenza() {
     box.innerHTML = '<div class="attesa">Il grafico compare quando almeno l’80% dei comuni ha ' + (h < FIN ? 'comunicato l’affluenza ' + esc(affNome(h)) : 'completato lo scrutinio') + '. Finora sono disponibili i dati di <b>' + nf(cop.rep) + ' comuni su ' + nf(cop.tot) + '</b> (' + pct(cop.f, 0) + ').</div>';
     $('affCorrTesto').textContent = ''; $('affLeg').innerHTML = ''; $('affDato').classList.add('hidden');
   } else {
-    const pts = affPunti(h), R = affRegressione(pts), W = Math.max(320, Math.min(980, (box.clientWidth || 760) - 4)), H = W < 480 ? 300 : 380;
+    const pts = affPunti(h).filter(p => !senza || !AFF_CP.has(p.ine.slice(0, 2))), R = affRegressione(pts), W = Math.max(320, Math.min(980, (box.clientWidth || 760) - 4)), H = W < 480 ? 300 : 380;
     box.innerHTML = svgCorr(pts, R, W, H, h);
-    $('affCorrTesto').innerHTML = affLettura(R, h, AFF.x, true);
+    const lett = affLettura(R, h, AFF.x, true);
+    $('affCorrTesto').innerHTML = senza && lett ? 'Escludendo Catalogna e Paesi Baschi, ' + lett.charAt(0).toLowerCase() + lett.slice(1) : lett;
     /* a quale dato si riferisce il grafico, ben visibile sopra la frase */
     $('affDato').classList.remove('hidden');
-    $('affDato').innerHTML = (h < FIN ? '<b>Dato ' + esc(affNome(h).replace(/^alle /, 'delle ')) + '</b> · confronto con il 2023 alla stessa ora' : '<b>Dato alla chiusura</b>, dallo scrutinio · confronto con l’affluenza finale del 2023');
-    $('affLeg').innerHTML = AFF_GRUPPI.filter(g => pts.some(p => p.g === g)).map(g => '<span><i style="background:' + AFF_COL(g) + '"></i>primo nel 2023: ' + esc(AFF_NOMI[g]) + '</span>').join('') + (AFF.x === 'NAZ' ? '<span>Ogni punto rappresenta un comune. I punti più grandi indicano comuni con più elettori.</span><span class="affreg">Calcolato sui ' + nf(pts.length) + ' comuni delle ' + provinceRegionali().size + ' province dove nel 2023 i partiti regionali hanno superato il 5%</span>' : '<span>Ogni punto rappresenta un comune. I punti più grandi indicano comuni con più elettori · ' + nf(pts.length) + ' comuni</span>') +
+    $('affDato').innerHTML = (h < FIN ? '<b>Dato ' + esc(affNome(h).replace(/^alle /, 'delle ')) + '</b> · confronto con il 2023 alla stessa ora' : '<b>Dato alla chiusura</b>, dallo scrutinio · confronto con l’affluenza finale del 2023') + (senza ? ' · <b>senza Catalogna e Paesi Baschi</b>' : '');
+    $('affLeg').innerHTML = AFF_GRUPPI.filter(g => pts.some(p => p.g === g)).map(g => '<span><i style="background:' + AFF_COL(g) + '"></i>primo nel 2023: ' + esc(AFF_NOMI[g]) + '</span>').join('') + (AFF.x === 'NAZ' ? '<span>Ogni punto rappresenta un comune. I punti più grandi indicano comuni con più elettori.</span><span class="affreg">Calcolato sui ' + nf(pts.length) + ' comuni delle ' + provinceRegionali().size + ' province dove nel 2023 i partiti regionali hanno superato il 5%</span>' : '<span>Ogni punto rappresenta un comune. I punti più grandi indicano comuni con più elettori · ' + nf(pts.length) + ' comuni' + (senza ? ', esclusi quelli di Catalogna e Paesi Baschi' : '') + '</span>') +
       (AFF.x === 'PS' ? '<span class="affps"><b>PSOE e Sumar</b>: ' + AFF_PS_NOTA.replace(/^C/, 'c') + '</span>' : '');
   }
   $('affNota').textContent = 'I dati sull’affluenza provengono dal Ministero dell’Interno, che fornisce anche il confronto con il 2023 alla stessa ora. Alla chiusura usiamo i dati dello scrutinio e li confrontiamo con l’affluenza finale del 2023. Per i comuni attendiamo che tutti i seggi elettorali abbiano comunicato i risultati. Raggruppiamo i territori in base al partito più votato nel 2023, usando Sumar come riferimento per il Frente Amplio. I voti dei residenti all’estero sono esclusi. ' +
     'Il grafico «PSOE e Sumar» somma i voti del 2023 dei due partiti. ' + AFF_PS_NOTA + ' ' +
+    'Il pulsante «Senza Catalogna e Paesi Baschi» toglie dal grafico i comuni delle province di Barcellona, Girona, Lleida, Tarragona, Álava, Gipuzkoa e Bizkaia: serve a vedere se il legame dipende da queste due comunità, dove il voto del 2023 era molto diverso dal resto della Spagna. ' +
     'Nel grafico, sia la linea di tendenza sia l’indice di correlazione r tengono conto del numero di elettori di ciascun comune. I comuni più popolosi pesano di più. Il grafico indica dove è cambiata maggiormente l’affluenza e quali partiti vi avevano ottenuto più consensi nel 2023. Dai dati comunali non si può risalire alle scelte dei singoli elettori.' +
     (PROVA ? ' Nella prova generale le rilevazioni della giornata sono simulate a partire dai dati del 2023.' : '');
 }
@@ -3868,6 +3882,7 @@ function avviaAffluenza() {
   $('affOra').addEventListener('click', e => { const b = e.target.closest('button[data-h]'); if (!b) return; AFF.ora = Number(b.dataset.h); AFF.oraScelta = true; renderAffluenza(); if (S.mapMode === 'aff') renderMappa(); });
   $('mapLegend').addEventListener('click', e => { const b = e.target.closest('button[data-ham]'); if (!b) return; AFF.ora = Number(b.dataset.ham); AFF.oraScelta = true; renderAffluenza(); renderMappa(); });
   $('affLiv').addEventListener('click', e => { const b = e.target.closest('button[data-l]'); if (!b) return; AFF.liv = b.dataset.l; renderAffluenza(); });
+  $('affZona').addEventListener('click', e => { const b = e.target.closest('button[data-z]'); if (!b) return; AFF.senzaCP = b.dataset.z === 'senza'; renderAffluenza(); });
   $('affX').addEventListener('click', e => { const b = e.target.closest('button[data-x]'); if (!b) return; AFF.x = b.dataset.x; renderAffluenza(); if (window.CARD) window.CARD.segnaSporco(); });
   giroAffluenza(true);
   if (!PROVA) AFF.timer = setInterval(() => giroAffluenza(false), 60000);
@@ -4801,7 +4816,7 @@ window.CARD = (function () {
       fonte: ig ? 'Fonte: Ministero dell’Interno · elaborazione' : 'Fonte: Ministero dell’Interno (' + s.data + ') · elaborazione della redazione',
       nota: xk === 'PS' && ig ? AFF_PS_NOTA : (xk === 'PS' ? AFF_PS_NOTA + ' ' : '') + 'Ogni punto rappresenta un comune: i più grandi hanno più elettori e pesano di più nella linea di tendenza e nella correlazione r. Le scelte dei singoli elettori restano sconosciute.' });
     if (!G) return attesa(x, z, 'Il grafico compare quando l’80% dei comuni ha comunicato il dato');
-    const { lim, passoY, xmax } = affScala(G.pts), fz = ig ? 19 : 18;
+    const { lo, hi, passoY, xmax } = affScala(G.pts), fz = ig ? 19 : 18;
     let lx = z.M; const ly = z.y0 - 4;
     AFF_GRUPPI.filter(g => G.pts.some(p => p.g === g)).forEach(g => {
       fillRR(x, lx, ly - 14, 15, 15, 7.5, AFF_COL(g));
@@ -4810,9 +4825,9 @@ window.CARD = (function () {
     });
     const m = { l: z.M + 52, r: z.M, t: z.y0 + 48, b: z.y1 - 30 };
     T(x, 'punti di affluenza in più o in meno del 2023, ' + affNome(G.h), z.M, z.y0 + 28, { font: F(600, fz), color: C.t3 });
-    const X = v => m.l + clamp(v, 0, xmax) / xmax * (z.Wd - m.r - m.l), Y = v => m.t + (lim - clamp(v, -lim, lim)) / (2 * lim) * (m.b - m.t);
+    const X = v => m.l + clamp(v, 0, xmax) / xmax * (z.Wd - m.r - m.l), Y = v => m.t + (hi - clamp(v, lo, hi)) / (hi - lo) * (m.b - m.t);
     const lineaH = (y, col, dash, w) => { x.beginPath(); x.moveTo(m.l, y); x.lineTo(z.Wd - m.r, y); x.strokeStyle = col; x.lineWidth = w || 1; x.setLineDash(dash || []); x.stroke(); x.setLineDash([]); };
-    for (let v = -lim; v <= lim + 1e-9; v += passoY) {
+    for (let v = lo; v <= hi + 1e-9; v += passoY) {
       if (v === 0) lineaH(Y(v), 'rgba(255,255,255,.5)', [8, 8], 1.5); else lineaH(Y(v), C.track);
       T(x, (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v), m.l - 12, Y(v) + 6, { font: F(500, fz), color: C.t3, align: 'right' });
     }

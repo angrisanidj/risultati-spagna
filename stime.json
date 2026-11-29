@@ -1,5 +1,5 @@
 {
-  "aggiornato": "20:37 · exit poll da Wikipedia",
+  "aggiornato": "20:42 · exit poll da Wikipedia",
   "exit": {
     "rtve-sigmados": {
       "n": "Sigma Dos per RTVE e FORTA",
@@ -142,6 +142,45 @@
         "PODEMOS": 0,
         "UPN": 2,
         "CC": 1
+      }
+    },
+    "wiki-demoscopiaservicios": {
+      "n": "Demoscopia Servicios/ESdiario",
+      "s": "Demoscopia Servicios",
+      "ora": "20:42",
+      "fonte": "wikipedia",
+      "seggi": {
+        "PP": [
+          134,
+          137
+        ],
+        "PSOE": [
+          119,
+          124
+        ],
+        "VOX": [
+          51,
+          53
+        ],
+        "FA": [
+          9,
+          10
+        ],
+        "ERC": 11,
+        "JUNTS": [
+          4,
+          5
+        ],
+        "BILDU": 7,
+        "PNV": 3,
+        "BNG": 2,
+        "CC": 1,
+        "AA": [
+          3,
+          4
+        ],
+        "PODEMOS": 0,
+        "SALF": 0
       }
     },
     "wiki-ncreport": {

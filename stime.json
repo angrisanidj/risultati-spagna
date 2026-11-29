@@ -1,5 +1,5 @@
 {
-  "aggiornato": "20:00 · exit poll da Sigma Dos per RTVE e FORTA",
+  "aggiornato": "20:30 · exit poll da Sigma Dos per RTVE e FORTA, GESOP per Prensa Ibérica, SocioMétrica",
   "exit": {
     "rtve-sigmados": {
       "n": "Sigma Dos per RTVE e FORTA",
@@ -47,6 +47,100 @@
         "BNG": 2,
         "UPN": 2,
         "UPC": 1,
+        "CC": 1
+      }
+    },
+    "gesop": {
+      "n": "GESOP per Prensa Ibérica",
+      "s": "GESOP",
+      "ora": "20:00",
+      "sondaggio": true,
+      "seggi": {
+        "PP": [
+          130,
+          138
+        ],
+        "PSOE": [
+          113,
+          125
+        ],
+        "VOX": [
+          47,
+          57
+        ],
+        "FA": [
+          16,
+          20
+        ],
+        "ERC": [
+          9,
+          12
+        ],
+        "AA": [
+          3,
+          6
+        ],
+        "BILDU": [
+          9,
+          11
+        ],
+        "JUNTS": [
+          3,
+          4
+        ],
+        "BNG": 2,
+        "PNV": [
+          1,
+          2
+        ]
+      }
+    },
+    "sociometrica": {
+      "n": "SocioMétrica",
+      "s": "SocioMétrica",
+      "ora": "20:00",
+      "sondaggio": true,
+      "seggi": {
+        "PP": [
+          131,
+          141
+        ],
+        "PSOE": [
+          111,
+          120
+        ],
+        "VOX": [
+          48,
+          57
+        ],
+        "FA": [
+          7,
+          14
+        ],
+        "ERC": [
+          10,
+          12
+        ],
+        "AA": [
+          3,
+          5
+        ],
+        "SALF": 0,
+        "BILDU": [
+          7,
+          8
+        ],
+        "JUNTS": [
+          3,
+          5
+        ],
+        "BNG": 2,
+        "PNV": [
+          3,
+          4
+        ],
+        "PODEMOS": 0,
+        "UPN": 2,
         "CC": 1
       }
     }

@@ -1539,6 +1539,8 @@ function exitDi(k) {
     if (Array.isArray(v)) { forc[g] = [Number(v[0]), Number(v[1])]; seggi[g] = (Number(v[0]) + Number(v[1])) / 2; }
     else seggi[g] = Number(v);
   }
+  /* se i centri delle forchette superano i 350 seggi (GESOP alle 20 del 29N: 355), si riportano a 350 in proporzione */
+  const totC = sum(seggi); if (totC > SEGGI) for (const g in seggi) seggi[g] = seggi[g] * SEGGI / totC;
   /* centri di forchetta interi, con il metodo dei resti più alti fino a 350 se la somma lo permette */
   const base = Object.fromEntries(Object.entries(seggi).map(([g, v]) => [g, Math.floor(v)]));
   const tot = sum(seggi), resto = Math.round(Math.min(tot, SEGGI)) - sum(base);
@@ -4823,7 +4825,7 @@ window.CARD = (function () {
   /* ---------- 5 · gli exit poll ---------- */
   function card5(x, s) {
     const cat = exitCat(s.ex);
-    const z = cornice(x, { badge: cat === 'sond' ? 'SONDAGGIO DELLE 20' : cat === 'misto' ? 'EXIT POLL E SONDAGGI' : 'EXIT POLL', kicker: s.ambito, title: titolo('c5', s), sub: (cat === 'sond' ? 'Seggi stimati dal sondaggio diffuso alla chiusura delle urne' : cat === 'misto' ? 'Seggi stimati da exit poll e sondaggi della chiusura delle urne' : 'Seggi stimati alla chiusura delle urne') + ' · maggioranza a 176', fonte: 'Fonti: ' + s.ex.map(e => e.n).join(', ') });
+    const z = cornice(x, { badge: cat === 'sond' ? 'SONDAGGIO DELLE 20' : cat === 'misto' ? 'EXIT POLL E SONDAGGI' : 'EXIT POLL', kicker: s.ambito, title: titolo('c5', s), sub: (cat === 'sond' ? (s.ex.length === 1 ? 'Seggi stimati dal sondaggio diffuso' : 'Seggi stimati dai sondaggi diffusi') + ' alla chiusura delle urne' : cat === 'misto' ? 'Seggi stimati da exit poll e sondaggi della chiusura delle urne' : 'Seggi stimati alla chiusura delle urne') + ' · maggioranza a 176', fonte: 'Fonti: ' + s.ex.map(e => e.n).join(', ') });
     if (!s.ex.length) return attesa(x, z, 'Gli exit poll arrivano alle 20');
     const ex = s.ex.slice(0, formato === 'ig' ? 3 : 4), gs = [...new Set(ex.flatMap(e => Object.keys(e.seggi)))].sort((a, b) => (B23.gs[b] || 0) - (B23.gs[a] || 0)).slice(0, 9);
     const righeT = gs.length + 2, h = (z.y1 - z.y0) / (righeT + .5), x0 = z.M + 280, cw = (z.Wd - z.M - x0) / ex.length, fz = Math.min(28, h * .5);

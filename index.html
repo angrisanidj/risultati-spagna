@@ -3414,7 +3414,7 @@ function coperturaComuni() {
     const x = D.circ[c]; if (!x || x.vuota || !x.esc) continue;
     const lp = COM.live[c]; let esc = 0;
     if (lp) for (const r of Object.values(lp.m)) esc += r[7] || 0;
-    if (esc < 0.85 * x.esc) mancano.push(c);
+    if (esc < 0.70 * x.esc) mancano.push(c);   /* 70%: i comuni arrivano qualche minuto dopo i totali provinciali (29N: 75-80% a scrutinio in corsa) */
   }
   return { ok: !mancano.length, mancano };
 }

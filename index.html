@@ -881,6 +881,15 @@ footer a{color:var(--t2)}
 .map2023 b{display:block;font-weight:700;color:#f6d57f}
 .map2023 span{display:block;color:#e9cf8d;font-size:12px}
 .map2023.hidden{display:none}
+/* schermo intero: la scheda della mappa copre la pagina; la mappa è grande quanto lo schermo permette */
+body.mappa-aperta{overflow:hidden}
+#mappaCard.piena{position:fixed;inset:0;z-index:200;margin:0;border-radius:0;border:0;overflow:auto;-webkit-overflow-scrolling:touch;max-width:none;width:auto;height:100vh;height:100dvh;background:#150d0f}
+#mappaCard.piena #mapSub{display:none}
+#mappaCard.piena .mapwrap{width:100%;align-self:stretch}
+#mappaCard.piena .cardhead{padding-right:64px}
+@media(max-width:560px){#mappaCard.piena .mapgrid{padding:8px 4px 0}}
+#mappaCard.piena #provMap,#mappaCard.piena #comCanvas{max-width:min(100%,calc(80vh * 1.21))}
+#mappaCard.piena #mapPieno{position:fixed;top:12px;right:12px;z-index:210;border-color:rgba(242,193,78,.6);color:#f2c14e}
 .mapcarico{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--t2);font-size:13px;background:rgba(19,12,14,.6)}
 #comCanvas{display:block;width:100%;height:auto;max-width:820px;margin:0 auto;touch-action:none;cursor:pointer;-webkit-user-select:none;user-select:none}
 #comCanvas.zoom{touch-action:none}
@@ -1182,7 +1191,7 @@ footer a{color:var(--t2)}
           <canvas id="comCanvas" class="hidden" role="img" aria-label="Mappa dei comuni spagnoli"></canvas>
           <span id="comHint" class="maphint hidden"></span>
           <button id="mapBack" class="sm mapback hidden">← Tutta la Spagna</button>
-          <div class="mapzoom"><button id="zoomPiu" type="button" title="Ingrandisci" aria-label="Ingrandisci la mappa">+</button><button id="zoomMeno" type="button" title="Riduci" aria-label="Riduci la mappa">−</button></div>
+          <div class="mapzoom"><button id="zoomPiu" type="button" title="Ingrandisci" aria-label="Ingrandisci la mappa">+</button><button id="zoomMeno" type="button" title="Riduci" aria-label="Riduci la mappa">−</button><button id="mapPieno" type="button" title="Schermo intero" aria-label="Mappa a schermo intero" aria-pressed="false">⤢</button></div>
           <div id="mapCarico" class="mapcarico hidden">Caricamento dei dati degli 8.131 comuni…</div>
         </div>
         <div id="mapLegend" class="mapleg" style="margin-top:10px"></div>
@@ -1653,7 +1662,10 @@ function totBlocchi(f) {
    proiezione sotto: il backtest all'80% sbaglia già meno di un seggio su PP+Vox con i soli voti contati */
 const FINE_SPOGLIO = 0.90;
 const ORDINE_FASI = {
-  giornata: ['affCard', 'verdetto', 'sondCard', 'proiezCard', 'trCard', 'natCard', 'manualPanel', 'mainGrid', 'bilicoCard', 'simCard', 'barreCard', 'flCard', 'ccaaCard', 'cittaCard', 'vsCard', 'senCard', 'mappaCard', 'scrCard'],
+  /* la mattina, prima della prima rilevazione dell'affluenza: la mappa (il 2023) resta in fondo */
+  mattina: ['affCard', 'verdetto', 'sondCard', 'proiezCard', 'trCard', 'natCard', 'manualPanel', 'mainGrid', 'bilicoCard', 'simCard', 'barreCard', 'flCard', 'ccaaCard', 'cittaCard', 'vsCard', 'senCard', 'mappaCard', 'scrCard'],
+  /* dalla prima rilevazione: la mappa dell'affluenza subito sotto l'affluenza */
+  giornata: ['affCard', 'mappaCard', 'verdetto', 'sondCard', 'proiezCard', 'trCard', 'natCard', 'manualPanel', 'mainGrid', 'bilicoCard', 'simCard', 'barreCard', 'flCard', 'ccaaCard', 'cittaCard', 'vsCard', 'senCard', 'scrCard'],
   exit: ['verdetto', 'mainGrid', 'natCard', 'manualPanel', 'affCard', 'sondCard', 'proiezCard', 'trCard', 'bilicoCard', 'simCard', 'barreCard', 'flCard', 'ccaaCard', 'cittaCard', 'vsCard', 'senCard', 'mappaCard', 'scrCard'],
   spoglio: ['verdetto', 'proiezCard', 'trCard', 'natCard', 'manualPanel', 'mainGrid', 'bilicoCard', 'barreCard', 'flCard', 'ccaaCard', 'cittaCard', 'vsCard', 'mappaCard', 'senCard', 'affCard', 'sondCard', 'simCard', 'scrCard'],
   fine: ['verdetto', 'natCard', 'manualPanel', 'mainGrid', 'proiezCard', 'trCard', 'bilicoCard', 'barreCard', 'flCard', 'ccaaCard', 'cittaCard', 'vsCard', 'mappaCard', 'senCard', 'affCard', 'sondCard', 'simCard', 'scrCard']
@@ -1661,7 +1673,7 @@ const ORDINE_FASI = {
 let FASE_ORDINE = null;
 function faseSerata() {
   if (S.D && S.D.naz.validi > 0) return S.D.naz.frac >= FINE_SPOGLIO ? 'fine' : 'spoglio';
-  return EXIT_ORDINE().map(exitDi).filter(Boolean).length ? 'exit' : 'giornata';
+  return EXIT_ORDINE().map(exitDi).filter(Boolean).length ? 'exit' : affPredefinito() >= 0 ? 'giornata' : 'mattina';
 }
 function ordinaBlocchi() {
   const f = PARAM.get('fase') || faseSerata();   /* ?fase=… solo per vedere un ordine in prova */
@@ -2774,6 +2786,11 @@ function coloreQuote(q, q2, frac, modo) {
   }
   return COL_VUOTO;
 }
+/* l'etichetta della mappa dell'affluenza: «Affluenza alle 14 · 87% dei seggi» */
+function pillAffluenza() {
+  const h = affMomentoMappa(), x = affNaz(h);
+  return 'Affluenza ' + affNome(h) + (h < affFIN() ? (x.mes && x.mes < 99.95 ? ' · ' + nf(x.mes, 0) + '% dei seggi' : '') : (x.frac && x.frac < 0.995 ? ' · scrutinio ' + alPct(x.frac) : ''));
+}
 /* prima dei primi voti la mappa delle province mostra il primo partito del 2023, invece che tutta grigia */
 const mappa2023 = () => S.mapLiv === 'prov' && S.mapMode === 'primo' && !(S.D && S.D.naz.validi > 0);
 function coloreCirc(c) {
@@ -3137,7 +3154,7 @@ function renderMappa() {
     document.querySelectorAll('#provMap path[data-c]').forEach(p => { p.style.fill = filtroPrimoAttivo() && primoCirc(p.dataset.c) !== S.filtroPrimo ? COL_SPENTO : coloreCirc(p.dataset.c); p.classList.toggle('sel', p.dataset.c === S.sel); });
     const ps = S.sel && $('provMap').querySelector('path[data-c="' + S.sel + '"]');
     $('evSel').setAttribute('d', ps ? ps.getAttribute('d') : '');
-    $('mapPill').textContent = D && D.conVoti ? D.conVoti + ' circoscrizioni su 52 con voti' : mappa2023() ? 'voto del 23 luglio 2023' : 'in attesa';
+    $('mapPill').textContent = S.mapMode === 'aff' ? pillAffluenza() : D && D.conVoti ? D.conVoti + ' circoscrizioni su 52 con voti' : mappa2023() ? 'voto del 23 luglio 2023' : 'in attesa';
     $('map2023').classList.toggle('hidden', !mappa2023());
     $('mapTitolo').textContent = 'La mappa delle province';
     aggiornaZoom();
@@ -3799,8 +3816,9 @@ async function giroAffluenza(primo) {
     /* la finestra si chiude quando la Spagna è al 100% e i comuni sono arrivati (o dopo 10 minuti) */
     if (AFF.completaDa[h] && (affCopertura(h).f >= 0.995 || t - AFF.completaDa[h] > AFF_CODA_MS)) AFF.chiusa[h] = true;
   }
+  ordinaBlocchi();   /* con la prima rilevazione la mappa sale sotto l'affluenza */
   renderAffluenza(); renderKpi(); renderCitta(); renderBilico(); accorciaListe();
-  if (S.mapMode === 'aff') renderMappa(); else renderDettaglio();
+  renderMappa();   /* sempre: con la prima rilevazione la mappa passa dal 2023 all'affluenza */
   if (window.CARD) window.CARD.segnaSporco();
 }
 /* l'ultima rilevazione arrivata per la Spagna (indice in AFF.ore), o -1 */
@@ -4388,6 +4406,15 @@ function eventi() {
   const alCentro = f => { const el = mappaVisibile(), r = el.getBoundingClientRect(); zoomA(f, r.width / 2, r.height / 2, el); };
   $('zoomPiu').onclick = () => alCentro(1.6);
   $('zoomMeno').onclick = () => alCentro(1 / 1.6);
+  /* la mappa a schermo intero, con la sua legenda: si apre con ⤢, si chiude con ✕ o con Esc */
+  const schermoIntero = on => {
+    $('mappaCard').classList.toggle('piena', on); document.body.classList.toggle('mappa-aperta', on);
+    const b = $('mapPieno'); b.textContent = on ? '✕' : '⤢'; b.title = on ? 'Chiudi lo schermo intero' : 'Schermo intero'; b.setAttribute('aria-label', b.title); b.setAttribute('aria-pressed', String(on));
+    if (on) $('mappaCard').scrollTop = 0;
+    requestAnimationFrame(() => { dispatchEvent(new Event('resize')); aggiornaZoom(); });
+  };
+  $('mapPieno').onclick = () => schermoIntero(!$('mappaCard').classList.contains('piena'));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('mappaCard').classList.contains('piena')) schermoIntero(false); });
   eventiCanvas(); eventiSvg();
   $('cercaCom').oninput = cercaComune;
   $('cercaRis').onclick = e => { const r = e.target.closest('.lanrow[data-m]'); if (!r) return; $('cercaCom').value = ''; $('cercaRis').innerHTML = ''; selezionaComune(r.dataset.m, true); };

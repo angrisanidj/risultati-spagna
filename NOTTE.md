@@ -39,7 +39,7 @@ La scaletta per la sera del voto: cosa succede, a che ora, cosa guardare e cosa 
 | primi dati | Il Ministero pubblica lo scrutinio | Riga di stato: «In diretta · Ministero HH:MM · scrutinio X%». Arrivano la mappa dei comuni e il grafico «La forchetta che si stringe» (prima solo la linea gialla dei voti contati). |
 | 15% | **Compare la proiezione dello spoglio** | Il riquadro «Come finirà lo spoglio», le linee della proiezione sotto la barra della maggioranza, la linea chiara nel grafico della forchetta. Se non compare, in redazione il riquadro dello scrutinio dice perché. L'emiciclo passa dagli exit poll alla proiezione, se ha superato il controllo sull'ordine di arrivo. |
 | 80% | **Compaiono i flussi elettorali** | «Da dove vengono i voti». Servono i comuni completi per almeno il 60% degli elettori: a volte arrivano qualche minuto dopo. |
-| 90% (per provincia) | Nei seggi in bilico compare la stima del voto dall'estero: il voto CERA del 2023 aggiunto ai voti contati, D'Hondt rifatto. Nel 2023 spostò un seggio a Madrid dal PSOE al PP | Se segnala un cambio, è una stima da scrivere come tale: il voto dall'estero si conta da mercoledì. |
+| 90% (per provincia) | Nei seggi in bilico compare la stima del voto dall'estero: il voto CERA del 2023 aggiunto ai voti contati, D'Hondt rifatto. Nel 2023 spostò un seggio a Madrid dal PSOE al PP | Se segnala un cambio, è una stima da scrivere come tale: il voto dall'estero si conta da venerdì 4 dicembre. |
 | 90% | L'emiciclo e il titolo passano ai voti contati; voto nazionale ed emiciclo salgono sopra la proiezione e la forchetta | — |
 | fine spoglio | Il registratore si ferma da solo | Il giro nella pagina del workflow diventa verde. |
 

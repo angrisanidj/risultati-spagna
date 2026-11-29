@@ -172,7 +172,7 @@ select{background:var(--s2);color:var(--t1);border:1px solid var(--line-2);borde
 .magg-61{position:absolute;top:-7px;bottom:-7px;width:2px;margin-left:-1px;background:var(--white)}
 .magg-lab{position:relative;display:flex;justify-content:space-between;gap:16px;margin-top:9px;font-size:13px;color:var(--t2)}
 .magg-lab b{color:var(--t1);font-weight:600;font-variant-numeric:tabular-nums}
-.magg-lab .n b{font:600 22px/1 var(--sans);margin-right:6px}
+.magg-lab .n b{font:600 22px/1 var(--sans);margin-right:2px}
 .proiezbody{padding:6px 18px 16px}
 .proiezliste{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:10px;font-size:13px;font-weight:600}
 .proiezliste span{display:inline-flex;align-items:center;gap:5px}
@@ -225,7 +225,7 @@ select{background:var(--s2);color:var(--t1);border:1px solid var(--line-2);borde
 .simchip[aria-pressed="true"]{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.45);color:var(--t1)}
 .simbarra{padding:6px 18px 0}
 .simtot{margin-top:16px;font-size:14px;color:var(--t2)}
-.simtot b{font:600 24px/1 var(--sans);color:var(--t1);margin-right:6px;font-variant-numeric:tabular-nums}
+.simtot b{font:600 24px/1 var(--sans);color:var(--t1);margin-right:2px;font-variant-numeric:tabular-nums}
 .simtot .ok{color:var(--green)}.simtot .ko{color:var(--red)}
 .simvetisel{padding:8px 18px 0;font-size:13px;color:var(--t2)}
 .simvetisel .v{color:var(--amber)}
@@ -396,6 +396,23 @@ table.conf th .corto{display:none}
 .trsvg .traw,.trsvg .tproj{font-weight:600;stroke:var(--s1);stroke-width:4px;paint-order:stroke;font-variant-numeric:tabular-nums}
 .trsvg .traw{font-size:12.5px;fill:var(--amber)}.trsvg .tproj{font-size:13px;fill:var(--t1)}
 .trwrap{position:relative}
+/* i numeri degli exit poll sulla stessa riga, con o senza la forchetta sotto */
+#natTable td,#exitTable td,#cittaTab td{vertical-align:top}
+/* il telefono: la prima colonna delle tabelle resta ferma, celle più strette, elenchi lunghi accorciati */
+button.mostra{display:block;margin:6px auto 12px;padding:7px 14px;border-radius:999px}
+button.mostra.hidden{display:none}
+@media(max-width:560px){
+  .tablewrap table th:first-child,.tablewrap table td:first-child{position:sticky;left:0;z-index:1;background:#1b1214;box-shadow:-4px 0 0 #1b1214,1px 0 0 var(--line-2)}
+  .tablewrap table tr.tot td:first-child{background:#1b1214}
+  table.conf th,table.conf td{padding:7px 6px}
+  table.conf th:first-child,table.conf td:first-child{padding-left:12px}
+  #provList.corta>:nth-child(n+13){display:none}
+  #bilici.corta>.bil:nth-child(n+7){display:none}
+  #ccaaGrid.corta>:nth-child(n+7){display:none}
+  .ccr{padding:10px 12px}
+  .ccr .pr>:nth-child(n+10){display:none!important}
+  .ccr .sg i{width:8px;height:8px}
+}
 /* i blocchi tolti dalla redazione: per tutti (blocchi.json) o solo sul suo schermo */
 .fuori{display:none!important}
 .blocchilista{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:6px 14px;padding:4px 18px 10px}
@@ -507,7 +524,7 @@ table.afftab tr.tot td{border-bottom:0}
 .sen-leg span{white-space:nowrap}
 .sen-leg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:0}
 .sen-leg b{color:var(--t1);font-weight:600;font-variant-numeric:tabular-nums}
-.sen-leg small{color:var(--t3);font-size:11.5px;margin-left:3px}
+.sen-leg small{color:var(--t3);font-size:11.5px;margin-left:0}
 .sen-leg small.plus{color:var(--green)}.sen-leg small.minus{color:var(--red)}
 .sen-leg .sen-nt{color:var(--t3);white-space:normal}
 .sen-caldi{padding:12px 18px 0}
@@ -874,7 +891,7 @@ footer a{color:var(--t2)}
     <div class="hero-main">
       <div class="eyebrow" id="heroEyebrow">Elezioni generali, domenica 29 novembre 2026</div>
       <h1 id="heroTitle">Spagna 2026</h1>
-      <p id="heroText">Lo spoglio in diretta dai dati del Ministero dell’Interno: i 350 seggi del Congresso ripartiti con il metodo D’Hondt in ognuna delle 52 circoscrizioni, i 209 senatori eletti nelle province e nelle isole, gli exit poll, la mappa delle province e i seggi che si decidono per poche centinaia di voti. Le urne chiudono alle 20, la stessa ora in Italia; alle Canarie un’ora dopo.</p>
+      <p id="heroText">I risultati in diretta dal Ministero dell’Interno spagnolo. Segui l’assegnazione dei 350 seggi del Congresso nelle 52 circoscrizioni, con il metodo D’Hondt nelle province, e l’elezione diretta di 209 senatori. Trovi anche gli exit poll, la mappa del voto e le sfide in cui poche centinaia di voti possono decidere un seggio. Le urne chiudono alle 20, ora italiana. Alle Canarie chiudono un’ora più tardi.</p>
     </div>
     <div class="hero-side">
       <div class="metaline">
@@ -911,20 +928,20 @@ footer a{color:var(--t2)}
     <article class="kpi"><span>Scrutinio</span><strong id="kScr">—</strong><small id="kScrMeta">in attesa dei primi dati</small></article>
     <article class="kpi"><span>Affluenza</span><strong id="kAff">—</strong><small id="kAffMeta">—</small></article>
     <article class="kpi"><span>Primo partito</span><strong id="kPrimo">—</strong><small id="kPrimoMeta">—</small></article>
-    <article class="kpi"><span>Fonte dell’emiciclo</span><strong id="kFonte">Congresso 2023</strong><small id="kFonteMeta">composizione uscente fino ai primi dati</small></article>
+    <article class="kpi"><span>Fonte del grafico dei seggi</span><strong id="kFonte">Congresso 2023</strong><small id="kFonteMeta">Seggi del Congresso uscente, in attesa dei primi risultati</small></article>
   </section>
 
   <section class="card solo-red apribile chiusa" id="blocchiCard" data-ricorda="no" style="margin-bottom:14px">
     <div class="cardhead"><div><h2>I blocchi della pagina</h2></div><div style="display:flex;gap:8px;align-items:center"><span class="cmeta" id="blocchiMeta">—</span><button class="apri" type="button" aria-expanded="false" data-apri="Apri">Apri</button></div></div>
     <p class="sommario" id="blocchiSom">Solo per la redazione: togli o rimetti i blocchi, sul tuo schermo o per tutti i lettori.</p>
-    <p class="subcopy">«Qui»: solo sul tuo schermo, subito, e resta così in questo browser. «A tutti»: prepara il testo di <code>blocchi.json</code>; quando è pubblicato, le pagine aperte lo rileggono entro un minuto e nascondono il blocco senza ricaricare.</p>
+    <p class="subcopy">“Qui” modifica subito la pagina su questo dispositivo e salva la scelta nel browser. “A tutti” prepara la configurazione da pubblicare nel file <code>blocchi.json</code>. Una volta pubblicata, le pagine aperte la recepiscono entro un minuto e nascondono la sezione senza bisogno di ricaricare.</p>
     <div class="blocchilista" id="blocchiLista"></div>
     <div class="blocchijson">
-      <label for="blocchiJson">Il testo di <code>blocchi.json</code> con le scelte «a tutti»</label>
+      <label for="blocchiJson">Testo di <code>blocchi.json</code> con le impostazioni di visibilità per tutti i lettori</label>
       <textarea id="blocchiJson" readonly rows="4"></textarea>
       <div class="blocchiaz"><button type="button" class="sm" id="blocchiCopia">Copia il testo</button><a class="sm" href="https://github.com/angrisanidj/risultati-spagna/edit/main/blocchi.json" target="_blank" rel="noopener">Apri il file su GitHub</a></div>
     </div>
-    <p class="methodnote">Per tutti si fa in due modi: chiedendolo a Claude («nascondi il Senato a tutti»), che modifica il file e lo pubblica, o incollando questo testo nel file su GitHub e salvando. In un paio di minuti il blocco sparisce dalle pagine aperte. Il pannello e le scelte «qui» non li vede nessun altro.</p>
+    <p class="methodnote">Per applicare la modifica a tutti i lettori, chiedi a Claude di aggiornare e pubblicare il file (per esempio, “nascondi il Senato a tutti”), oppure incolla il testo nel file su GitHub e salva. Entro un paio di minuti la sezione scomparirà anche dalle pagine già aperte. Il pannello e le scelte fatte con “Qui” sono visibili solo a te.</p>
   </section>
   <div id="alert" class="alert hidden"></div>
   <section id="verdetto" class="verdetto"></section>
@@ -940,7 +957,7 @@ footer a{color:var(--t2)}
     <div class="affsez"><h3>Dove si vota di più</h3><div class="mapfonte" id="affLiv"><button data-l="com" aria-pressed="true">Comuni</button><button data-l="prov" aria-pressed="false">Province</button></div></div>
     <p class="subcopy" id="affSub"></p>
     <div class="tablewrap"><table id="affTab" class="conf afftab"></table></div>
-    <div class="affsez"><h3>Il voto del 2023 e l’affluenza di oggi</h3><div class="mapfonte" id="affX"><button data-x="D" aria-pressed="true">PP e Vox</button><button data-x="PSOE" aria-pressed="false">PSOE</button><button data-x="FA" aria-pressed="false">Sumar</button></div></div>
+    <div class="affsez"><h3>L’affluenza di oggi e il voto del 2023</h3><div class="mapfonte" id="affX"><button data-x="D" aria-pressed="true">PP e Vox</button><button data-x="PSOE" aria-pressed="false">PSOE</button><button data-x="FA" aria-pressed="false">Sumar</button></div></div>
     <p class="subcopy" id="affCorrTesto"></p>
     <div id="affCorr" class="affcorr"></div>
     <div id="affLeg" class="affleg"></div>
@@ -948,7 +965,7 @@ footer a{color:var(--t2)}
   </section>
 
   <section class="card hidden" id="proiezCard" style="margin-bottom:14px">
-    <div class="cardhead"><div><h2>Come finirà lo spoglio</h2></div><span class="cmeta" id="proiezMeta">—</span></div>
+    <div class="cardhead"><div><h2>La proiezione a fine spoglio</h2></div><span class="cmeta" id="proiezMeta">—</span></div>
     <p class="subcopy" id="proiezSub"></p>
     <p class="controllo" id="proiezControllo"></p>
     <div id="proiezBlocchi" class="blocchi"></div>
@@ -957,24 +974,24 @@ footer a{color:var(--t2)}
   </section>
 
   <section class="card hidden" id="trCard" style="margin-bottom:14px">
-    <div class="cardhead"><div><h2>La forchetta che si stringe</h2></div>
+    <div class="cardhead"><div><h2>Come cambia la stima dei seggi</h2></div>
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end">
         <div class="mapfonte" id="trVista"><button data-k="D" aria-pressed="true">PP e Vox</button><button data-k="S" aria-pressed="false">PSOE e alleati</button><button data-k="PP" aria-pressed="false">PP</button><button data-k="PSOE" aria-pressed="false">PSOE</button><button data-k="VOX" aria-pressed="false">Vox</button><button data-k="FA" aria-pressed="false">Frente Amplio</button></div>
         <span class="cmeta" id="trMeta">—</span>
       </div>
     </div>
-    <div class="trwrap"><svg id="trSvg" class="trsvg" viewBox="0 0 700 320" role="img" aria-label="Seggi con i voti contati e proiezione al crescere dello scrutinio"></svg><div class="trtip hidden" id="trTip" aria-hidden="true"></div></div>
+    <div class="trwrap"><svg id="trSvg" class="trsvg" viewBox="0 0 700 320" role="img" aria-label="Seggi sui voti scrutinati e proiezione al crescere dello scrutinio"></svg><div class="trtip hidden" id="trTip" aria-hidden="true"></div></div>
     <div class="trnum" id="trNum"></div>
-    <div class="trleg"><span><i style="background:rgba(246,239,230,.12);height:10px"></i>forchetta al 95%</span><span><i style="background:rgba(246,239,230,.28);height:10px"></i>all’80%</span><span><i style="background:#f6efe6;height:3px"></i>proiezione</span><span><i style="background:#f2c14e;height:3px"></i>seggi con i voti contati</span></div>
+    <div class="trleg"><span><i style="background:rgba(246,239,230,.12);height:10px"></i>intervallo al 95%</span><span><i style="background:rgba(246,239,230,.28);height:10px"></i>all’80%</span><span><i style="background:#f6efe6;height:3px"></i>proiezione</span><span><i style="background:#f2c14e;height:3px"></i>seggi sui voti già scrutinati</span></div>
     <p class="methodnote" id="trNota"></p>
   </section>
 
   <section class="card hidden" id="sondCard" style="margin-bottom:14px">
-    <div class="cardhead"><div><h2>Come potrebbe finire secondo i sondaggi</h2></div><span class="cmeta" id="sondMeta">—</span></div>
+    <div class="cardhead"><div><h2>Che cosa indicano i sondaggi</h2></div><span class="cmeta" id="sondMeta">—</span></div>
     <p class="subcopy" id="sondSub"></p>
     <div id="sondBlocchi" class="blocchi"></div>
     <div class="tablewrap"><table id="sondTable" class="conf"></table></div>
-    <details class="sondist"><summary id="sondIstTit">I sondaggi nella media</summary><div class="tablewrap"><table id="sondIst" class="conf"></table></div></details>
+    <details class="sondist"><summary id="sondIstTit">I sondaggi inclusi nella media</summary><div class="tablewrap"><table id="sondIst" class="conf"></table></div></details>
     <p class="methodnote" id="sondNota"></p>
   </section>
 
@@ -987,7 +1004,7 @@ footer a{color:var(--t2)}
         <button id="manualToggle" class="sm solo-red">Inserimento manuale</button>
       </div>
     </div>
-    <p class="subcopy" id="tableSub">I seggi dello scrutinio sono ricalcolati sui voti contati finora, circoscrizione per circoscrizione: soglia del 3% dei voti validi (schede bianche comprese) in ogni provincia, poi D’Hondt. Gli exit poll sono pubblicati in seggi, spesso come forchetta. Sotto il nome di ogni partito c’è il suo blocco.</p>
+    <p class="subcopy" id="tableSub">I seggi si calcolano sui voti scrutinati in ciascuna circoscrizione. Nelle province accedono al riparto le liste che ottengono almeno il 3% dei voti validi, comprese le schede bianche. I seggi si assegnano con il metodo D’Hondt. A Ceuta e Melilla, dove si elegge un solo deputato per città, vince chi ottiene più voti. Gli exit poll stimano i seggi, spesso indicando un minimo e un massimo. Sotto il nome di ciascun partito trovi il blocco in cui è raggruppato.</p>
     <div class="tablewrap"><table id="natTable"></table></div>
     <p class="methodnote" id="natNote"></p>
   </section>
@@ -1008,15 +1025,15 @@ footer a{color:var(--t2)}
       <svg id="hemicycle" viewBox="0 0 560 300" role="img" aria-label="Emiciclo del Congresso dei deputati"></svg>
       <div id="seatLegend" class="seat-legend"></div>
       <div id="blocchi" class="blocchi"></div>
-      <div class="scenari-testa">Gli stessi blocchi secondo ogni fonte</div>
+      <div class="scenari-testa">I seggi dei blocchi secondo le diverse fonti</div>
       <div id="scenari" class="scenari"></div>
       <p class="methodnote" id="seatMethod"></p>
     </article>
 
     <article class="card">
       <div class="cardhead"><div><h2>Exit poll</h2></div><span class="cmeta">seggi su 350</span></div>
-      <p class="subcopy" id="exitSub">Alle 20, alla chiusura delle urne, le televisioni pubblicano i sondaggi all’uscita dei seggi in seggi, quasi sempre con una forchetta. Qui il valore centrale, la forchetta sotto.</p>
-      <div class="feedprog solo-red" id="boxStime"><div><b>Stime pubblicate nel repository</b><span id="statoStime">lettura di stime.json…</span></div></div>
+      <p class="subcopy" id="exitSub">Dalle 20, alla chiusura delle urne nella Spagna peninsulare, le televisioni diffondono le prime stime dei seggi. Se un istituto indica un minimo e un massimo, mostriamo il valore centrale e, sotto, l’intervallo completo.</p>
+      <div class="feedprog solo-red" id="boxStime"><div><b>Stime pubblicate dalla redazione</b><span id="statoStime">lettura di stime.json…</span></div></div>
       <div class="tablewrap" style="padding-top:4px"><table id="exitTable" class="conf"></table></div>
       <div id="exitValidation" class="validation">—</div>
     </article>
@@ -1024,17 +1041,18 @@ footer a{color:var(--t2)}
 
   <section class="card" id="bilicoCard" style="margin-bottom:14px">
     <div class="cardhead"><div><h2>I seggi in bilico</h2></div><span class="cmeta" id="bilicoMeta">—</span></div>
-    <p class="subcopy">In ogni circoscrizione l’ultimo seggio assegnato con il D’Hondt e il partito che lo insegue: quanti voti in più gli servirebbero, sui voti contati finora, per portarglielo via. In giallo i casi sotto i mille voti. Tocca una riga per vedere la provincia sulla mappa.</p>
+    <p class="subcopy">Per ogni circoscrizione puoi vedere a quale lista andrebbe l’ultimo seggio con i voti scrutinati finora e quanti voti in più servirebbero alla prima lista esclusa per ottenerlo. In giallo trovi i casi in cui ne basterebbero meno di mille. Seleziona una riga per aprire la circoscrizione sulla mappa.</p>
     <div id="bilici" class="bilici"></div>
+    <button type="button" class="sm mostra hidden" data-lista="bilici"></button>
     <p class="methodnote" id="bilicoNote"></p>
   </section>
 
   <section class="card" id="simCard" style="margin-bottom:14px">
     <div class="cardhead">
-      <div><h2>Simulatore di maggioranza</h2></div>
+      <div><h2>Simula una maggioranza</h2></div>
       <div class="seatsrc"><label for="simSrc">Seggi</label><select id="simSrc"></select></div>
     </div>
-    <p class="subcopy">Tocca i partiti per comporre una maggioranza: al Congresso l’assoluta è a 176 seggi su 350. Alla prima votazione d’investitura serve la maggioranza assoluta; alla seconda, 48 ore dopo, bastano più sì che no, e le astensioni contano.</p>
+    <p class="subcopy">Seleziona i partiti per sommare i loro seggi. Per ottenere la maggioranza assoluta al Congresso servono 176 deputati su 350. Al primo voto, il candidato alla guida del governo deve raggiungere questa soglia. Al secondo, 48 ore dopo, bastano più sì che no. Le astensioni possono quindi risultare decisive.</p>
     <div class="simpre" id="simPre"></div>
     <div class="simliste" id="simListe"></div>
     <div id="simBarra" class="simbarra"></div>
@@ -1047,7 +1065,7 @@ footer a{color:var(--t2)}
       <span class="cmeta" id="barsKicker">In attesa</span>
     </div>
     <div id="bars" class="bars"></div>
-    <p class="methodnote" id="barsNote">Percentuali sui voti validi scrutinati in tutta la Spagna; a destra i seggi e la differenza dal 2023. La soglia del 3% vale in ogni provincia, non a livello nazionale: un partito regionale entra con lo 0,5% nazionale, uno diffuso al 2% può restare senza seggi.</p>
+    <p class="methodnote" id="barsNote">Le barre mostrano la percentuale dei voti validi scrutinati in tutta la Spagna. A destra trovi i seggi e la variazione della percentuale di voto rispetto al 2023. La soglia del 3% si applica nelle singole province. Un partito con lo 0,5% nazionale può quindi ottenere seggi se i suoi voti sono concentrati in un territorio. Uno con il 2% distribuito in modo uniforme può restare senza deputati.</p>
   </section>
 
   <section class="card apribile chiusa" id="ccaaCard" style="margin-bottom:14px">
@@ -1055,6 +1073,7 @@ footer a{color:var(--t2)}
     <p class="sommario" id="ccaaSom"></p>
     <p class="subcopy" id="ccaaSub"></p>
     <div class="ccaa" id="ccaaGrid"></div>
+    <button type="button" class="sm mostra hidden" data-lista="ccaaGrid"></button>
     <p class="methodnote" id="ccaaNota"></p>
   </section>
 
@@ -1119,7 +1138,7 @@ footer a{color:var(--t2)}
         <span class="cmeta" id="mapPill">in attesa</span>
       </div>
     </div>
-    <p class="subcopy" id="mapSub">Ogni provincia è una circoscrizione, più Ceuta e Melilla. Le Canarie sono nel riquadro in basso a sinistra. Tocca una provincia per vedere voti, seggi e l’ultimo seggio assegnato.</p>
+    <p class="subcopy" id="mapSub">Ogni provincia forma una circoscrizione. A queste si aggiungono Ceuta e Melilla. Le Canarie sono nel riquadro in basso a sinistra. Seleziona una circoscrizione per vedere i voti, i seggi e la lista a cui andrebbe l’ultimo seggio.</p>
     <div class="mapgrid">
       <div>
         <div class="mapwrap">
@@ -1128,7 +1147,7 @@ footer a{color:var(--t2)}
           <span id="comHint" class="maphint hidden"></span>
           <button id="mapBack" class="sm mapback hidden">← Tutta la Spagna</button>
           <div class="mapzoom"><button id="zoomPiu" type="button" title="Ingrandisci" aria-label="Ingrandisci la mappa">+</button><button id="zoomMeno" type="button" title="Riduci" aria-label="Riduci la mappa">−</button></div>
-          <div id="mapCarico" class="mapcarico hidden">Carico gli 8.131 comuni…</div>
+          <div id="mapCarico" class="mapcarico hidden">Caricamento dei dati degli 8.131 comuni…</div>
         </div>
         <div id="mapLegend" class="mapleg" style="margin-top:10px"></div>
       </div>
@@ -1147,7 +1166,8 @@ footer a{color:var(--t2)}
     <div id="countCheck" class="countcheck">—</div>
     <div id="proiezStato" class="countcheck solo-red"></div>
     <div id="provList" class="provlist"></div>
-    <div class="nota" id="progressNote"><strong>Il ritmo.</strong> In Spagna lo spoglio è rapido: in poche ore si arriva oltre il 95%. I primi dati arrivano dai comuni piccoli e rurali, di solito più favorevoli al PP; Madrid, Barcellona e le grandi città pesano di più verso la fine. Il voto degli spagnoli residenti all’estero (CERA) si conta qualche giorno dopo e può spostare l’ultimo seggio di qualche provincia.</div>
+    <button type="button" class="sm mostra hidden" data-lista="provList"></button>
+    <div class="nota" id="progressNote">In Spagna spesso bastano poche ore per scrutinare oltre il 95% dei seggi elettorali. I risultati dei piccoli comuni rurali, in genere più favorevoli al PP, tendono ad arrivare per primi. Il voto di Madrid, Barcellona e delle altre grandi città pesa di più nelle fasi successive. I voti degli spagnoli residenti all’estero (CERA) vengono conteggiati nei giorni seguenti e possono cambiare l’assegnazione dell’ultimo seggio in alcune province.</div>
   </section>
 
   <footer><span id="footSrc">Voti: Ministero dell’Interno · Exit poll: le fonti indicate in tabella</span><span id="footProxy">—</span></footer>
@@ -1158,15 +1178,15 @@ footer a{color:var(--t2)}
   <header class="hero hero-card">
     <div class="eyebrow">X 1600×900 · Instagram 1080×1350 · PNG a doppia risoluzione</div>
     <h1>Card per X e Instagram</h1>
-    <p>Le card si compilano da sole con i dati della dashboard. Scegli il formato, poi scarica o condividi: «Condividi» apre il menu del sistema con immagine e testo; «Pubblica su X» apre X con il testo, e l’immagine si allega a mano.</p>
+    <p>Le grafiche si aggiornano con i dati della pagina. Scegli il formato, poi scarica o condividi l’immagine. “Condividi” apre il menu del dispositivo con l’immagine e il testo. “Pubblica su X” apre X con il testo già inserito. In questo caso devi allegare l’immagine manualmente.</p>
   </header>
   <div class="card-grid">
     <aside class="side">
       <div class="card">
         <div class="cardhead"><div><h2>Impostazioni</h2></div></div>
         <div class="inner" style="padding-top:12px">
-          <div class="fld"><label for="ambito">Ambito e data (occhiello)</label><input id="ambito" value="Spagna · elezioni generali del 29 novembre 2026"></div>
-          <div class="fld"><label for="dataFonte">Data della fonte (in fondo alla card)</label><input id="dataFonte" value="29 novembre 2026"></div>
+          <div class="fld"><label for="ambito">Territorio e data nell’occhiello</label><input id="ambito" value="Spagna · elezioni generali del 29 novembre 2026"></div>
+          <div class="fld"><label for="dataFonte">Data della fonte, in calce alla grafica</label><input id="dataFonte" value="29 novembre 2026"></div>
           <div class="fld"><label for="firma">Firma</label><input id="firma" value="@putino"></div>
           <button id="reauto" style="width:100%">Rigenera i testi</button>
         </div>
@@ -1552,9 +1572,9 @@ function fontiSeggi() {
   if (P) F.push({ k: 'sondaggi', tipo: 'stima', n: 'Media dei sondaggi', s: 'Sondaggi', seggi: P.centro });
   EXIT_ORDINE().forEach(k => { const e = exitDi(k); if (e && sum(e.seggi) > 0) F.push(e); });
   const D = S.D;
-  if (typeof proiezioneValida === 'function' && proiezioneValida()) F.push({ k: 'proiezione', tipo: 'proiez', n: 'Proiezione dello spoglio', s: 'Proiezione', seggi: PROIEZ.R.seggi, frac: PROIEZ.R.frac });
+  if (typeof proiezioneValida === 'function' && proiezioneValida()) F.push({ k: 'proiezione', tipo: 'proiez', n: 'Proiezione sui dati comunali', s: 'Proiezione', seggi: PROIEZ.R.seggi, frac: PROIEZ.R.frac });
   if (D && sum(D.gv) > 0) F.push({ k: 'scrutinio', tipo: 'scrutinio', n: 'Scrutinio', s: 'Scrutinio', seggi: D.gs, frac: D.naz.frac });
-  if (S.manuale && sum(S.manuale) > 0) F.push({ k: 'manuale', tipo: 'manuale', n: 'Seggi inseriti a mano', s: 'Manuale', seggi: S.manuale });
+  if (S.manuale && sum(S.manuale) > 0) F.push({ k: 'manuale', tipo: 'manuale', n: 'Seggi inseriti manualmente', s: 'Manuale', seggi: S.manuale });
   return F;
 }
 function fonteAttiva(sel) {
@@ -1573,10 +1593,10 @@ function fonteAttiva(sel) {
   return F.find(x => x.tipo === 'stima') || F[0];
 }
 function nomeFonte(f, lungo) {
-  if (f.tipo === 'exit') return (lungo ? 'Exit poll ' : '') + f.n;
+  if (f.tipo === 'exit') return (lungo && !/exit poll/i.test(f.n) ? 'Exit poll ' : '') + f.n;
   if (f.tipo === 'scrutinio') return 'Scrutinio ' + alPct(f.frac);
   if (f.tipo === 'stima') return lungo ? 'Proiezione dalla media dei sondaggi' : f.n;
-  if (f.tipo === 'proiez') return lungo ? 'Proiezione dai comuni contati ' + alPct(f.frac) : 'Proiezione ' + alPct(f.frac).replace(/^(al|allo|all’) /, '');
+  if (f.tipo === 'proiez') return lungo ? 'Proiezione sui dati comunali · scrutinio ' + alPct(f.frac) : 'Proiezione ' + alPct(f.frac).replace(/^(al|allo|all’) /, '');
   return f.n;
 }
 function totBlocchi(f) {
@@ -1621,6 +1641,7 @@ function render() {
   ordinaBlocchi();
   renderKpi(); renderVerdetto(); renderTabella(); renderEmiciclo(); renderExit(); renderBilico();
   renderAffluenza(); renderCcaa(); renderCitta(); renderVotiSeggi(); renderProiezione(); registraTraccia(); renderTraccia(); renderFlussi(); sommariAnalisi(); renderSondaggi(); renderSimulatore(); renderBarre(); renderSenato(); renderMappa(); renderScrutinio();
+  accorciaListe();
   if (window.CARD) window.CARD.segnaSporco();
 }
 
@@ -1628,22 +1649,22 @@ function renderKpi() {
   const D = S.D, f = fonteAttiva();
   if (D && D.naz.validi) {
     $('kScr').textContent = pctScr(D.naz.frac);
-    $('kScrMeta').textContent = nf(D.naz.esc) + ' seggi elettorali su ' + nf(D.naz.mesas) + ' · ' + nf(D.naz.validi) + ' voti validi';
+    $('kScrMeta').textContent = nf(D.naz.esc) + ' seggi elettorali scrutinati su ' + nf(D.naz.mesas) + ' · ' + nf(D.naz.validi) + ' voti validi';
     $('kAff').textContent = D.naz.aff ? pct(D.naz.aff) : '—';
-    $('kAffMeta').textContent = 'sugli elettori delle sezioni scrutinate · nel 2023 era il 70,4% senza l’estero';
+    $('kAffMeta').textContent = 'Tra gli iscritti nei seggi elettorali già scrutinati. Nel 2023 ha votato il 70,4% degli elettori residenti in Spagna.';
     const ord = Object.entries(D.gv).sort((a, b) => b[1] - a[1]);
     const [g1, v1] = ord[0], g2 = ord[1];
     $('kPrimo').textContent = nomeBreve(infoG(g1)) + ' ' + pct(v1 / D.naz.validi);
-    $('kPrimoMeta').textContent = g2 ? 'davanti a ' + nomeBreve(infoG(g2[0])) + ' di ' + nf((v1 - g2[1]) / D.naz.validi * 100, 1) + ' punti' : '';
+    $('kPrimoMeta').textContent = g2 ? 'Vantaggio sul ' + nomeBreve(infoG(g2[0])) + ': ' + nf((v1 - g2[1]) / D.naz.validi * 100, 1) + ' punti' : '';
   } else {
-    $('kScr').textContent = '—'; $('kScrMeta').textContent = 'il Ministero pubblica i primi voti contati dalle 21';
+    $('kScr').textContent = '—'; $('kScrMeta').textContent = 'Il Ministero pubblica i primi risultati dalle 21.';
     const ua = typeof affUltima === 'function' ? affUltima() : -1, ax = ua >= 0 ? AFF.naz.a[ua] : null;
     $('kAff').textContent = ax ? affPct(ax[1]) : '—';
-    $('kAffMeta').textContent = ax ? affOraIT(ax[0]) + (ax[3] ? ' · nel 2023 ' + affPct(ax[3]) + ' alla stessa ora' : '') : 'nel 2023: 70,4% senza il voto dall’estero';
-    $('kPrimo').textContent = '—'; $('kPrimoMeta').textContent = 'nel 2023 il PP, con il 33,1%';
+    $('kAffMeta').textContent = ax ? affOraIT(ax[0]).replace(/^a/, 'A') + (ax[3] ? ' · Nel 2023 aveva votato il ' + affPct(ax[3]) + ' alla stessa ora.' : '') : 'Nel 2023 ha votato il 70,4% degli elettori residenti in Spagna.';
+    $('kPrimo').textContent = '—'; $('kPrimoMeta').textContent = 'Nel 2023 il PP è arrivato primo con il 33,1%.';
   }
   $('kFonte').textContent = f.tipo === 'scrutinio' ? 'Scrutinio' : f.tipo === 'exit' ? 'Exit poll' : f.tipo === 'stima' ? 'Sondaggi' : f.tipo === 'proiez' ? 'Proiezione' : f.n;
-  $('kFonteMeta').textContent = f.tipo === 'scrutinio' ? 'seggi sui voti contati ' + alPct(f.frac) : f.tipo === 'exit' ? f.n + (f.ora ? ', ore ' + f.ora : '') : f.tipo === 'manuale' ? 'inseriti dalla redazione' : f.tipo === 'stima' ? 'proiezione dalla media, fino agli exit poll' : f.tipo === 'proiez' ? 'dai comuni contati ' + alPct(f.frac) + ', fino a fine spoglio' : 'composizione uscente fino ai primi dati';
+  $('kFonteMeta').textContent = f.tipo === 'scrutinio' ? 'Seggi calcolati sui voti scrutinati · scrutinio ' + alPct(f.frac) : f.tipo === 'exit' ? f.n + (f.ora ? ', ore ' + f.ora : '') : f.tipo === 'manuale' ? 'inseriti dalla redazione' : f.tipo === 'stima' ? 'Stima basata sulla media dei sondaggi, in attesa degli exit poll' : f.tipo === 'proiez' ? 'sui dati comunali con lo scrutinio ' + alPct(f.frac) + ' · stima del risultato finale' : 'Seggi del Congresso uscente, in attesa dei primi risultati';
 }
 
 function barraMaggioranza(t) {
@@ -1651,7 +1672,7 @@ function barraMaggioranza(t) {
   const vuoti = SEGGI - sum(t);
   return '<div class="magg"><div class="magg-bar">' + segs + (vuoti > 0 ? '<span style="flex:1"></span>' : '') +
     '<i class="magg-61" style="left:' + (MAGG / SEGGI * 100) + '%"></i></div>' +
-    '<div class="magg-lab"><span class="n"><b>' + t.S + '</b>PSOE e alleati</span><span class="m61" style="left:' + (MAGG / SEGGI * 100) + '%">176</span><span class="n" style="text-align:right"><b>' + t.D + '</b>PP e Vox</span></div></div>';
+    '<div class="magg-lab"><span class="n"><b>' + t.S + '</b> PSOE e alleati</span><span class="m61" style="left:' + (MAGG / SEGGI * 100) + '%">176</span><span class="n" style="text-align:right"><b>' + t.D + '</b> PP e Vox</span></div></div>';
 }
 /* Le linee della proiezione, come nella dashboard del Brasile. Con tanti partiti le domande
    della notte sono due: PP e Vox arrivano a 176? E il PSOE con i suoi alleati? Una linea per
@@ -1694,40 +1715,41 @@ function lineaProiezione() {
     s += '<rect x="' + X(r.i80[0] - 0.5) + '" y="' + (y + 3) + '" width="' + Math.max(2, X(r.i80[1] + 0.5) - X(r.i80[0] - 0.5)) + '" height="' + (h - 6) + '" fill="#f6efe6" opacity=".4" rx="2"/>';
     s += '<line x1="' + xm + '" x2="' + xm + '" y1="' + (y - 5) + '" y2="' + (y + h + 4) + '" stroke="#fff" stroke-dasharray="3 3" opacity=".7"/>';
     if (r.conN != null) s += '<circle cx="' + X(r.conN) + '" cy="' + (y + h / 2) + '" r="5.5" fill="none" stroke="' + BLOCCHI.N.c + '" stroke-width="2.2"><title>Con i nazionalisti di centro: ' + r.conN + ' seggi</title></circle>';
-    if (r.cont != null) s += '<path d="M' + X(r.cont) + ',' + (y + h + 1) + 'l-5,8h10z" fill="#f2c14e"><title>Seggi con i voti contati: ' + r.cont + '</title></path>';
+    if (r.cont != null) s += '<path d="M' + X(r.cont) + ',' + (y + h + 1) + 'l-5,8h10z" fill="#f2c14e"><title>Seggi sui voti già scrutinati: ' + r.cont + '</title></path>';
     s += '<line x1="' + X(r.v) + '" x2="' + X(r.v) + '" y1="' + (y - 3) + '" y2="' + (y + h + 3) + '" stroke="#fff" stroke-width="3"><title>Proiezione: ' + r.v + ' seggi</title></line>';
-    return '<svg class="vpsvg" viewBox="0 0 ' + W + ' 70" role="img" aria-label="Proiezione dei seggi di ' + esc(r.n) + ' con la forchetta">' + s + '</svg>';
+    return '<svg class="vpsvg" viewBox="0 0 ' + W + ' 70" role="img" aria-label="Proiezione dei seggi di ' + esc(r.n) + ' con l’intervallo stimato">' + s + '</svg>';
   };
-  const testo = r => '<div class="vpt"><i class="vpd" style="background:' + BLOCCHI[r.k].c + '"></i>' + esc(r.n) + ' <b>' + r.v + '</b> seggi · forchetta all’80%: <b>' + r.i80[0] + '–' + r.i80[1] + '</b> · maggioranza in <b>' + probIT(r.p) + '</b> simulazioni' +
+  const testo = r => '<div class="vpt"><i class="vpd" style="background:' + BLOCCHI[r.k].c + '"></i>' + esc(r.n) + ' <b>' + r.v + '</b> seggi · intervallo all’80%: <b>' + r.i80[0] + '–' + r.i80[1] + '</b> · maggioranza in <b>' + probIT(r.p) + '</b>' +
     (r.conN != null ? '<span class="vpn"> · con i nazionalisti di centro <b>' + r.conN + '</b>, maggioranza in <b>' + probIT(r.pN) + '</b></span>' : '') + '</div>';
   const ko = C && !C.ok, conCont = righe.some(r => r.cont != null);
   return '<div class="vproj">' + tit + righe.map(r => '<div class="vpr">' + testo(r) + asse(r) + '</div>').join('') +
-    '<div class="vpl"><span><i class="f95"></i>forchetta al 95%</span><span><i class="f80"></i>all’80%</span><span><i class="pr"></i>proiezione</span>' +
-    (conCont ? '<span><i class="ct"></i>seggi con i voti contati</span>' : '') + (t.N ? '<span><i class="nz"></i>PSOE e alleati con Junts, PNV e CC</span>' : '') + '</div>' +
-    (ko ? '<div class="vps vko">Il controllo sull’ordine di arrivo non è superato: la proiezione va letta con cautela.</div>' : '') + '</div>';
+    '<div class="vpl"><span><i class="f95"></i>intervallo al 95%</span><span><i class="f80"></i>all’80%</span><span><i class="pr"></i>proiezione</span>' +
+    (conCont ? '<span><i class="ct"></i>seggi sui voti già scrutinati</span>' : '') + (t.N ? '<span><i class="nz"></i>PSOE e alleati con Junts, PNV e CC</span>' : '') + '</div>' +
+    (ko ? '<div class="vps vko">L’ordine in cui sono arrivati i risultati rende la proiezione meno affidabile.</div>' : '') + '</div>';
 }
 
 
 function renderVerdetto() {
   const f = fonteAttiva(), t = totBlocchi(f), box = $('verdetto');
   if (f.tipo === 'base') {
-    box.innerHTML = '<div class="vw">Chi ha la maggioranza, a 176 seggi</div><h2>In attesa dei primi dati</h2><div class="vd">Le urne chiudono alle 20, ora italiana; alle Canarie un’ora dopo. Gli exit poll arrivano alle 20; i primi voti contati dalle 21, quando chiudono anche le Canarie. Qui sotto il Congresso uscente, eletto il 23 luglio 2023: <b>PP e Vox ' + t.D + '</b>, PSOE e alleati ' + t.S + ', nazionalisti di centro ' + t.N + '.</div>' + barraMaggioranza(t);
+    box.innerHTML = '<div class="vw">Maggioranza assoluta al Congresso · 176 seggi</div><h2>In attesa dei primi dati</h2><div class="vd">Le urne chiudono alle 20, ora italiana. Alle Canarie chiudono un’ora più tardi rispetto all’Italia. Gli exit poll sono attesi dalle 20. I primi risultati dello scrutinio arrivano dalle 21, quando chiudono anche i seggi canari. Nel Congresso eletto il 23 luglio 2023 il blocco di <b>PP e Vox contava ' + t.D + ' deputati</b>, il PSOE e i suoi alleati ' + t.S + ', i nazionalisti di centro ' + t.N + '.</div>' + barraMaggioranza(t);
     return;
   }
   const dD = MAGG - t.D;
-  const titolo = t.D >= MAGG ? 'PP e Vox a ' + t.D + ' seggi: maggioranza assoluta' : 'PP e Vox a ' + t.D + ' seggi: ' + (dD === 1 ? 'ne manca uno' : 'ne mancano ' + dD) + ' per la maggioranza';
+  const titolo = t.D >= MAGG ? 'Il blocco di PP e Vox a ' + t.D + ' seggi: maggioranza assoluta' : 'Il blocco di PP e Vox a ' + t.D + ' seggi: ' + (dD === 1 ? 'ne manca uno' : 'ne mancano ' + dD) + ' per la maggioranza';
   const pp = f.seggi.PP || 0, vox = f.seggi.VOX || 0, psoe = f.seggi.PSOE || 0;
-  let det = 'Il PP ha <b>' + pp + '</b> seggi, Vox <b>' + vox + '</b>, il PSOE <b>' + psoe + '</b>. ';
-  det += 'Il PSOE con i suoi alleati arriva a <b>' + t.S + '</b>' + (t.N ? ', e con i nazionalisti di centro (Junts, PNV, Coalizione canaria) a <b>' + (t.S + t.N) + '</b>' : '') + '. ';
-  if (t.D < MAGG && t.D + t.N >= MAGG) det += 'A PP e Vox basterebbero i nazionalisti di centro, che finora hanno escluso di sostenerli insieme a Vox.';
-  else if (t.D < MAGG && t.S + t.N >= MAGG) det += 'La maggioranza del 2023 avrebbe ancora i numeri, ma Junts è uscita dall’accordo con Sánchez nel 2025.';
+  const chi = f.tipo === 'scrutinio' || f.tipo === 'manuale' ? 'Il riparto assegna' : f.tipo === 'exit' ? (PROVA ? 'La stima di prova assegna' : 'L’exit poll assegna') : 'La proiezione assegna';
+  let det = chi + ' <b>' + pp + '</b> seggi al PP, <b>' + vox + '</b> a Vox e <b>' + psoe + '</b> al PSOE. ';
+  det += 'Con gli alleati, il PSOE arriva a <b>' + t.S + '</b> seggi.' + (t.N ? ' Con l’appoggio di Junts, PNV e Coalizione canaria salirebbe a <b>' + (t.S + t.N) + '</b>.' : '') + ' ';
+  if (t.D < MAGG && t.D + t.N >= MAGG) det += 'Anche il blocco di PP e Vox potrebbe raggiungere la maggioranza con i loro voti. Tutti e tre hanno finora escluso un’intesa che comprenda Vox.';
+  else if (t.D < MAGG && t.S + t.N >= MAGG) det += 'I partiti che sostennero Sánchez nel 2023 avrebbero ancora i seggi per una maggioranza. Junts ha però lasciato l’accordo con Sánchez nel 2025.';
   let cav = '';
-  if (f.tipo === 'exit') cav = 'Exit poll ' + f.n + (f.ora ? ' delle ' + f.ora : '') + ': una stima, non voti contati';
-  else if (f.tipo === 'scrutinio' && f.frac < 0.95) cav = 'Seggi sui voti contati ' + alPct(f.frac) + ': possono ancora cambiare';
-  else if (f.tipo === 'manuale') cav = 'Seggi inseriti a mano dalla redazione';
-  else if (f.tipo === 'stima') cav = 'Proiezione dalla media dei sondaggi: una stima prima del voto, non voti contati';
-  else if (f.tipo === 'proiez') { const B = blocchiProiezione(PROIEZ.R); cav = 'Proiezione dello spoglio dai comuni contati ' + alPct(f.frac) + ': PP e Vox fra ' + B.intD[0] + ' e ' + B.intD[1] + ' seggi, maggioranza in ' + probIT(B.pD) + ' simulazioni'; }
-  box.innerHTML = '<div class="vw">Chi ha la maggioranza, a 176 seggi · ' + esc(nomeFonte(f, true)) + '</div><h2>' + esc(titolo) + '</h2><div class="vd">' + det + '</div>' + (cav ? '<span class="vcav">' + esc(cav) + '</span>' : '') + barraMaggioranza(t) + lineaProiezione();
+  if (f.tipo === 'exit') cav = nomeFonte(f, true) + (f.ora ? ' delle ' + f.ora : '') + '. I seggi indicati sono una stima.';
+  else if (f.tipo === 'scrutinio' && f.frac < 0.95) cav = 'Seggi sui voti scrutinati ' + alPct(f.frac) + ': possono ancora cambiare';
+  else if (f.tipo === 'manuale') cav = 'Seggi inseriti manualmente dalla redazione';
+  else if (f.tipo === 'stima') cav = 'Stima dei seggi prima del voto, basata sulla media dei sondaggi.';
+  else if (f.tipo === 'proiez') { const B = blocchiProiezione(PROIEZ.R); cav = 'Proiezione sui dati comunali con lo scrutinio ' + alPct(f.frac) + ': PP e Vox fra ' + B.intD[0] + ' e ' + B.intD[1] + ' seggi, maggioranza in ' + probIT(B.pD); }
+  box.innerHTML = '<div class="vw">Maggioranza assoluta al Congresso · 176 seggi · ' + esc(nomeFonte(f, true)) + '</div><h2>' + esc(titolo) + '</h2><div class="vd">' + det + '</div>' + (cav ? '<span class="vcav">' + esc(cav) + '</span>' : '') + barraMaggioranza(t) + lineaProiezione();
 }
 
 /* l'elenco dei partiti da mostrare: quelli con voti o seggi in qualche fonte, nell'ordine dei voti */
@@ -1752,7 +1774,7 @@ function renderTabella() {
     h += '<tr><td><div class="partylabel"><i class="partydot" style="background:' + p.c + '"></i><span>' + esc(nomeBreve(p)) + '</span><span class="bl ' + p.b + '">' + esc(BLOCCHI[p.b].s) + '</span></div>' + (p.minore ? '' : '<span class="pname">' + esc(p.n) + '</span>') + '</td>' +
       '<td class="c-v">' + (conVoti ? nf(v) : '—') + '</td><td>' + (conVoti ? pct(q, 2) : '—') + '</td>' +
       '<td class="c-r ' + (conVoti && q23 ? (Math.abs(q - q23) < 0.0005 ? 'mute' : q - q23 > 0 ? 'plus' : 'minus') : 'mute') + '">' + (conVoti && q23 ? segno((q - q23) * 100) : '—') + '</td>' +
-      (media ? '<td class="c-r">' + (media[g] != null ? nf(media[g], 1) + (conVoti ? '<small class="' + (Math.abs(q * 100 - media[g]) < 0.05 ? 'mute' : q * 100 - media[g] > 0 ? 'plus' : 'minus') + '" style="display:block">voto ' + segno(q * 100 - media[g]) + '</small>' : '') : '<span class="mute">—</span>') + '</td>' : '') +
+      (media ? '<td class="c-r">' + (media[g] != null ? nf(media[g], 1) + (conVoti ? '<small class="' + (Math.abs(q * 100 - media[g]) < 0.05 ? 'mute' : q * 100 - media[g] > 0 ? 'plus' : 'minus') + '" style="display:block">scarto ' + segno(q * 100 - media[g]) + '</small>' : '') : '<span class="mute">—</span>') + '</td>' : '') +
       '<td class="seat">' + (conVoti ? D.gs[g] || 0 : '—') + '</td><td class="c-r mute">' + (B23.gs[g] || 0) + '</td>' +
       ex.map(e => { const n = e.seggi[g], fo = e.forc[g]; return '<td' + (sum(e.seggi) ? '' : ' class="c-x-vuota"') + '>' + (n != null ? n + (fo ? '<small class="forchetta" style="display:block">' + fo[0] + '–' + fo[1] + '</small>' : '') : '<span class="mute">—</span>') + '</td>'; }).join('') + '</tr>';
   }
@@ -1761,9 +1783,11 @@ function renderTabella() {
   }
   $('natTable').innerHTML = h + '</tbody>';
   $('natNote').textContent = conVoti
-    ? 'Voti validi contati: ' + nf(D.naz.validi) + ', schede bianche comprese; nulle ' + nf(D.naz.nulle) + '. Le liste territoriali sono sommate nel partito nazionale: il PSOE comprende il PSC catalano, il PSdeG galiziano e il PSE basco. Il Frente Amplio è confrontato con Sumar del 2023; Front Valencià e Adelante Andalucía non hanno un termine di confronto. La differenza dal 2023 è sulla percentuale finale di allora.'
-    : 'La tabella si riempie con i primi voti contati. Nella colonna 2023 i seggi di allora, ricalcolati con lo stesso metodo: PP 137, PSOE 121, Vox 33, Sumar 31. Il Frente Amplio è confrontato con Sumar del 2023.';
-  if (media) $('natNote').textContent += ' Sondaggi: la media degli ultimi sondaggi pubblicati (in Spagna non si possono diffondere nei cinque giorni prima del voto); «voto» è quanto il risultato se ne discosta, in punti.';
+    ? 'Voti validi scrutinati: ' + nf(D.naz.validi) + ', comprese le schede bianche. Le schede nulle sono ' + nf(D.naz.nulle) + '. I totali nazionali includono le liste territoriali collegate. Per il PSOE comprendono il PSC in Catalogna, il PSdeG in Galizia e il PSE nei Paesi Baschi. Per il Frente Amplio il confronto è con Sumar del 2023. Per Front Valencià e Adelante Andalucía manca un confronto diretto. La variazione rispetto al 2023 è calcolata sulla percentuale finale di quell’anno.'
+    : 'La tabella si aggiorna con i primi risultati. Nella colonna 2023 trovi i seggi di allora, ricalcolati con lo stesso metodo. Il PP ne ottenne 137, il PSOE 121, Vox 33 e Sumar 31. Per il confronto con il 2023, il riferimento del Frente Amplio è Sumar.';
+  if (media) $('natNote').textContent += conVoti
+    ? ' La colonna “Sondaggi” riporta la media delle ultime rilevazioni pubblicate. In Spagna la loro diffusione è vietata nei cinque giorni precedenti il voto. La voce “scarto” indica di quanti punti il risultato si discosta dalla media.'
+    : ' La colonna “Sondaggi” mostra la media delle ultime rilevazioni pubblicate. In Spagna la diffusione dei sondaggi è vietata nei cinque giorni precedenti il voto. Con i primi risultati, sotto ogni media compare di quanti punti il voto se ne discosta.';
 }
 
 /* ---------- emiciclo ---------- */
@@ -1817,8 +1841,8 @@ function renderEmiciclo() {
   $('seatLegend').innerHTML = el.map(e => '<button class="seat-chip" data-g="' + esc(e.g) + '"><i style="background:' + e.p.c + '"></i>' + esc(nomeBreve(e.p)) + ' <strong>' + e.n + '</strong></button>').join('');
   $('blocchi').innerHTML = ['D', 'S', 'N', 'X'].filter(b => b !== 'X' || t.X).map(b => {
     const membri = el.filter(e => e.b === b).sort((x, y) => y.n - x.n).map(e => nomeBreve(e.p)).join(', ');
-    const verso = n => n >= MAGG ? (n > MAGG ? 'maggioranza, ' + (n - MAGG) + ' oltre i 176' : 'maggioranza esatta') : 'mancano ' + (MAGG - n);
-    const d = b === 'D' ? verso(t.D) : b === 'S' ? verso(t.S) + ' · con i nazionalisti ' + (t.S + t.N) : '';
+    const verso = n => n >= MAGG ? (n > MAGG ? 'Maggioranza assoluta, ' + (n - MAGG) + (n - MAGG === 1 ? ' seggio' : ' seggi') + ' oltre la soglia di 176' : 'Maggioranza assoluta esatta, 176 seggi') : 'Mancano ' + (MAGG - n) + (MAGG - n === 1 ? ' seggio' : ' seggi') + ' alla maggioranza';
+    const d = b === 'D' ? verso(t.D) : b === 'S' ? verso(t.S) + ' · Con i nazionalisti di centro si arriva a ' + (t.S + t.N) : '';
     return '<button class="bloc' + ((b === 'D' || b === 'S') && t[b] >= MAGG ? ' win' : '') + '" data-b="' + b + '"><div><div class="bn"><i style="background:' + BLOCCHI[b].c + '"></i>' + BLOCCHI[b].n + '</div><div class="bp">' + esc(membri || '—') + '</div></div><div><div class="bv">' + t[b] + '</div><div class="bd">' + d + '</div></div></button>';
   }).join('');
   applicaFiltro();
@@ -1829,13 +1853,13 @@ function renderEmiciclo() {
   });
   $('scenari').innerHTML = sc;
   let m;
-  if (f.tipo === 'scrutinio') m = 'Seggi ricalcolati sui voti contati ' + alPct(f.frac) + ': D’Hondt in ognuna delle 52 circoscrizioni, con la soglia del 3%. ';
-  else if (f.tipo === 'exit') m = 'Seggi dell’exit poll ' + f.n + (f.ora ? ' delle ' + f.ora : '') + '; dove c’è una forchetta, il valore centrale. ';
-  else if (f.tipo === 'manuale') m = 'Seggi inseriti a mano dalla redazione. ';
-  else if (f.tipo === 'proiez') m = 'Proiezione dello spoglio dai comuni contati ' + alPct(f.frac) + ': valori centrali, le forchette sono nel riquadro «Come finirà lo spoglio». ';
-  else if (f.tipo === 'stima') m = 'Proiezione dei seggi dalla media dei sondaggi, provincia per provincia: valori centrali, le forchette sono nel riquadro «Come potrebbe finire». ';
-  else m = 'Congresso uscente, eletto il 23 luglio 2023. ';
-  m += 'In automatico l’emiciclo mostra la proiezione dei sondaggi fino agli exit poll, gli exit poll fino al 15% dello scrutinio, poi la proiezione dello spoglio (se ha superato il controllo sull’ordine di arrivo) e, dal 90% dello scrutinio, i voti contati. I blocchi: PP e Vox con UPN; PSOE e alleati con Frente Amplio, Podemos, Front Valencià, Adelante Andalucía, ERC, Bildu e BNG; nazionalisti di centro Junts, PNV e Coalizione canaria.';
+  if (f.tipo === 'scrutinio') m = 'Scrutinio ' + alPct(f.frac) + '. I seggi sono calcolati sui voti delle 52 circoscrizioni. Nelle province si applica il metodo D’Hondt alle liste che raggiungono la soglia del 3%. ';
+  else if (f.tipo === 'exit') m = nomeFonte(f, true) + (f.ora ? ' delle ' + f.ora : '') + '. Se l’istituto indica un intervallo, il grafico ne mostra il valore centrale. ';
+  else if (f.tipo === 'manuale') m = 'Seggi inseriti manualmente dalla redazione. ';
+  else if (f.tipo === 'proiez') m = 'Stima dei seggi basata sui risultati comunali disponibili ' + alPct(f.frac) + ' dello scrutinio. Qui trovi i valori centrali. Gli intervalli sono nel riquadro “La proiezione a fine spoglio”. ';
+  else if (f.tipo === 'stima') m = 'Stima dei seggi basata sulla media dei sondaggi e calcolata provincia per provincia. Qui trovi i valori centrali. Gli intervalli sono nel riquadro “Che cosa indicano i sondaggi”. ';
+  else m = 'Composizione del Congresso eletto il 23 luglio 2023. ';
+  m += 'In modalità automatica il grafico mostra prima la stima basata sui sondaggi, poi gli exit poll. Dal 15% dello scrutinio può mostrare la proiezione basata sui risultati comunali, se l’ordine in cui sono arrivati i dati supera il controllo di affidabilità. Dal 90% mostra i seggi calcolati sui voti scrutinati. Il blocco “PP e Vox” comprende anche UPN. Con il PSOE sono raggruppati Frente Amplio, Podemos, Front Valencià, Adelante Andalucía, ERC, Bildu e BNG. Junts, PNV e Coalizione canaria formano la voce “Nazionalisti di centro”.';
   $('seatMethod').textContent = m;
 }
 function applicaFiltro() {
@@ -1853,9 +1877,9 @@ function applicaFiltro() {
 /* ---------- exit poll ---------- */
 function renderExit() {
   const ex = EXIT_ORDINE().map(exitDi).filter(Boolean);
-  $('statoStime').textContent = S.stime.aggiornato ? 'stime.json aggiornato ' + S.stime.aggiornato + (ex.length ? ' · ' + ex.length + ' exit poll' : ' · nessun exit poll') : 'stime.json: nessun exit poll ancora';
+  $('statoStime').textContent = S.stime.aggiornato ? 'stime.json aggiornato alle ' + String(S.stime.aggiornato).replace(' · exit poll da ', ' · Fonte degli exit poll: ') + (ex.length ? ' · ' + ex.length + ' exit poll' : ' · nessun exit poll') : 'stime.json: nessun exit poll ancora';
   if (!ex.length) {
-    $('exitTable').innerHTML = '<tbody><tr><td class="attesa" style="text-align:left;padding:14px 18px;color:var(--t3);white-space:normal">Gli exit poll compaiono qui alle 20, alla chiusura delle urne. Nel 2023 sovrastimarono il PP: alcuni davano a PP e Vox una maggioranza che lo scrutinio non confermò.</td></tr></tbody>';
+    $('exitTable').innerHTML = '<tbody><tr><td class="attesa" style="text-align:left;padding:14px 18px;color:var(--t3);white-space:normal">Le prime stime sono attese dalle 20. Nel 2023 alcune sovrastimarono i seggi del PP e attribuirono a PP e Vox una maggioranza che non emerse dallo scrutinio.</td></tr></tbody>';
     $('exitValidation').textContent = '';
     return;
   }
@@ -1873,12 +1897,12 @@ function renderExit() {
   const D = S.D;
   if (D && D.naz.validi > 0 && D.naz.frac >= FINE_SPOGLIO) {
     const reale = D.gs, tR = totBlocchi({ seggi: reale });
-    h += '<tr class="rsez"><td colspan="' + (ex.length + 1) + '">Contro lo scrutinio ' + esc(alPct(D.naz.frac)) + '</td></tr>';
+    h += '<tr class="rsez"><td colspan="' + (ex.length + 1) + '">Confronto con i voti scrutinati ' + esc(alPct(D.naz.frac)) + '</td></tr>';
     h += '<tr><td>Seggi sbagliati</td>' + ex.map(e => { /* solo i partiti che l'exit poll stima: chi non li dà tutti non sbaglia quelli che non dà */ let s2 = 0; for (const g in e.seggi) s2 += Math.abs((e.seggi[g] || 0) - (reale[g] || 0)); return '<td><b>' + Math.round(s2 / 2) + '</b></td>'; }).join('') + '</tr>';
     h += '<tr><td>PP e Vox, scarto</td>' + ex.map(e => { const d = totBlocchi(e).D - tR.D; return '<td><b class="' + (d === 0 ? '' : d > 0 ? 'plus' : 'minus') + '">' + (d > 0 ? '+' : d < 0 ? '−' : '±') + Math.abs(d) + '</b></td>'; }).join('') + '</tr>';
   }
   $('exitTable').innerHTML = h + '</tbody>';
-  $('exitValidation').innerHTML = ex.map(e => { const t = sum(e.seggi); return esc(e.s) + ': <b class="' + (t === SEGGI ? 'okk' : 'ko') + '">' + t + '</b>'; }).join(' · ') + ' seggi in totale (centri delle forchette)';
+  $('exitValidation').innerHTML = ex.map(e => { const t = sum(e.seggi); return esc(e.s) + ': <b class="' + (t === SEGGI ? 'okk' : 'ko') + '">' + t + '</b>'; }).join(' · ') + ' seggi in totale per ciascuna stima. Il totale è la somma dei valori centrali disponibili.';
 }
 
 /* ---------- seggi in bilico ---------- */
@@ -1894,7 +1918,7 @@ function bilici() {
   return out.sort((a, b) => a.manca - b.manca);
 }
 /* =====================================================================
-   IL VOTO DALL'ESTERO (CERA), STIMA — si conta allo scrutinio generale, dal mercoledì: stanotte
+   IL VOTO DALL'ESTERO (CERA), STIMA — si conta allo scrutinio generale, da venerdì 4 dicembre: stanotte
    non c'è. Ai voti contati di ogni provincia si aggiunge il voto dall'estero del 2023 dello
    stesso partito (alla sua lista più votata nella provincia), si rifà il D'Hondt e si segnalano
    le province dove un seggio cambierebbe. Nel 2023 spostò un seggio a Madrid dal PSOE al PP.
@@ -1919,61 +1943,61 @@ function ceraStima() {
 function renderBilico() {
   const L = bilici();
   if (!L.length) {
-    $('bilici').innerHTML = '<div class="mapempty" style="text-align:left;padding-left:6px">Appena il Ministero pubblica i primi voti, qui compaiono le circoscrizioni dove l’ultimo seggio si decide per meno voti.</div>';
+    $('bilici').innerHTML = '<div class="mapempty" style="text-align:left;padding-left:6px">Con i primi risultati del Ministero compariranno qui le circoscrizioni in cui il margine sull’ultimo seggio è più ridotto.</div>';
     $('bilicoMeta').textContent = '—'; $('bilicoNote').textContent = ''; return;
   }
   const stretti = L.filter(x => x.manca < 1000).length;
-  $('bilicoMeta').textContent = stretti ? stretti + (stretti === 1 ? ' seggio' : ' seggi') + ' sotto i mille voti' : 'nessuno sotto i mille voti';
+  $('bilicoMeta').textContent = stretti ? stretti + (stretti === 1 ? ' seggio' : ' seggi') + ' con un margine inferiore a mille voti' : 'Nessun seggio con un margine inferiore a mille voti';
   $('bilici').innerHTML = L.slice(0, 12).map(x => {
     const A = infoG(x.a.g), B = infoG(x.b.g);
     return '<div class="bil' + (x.manca < 1000 ? ' stretto' : '') + '" data-c="' + x.c + '"><div class="bp">' + esc(x.n) + '<small>' + x.seggi + (x.seggi === 1 ? ' seggio' : ' seggi') + ' · scrutinio ' + pctScr(x.frac) + '</small></div>' +
-      '<div class="bx"><span>l’ultimo va a</span><i style="background:' + A.c + '"></i><b>' + esc(nomeBreve(A)) + '</b><span>· lo insegue</span><i style="background:' + B.c + '"></i><b>' + esc(nomeBreve(B)) + '</b></div>' +
+      '<div class="bx"><span>Ultimo seggio a</span><i style="background:' + A.c + '"></i><b>' + esc(nomeBreve(A)) + '</b><span>· Prima lista esclusa:</span><i style="background:' + B.c + '"></i><b>' + esc(nomeBreve(B)) + '</b></div>' +
       '<div class="bm">' + nf(x.manca) + '<small>voti</small></div></div>';
   }).join('');
   const C = ceraStima(), elenco = g => g.map(k => esc(nomeBreve(infoG(k)))).join(' e ');
   const pronte = COD.filter(c => S.D.circ[c] && !S.D.circ[c].vuota && S.D.circ[c].frac >= FINE_SPOGLIO).length;
-  if (AFF.cera) $('bilici').innerHTML += '<div class="cera"><h3>Il voto dall’estero, una stima</h3>' + (!pronte ? '<p>La stima compare per ogni provincia quando ha contato il 90% dei seggi elettorali.</p>' : C.length
+  if (AFF.cera) $('bilici').innerHTML += '<div class="cera"><h3>Quanto può pesare il voto dall’estero?</h3>' + (!pronte ? '<p>La stima compare per ciascuna provincia quando lo scrutinio raggiunge il 90% dei suoi seggi elettorali.</p>' : C.length
     ? C.map(e => '<p><b>' + esc(e.n) + '</b>: con il voto dall’estero del 2023, ' + (e.perde.length && e.prende.length ? 'l’ultimo seggio passerebbe ' + (e.perde.length === 1 ? 'dal ' : 'da ') + elenco(e.perde) + ' ' + (e.prende.length === 1 ? 'al ' : 'a ') + elenco(e.prende) : e.prende.length ? 'un seggio in più per ' + elenco(e.prende) : 'un seggio in meno per ' + elenco(e.perde)) + ' (' + nf(e.voti) + ' voti dall’estero nel 2023).</p>').join('')
-    : '<p>Nelle ' + pronte + ' circoscrizioni contate almeno al 90%, con il voto dall’estero del 2023 aggiunto ai voti contati nessun seggio cambierebbe.</p>') +
-    '<p class="n">Il voto dall’estero si conta allo scrutinio generale, da mercoledì. Qui si aggiungono ai voti di stanotte quelli dall’estero del 2023, partito per partito: è una stima, non un risultato. Nel 2023 spostò un seggio a Madrid dal PSOE al PP.</p></div>';
-  $('bilicoNote').textContent = 'I voti che mancano sono quelli che servirebbero alla lista che insegue, a parità di voti delle altre, per superare l’ultimo quoziente eletto. Finché lo scrutinio non è completo i margini cambiano a ogni aggiornamento; il voto dall’estero (CERA), contato giorni dopo, può ancora spostare i casi più stretti. Le prime dodici, dalla più stretta.';
+    : '<p>Nelle ' + pronte + ' circoscrizioni con almeno il 90% dei seggi elettorali scrutinati, il riparto resterebbe invariato anche aggiungendo i voti dei residenti all’estero del 2023.</p>') +
+    '<p class="n">Il voto dei residenti all’estero viene conteggiato nello scrutinio generale, da venerdì 4 dicembre. Per stimarne il possibile effetto, ai risultati della notte aggiungiamo, partito per partito, i voti ottenuti all’estero nel 2023. Nel 2023 il voto estero fece passare un seggio di Madrid dal PSOE al PP.</p></div>';
+  $('bilicoNote').textContent = 'Il margine indica quanti voti in più servirebbero alla lista che insegue per superare il quoziente che assegna l’ultimo seggio, a voti invariati per le altre liste. Il margine cambia con lo scrutinio. Anche i voti dei residenti all’estero (CERA), conteggiati nei giorni successivi, possono incidere sui seggi più contesi. Mostriamo le prime dodici circoscrizioni in ordine di margine crescente.';
 }
 
 /* ---------- come potrebbe finire secondo i sondaggi ---------- */
 const giornoIT = iso => { const d = new Date(iso + 'T12:00:00Z'); return isNaN(d) ? '' : d.getUTCDate() + ' ' + ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'][d.getUTCMonth()]; };
 /* «il 25 ottobre», «l’8 novembre», «l’11 novembre» */
 const ilGiorno = iso => { const s = giornoIT(iso); return (/^(8|11) /.test(s) ? 'l’' : 'il ') + s; };
-const probIT = p => p >= 0.995 ? 'più di 99 su 100' : p <= 0.005 ? 'meno di 1 su 100' : Math.round(p * 100) + ' su 100';
+const probIT = p => p >= 0.995 ? 'più di 99 simulazioni su 100' : p <= 0.005 ? 'meno di 1 simulazione su 100' : Math.round(p * 100) + (Math.round(p * 100) === 1 ? ' simulazione' : ' simulazioni') + ' su 100';
 function renderSondaggi() {
   const so = S.stime.sondaggi, P = PROVA ? null : proiezioneSondaggi(), card = $('sondCard');
   card.classList.toggle('hidden', !P);
   if (!P) return;
   const ist = so.istituti || [], m = so.media;
-  $('sondMeta').textContent = ist.length + ' sondaggi · ultimo campo ' + ilGiorno(so.ultimo);
-  $('sondSub').textContent = 'La media degli ultimi sondaggi pubblicati, con i voti distribuiti provincia per provincia come nel 2023 e i seggi assegnati con il D’Hondt in ogni circoscrizione. Fra parentesi la forchetta che comprende 8 simulazioni su 10.';
+  $('sondMeta').textContent = ist.length + ' sondaggi · Le interviste più recenti si sono concluse ' + ilGiorno(so.ultimo) + '.';
+  $('sondSub').textContent = 'Partiamo dalla media degli ultimi sondaggi pubblicati. Per stimare i seggi, distribuiamo i voti sul territorio in base ai risultati provinciali del 2023 e applichiamo il metodo D’Hondt per il riparto. Tra parentesi trovi l’intervallo di seggi in cui ricadono 8 simulazioni su 10.';
   const t = totBlocchi({ seggi: P.centro });
   $('sondBlocchi').innerHTML =
-    '<div class="bloc' + (t.D >= MAGG ? ' win' : '') + '"><div><div class="bn"><i style="background:' + BLOCCHI.D.c + '"></i>PP e Vox</div><div class="bp">fra ' + P.intD[0] + ' e ' + P.intD[1] + ' seggi · maggioranza in ' + probIT(P.pD) + ' simulazioni</div></div><div><div class="bv">' + t.D + '</div><div class="bd">' + (t.D >= MAGG ? 'maggioranza' : 'mancano ' + (MAGG - t.D)) + '</div></div></div>' +
-    '<div class="bloc' + (t.S >= MAGG ? ' win' : '') + '"><div><div class="bn"><i style="background:' + BLOCCHI.S.c + '"></i>PSOE e alleati</div><div class="bp">fra ' + P.intS[0] + ' e ' + P.intS[1] + ' seggi · con i nazionalisti di centro la maggioranza in ' + probIT(P.pSN) + ' simulazioni</div></div><div><div class="bv">' + t.S + '</div><div class="bd">' + (t.S >= MAGG ? 'maggioranza' : 'mancano ' + (MAGG - t.S)) + ' · con i nazionalisti ' + (t.S + t.N) + '</div></div></div>';
+    '<div class="bloc' + (t.D >= MAGG ? ' win' : '') + '"><div><div class="bn"><i style="background:' + BLOCCHI.D.c + '"></i>PP e Vox</div><div class="bp">fra ' + P.intD[0] + ' e ' + P.intD[1] + ' seggi · maggioranza in ' + probIT(P.pD) + '</div></div><div><div class="bv">' + t.D + '</div><div class="bd">' + (t.D >= MAGG ? 'maggioranza' : 'Mancano ' + (MAGG - t.D) + ' seggi alla maggioranza') + '</div></div></div>' +
+    '<div class="bloc' + (t.S >= MAGG ? ' win' : '') + '"><div><div class="bn"><i style="background:' + BLOCCHI.S.c + '"></i>PSOE e alleati</div><div class="bp">fra ' + P.intS[0] + ' e ' + P.intS[1] + ' seggi · con i nazionalisti di centro, maggioranza in ' + probIT(P.pSN) + '</div></div><div><div class="bv">' + t.S + '</div><div class="bd">' + (t.S >= MAGG ? 'maggioranza' : 'Mancano ' + (MAGG - t.S) + ' seggi alla maggioranza') + ' · Con i nazionalisti di centro si arriva a ' + (t.S + t.N) + '</div></div></div>';
   const ks = Object.keys(m).concat(P.centro.UPN ? ['UPN'] : []).sort((a, b) => (m[b] || 0) - (m[a] || 0) || (P.centro[b] || 0) - (P.centro[a] || 0));
   const si = so.seggiIstituti || {};
-  let h = '<thead><tr><th>Partito</th><th>Media<small>% dei voti</small></th><th class="m-off">2023<small>%</small></th><th>Seggi<small>proiezione</small></th><th class="m-off">2023<small>seggi</small></th><th class="m-off">Istituti<small>seggi medi</small></th></tr></thead><tbody>';
+  let h = '<thead><tr><th>Partito</th><th>Media<small>dei sondaggi, %</small></th><th class="m-off">Voti<small>nel 2023, %</small></th><th>Seggi<small>stimati</small></th><th class="m-off">Seggi<small>nel 2023</small></th><th class="m-off">Istituti<small>media dei seggi stimati</small></th></tr></thead><tbody>';
   ks.forEach(k => {
     const p = infoG(k), q23 = (B23.gv[k] || 0) / B23.validi * 100, it = P.int[k] || [0, 0], c = P.centro[k] || 0;
     h += '<tr><td><div class="partylabel"><i class="partydot" style="background:' + p.c + '"></i><span>' + esc(nomeBreve(p)) + '</span></div></td>' +
       '<td>' + (m[k] != null ? nf(m[k], 1) + '%' : k === 'UPN' ? '<span class="mute">con il PP</span>' : '—') + '</td>' +
       '<td class="m-off mute">' + (q23 >= 0.05 ? nf(q23, 1) + '%' : '—') + '</td>' +
-      '<td><b>' + c + '</b><small class="forchetta">' + (it[0] === it[1] ? '' : '(' + it[0] + '–' + it[1] + ')') + '</small></td>' +
+      '<td><b>' + c + '</b><small class="forchetta">' + (it[0] === it[1] ? '' : ' (' + it[0] + '–' + it[1] + ')') + '</small></td>' +
       '<td class="m-off mute">' + (B23.gs[k] || 0) + '</td>' +
       '<td class="m-off mute">' + (si[k] != null ? nf(si[k], 0) : '—') + '</td></tr>';
   });
   $('sondTable').innerHTML = h + '</tbody>';
-  $('sondIstTit').textContent = 'I ' + ist.length + ' sondaggi nella media';
-  $('sondIst').innerHTML = '<thead><tr><th>Istituto / committente</th><th>Fine campo</th><th class="m-off">Interviste</th><th>Peso</th><th>PP</th><th>PSOE</th><th>Vox</th><th class="m-off">FA</th></tr></thead><tbody>' +
+  $('sondIstTit').textContent = 'I ' + ist.length + ' sondaggi inclusi nella media';
+  $('sondIst').innerHTML = '<thead><tr><th>Istituto e committente</th><th>Fine<small>delle interviste</small></th><th class="m-off">Interviste<small>numero</small></th><th>Peso</th><th>PP</th><th>PSOE</th><th>Vox</th><th class="m-off">FA</th></tr></thead><tbody>' +
     ist.map(s => '<tr><td>' + esc(s.n) + '</td><td>' + giornoIT(s.fine) + '</td><td class="m-off">' + (s.campione ? nf(s.campione) : '—') + '</td><td>' + nf(s.peso, 2) + '</td><td>' + nf(s.voti.PP, 1) + '</td><td>' + nf(s.voti.PSOE, 1) + '</td><td>' + nf(s.voti.VOX, 1) + '</td><td class="m-off">' + (s.voti.FA != null ? nf(s.voti.FA, 1) : s.voti['FA+FV'] != null ? nf(s.voti['FA+FV'], 1) + '*' : '—') + '</td></tr>').join('') + '</tbody>';
-  $('sondNota').innerHTML = 'Fonte: la tabella dei sondaggi di <a href="' + esc(so.fonte) + '" target="_blank" rel="noopener">Wikipedia</a>, letta ' + ilGiorno(String(so.letto).slice(0, 10)) + '. ' +
-    'Nella media entrano i sondaggi con il campo chiuso nelle ' + so.finestra + ' giornate prima dell’ultimo, uno per istituto (il più recente); il peso si dimezza ogni ' + nf(so.emivita, 0) + ' giorni e cresce con il numero di interviste. Esclusi i sondaggi commissionati dai partiti. Il PP comprende UPN, come nei sondaggi; * Frente Amplio e Front Valencià insieme. ' +
-    'La proiezione è della redazione: la media di ogni partito si distribuisce sulle province con il voto del 2023 (Frente Amplio, Podemos, Front Valencià e Adelante Andalucía dove era forte Sumar, SALF uguale ovunque), poi il D’Hondt; 1.000 simulazioni danno le forchette: con un errore comune fra destra e sinistra, perché i sondaggi sbagliano spesso tutti dalla stessa parte, uno per partito e uno per provincia. Nel 2023 la media dei sondaggi sottostimò il PSOE di circa tre punti.';
+  $('sondNota').innerHTML = 'La media si basa sulla tabella dei sondaggi di <a href="' + esc(so.fonte) + '" target="_blank" rel="noopener">Wikipedia</a>, consultata ' + ilGiorno(String(so.letto).slice(0, 10)) + '. ' +
+    'Consideriamo le rilevazioni concluse nei ' + so.finestra + ' giorni che terminano con la data delle ultime interviste disponibili. Per ogni istituto usiamo il sondaggio più recente. A parità di interviste, il peso attribuito a una rilevazione si dimezza ogni ' + nf(so.emivita, 0) + ' giorni rispetto a una più recente. A parità di data, pesano di più i campioni più ampi. Escludiamo i sondaggi commissionati dai partiti. Come nei sondaggi, il dato del PP comprende UPN. L’asterisco indica una stima unica per Frente Amplio e Front Valencià. ' +
+    'Per passare dai voti ai seggi, la redazione usa come riferimento la distribuzione del voto nelle province nel 2023. Per Frente Amplio, Podemos, Front Valencià e Adelante Andalucía prende a riferimento il voto a Sumar. Per SALF ipotizza la stessa percentuale in ogni provincia. Applica poi il metodo D’Hondt. Gli intervalli derivano da 1.000 simulazioni. Il modello tiene conto sia degli errori che possono riguardare un singolo partito o una provincia, sia della possibilità che più sondaggi sottovalutino la stessa area politica. Nel 2023, per esempio, la media sottostimò il PSOE di circa tre punti.';
 }
 
 /* ---------- simulatore ---------- */
@@ -1987,7 +2011,7 @@ const PRESET = [
 ];
 function renderSimulatore() {
   const F = fontiSeggi();
-  const opts = [['auto', 'Come l’emiciclo']].concat(F.map(x => [x.k, nomeFonte(x)]));
+  const opts = [['auto', 'Stessa fonte del grafico dei seggi']].concat(F.map(x => [x.k, nomeFonte(x)]));
   $('simSrc').innerHTML = opts.map(([k, n]) => '<option value="' + k + '"' + (k === SIM.src ? ' selected' : '') + '>' + esc(n) + '</option>').join('');
   const f = SIM.src === 'auto' ? fonteAttiva() : (F.find(x => x.k === SIM.src) || fonteAttiva());
   const el = Object.entries(f.seggi).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]);
@@ -1996,15 +2020,15 @@ function renderSimulatore() {
   const tot = el.filter(([g]) => SIM.sel.has(g)).reduce((s, [, n]) => s + n, 0);
   const segs = el.filter(([g]) => SIM.sel.has(g)).map(([g, n]) => '<span style="width:' + (n / SEGGI * 100).toFixed(3) + '%;background:' + infoG(g).c + '"></span>').join('');
   $('simBarra').innerHTML = '<div class="magg"><div class="magg-bar">' + segs + '<i class="magg-61" style="left:' + (MAGG / SEGGI * 100) + '%"></i></div></div>' +
-    '<div class="simtot"><b>' + tot + '</b>seggi · ' + (tot >= MAGG ? '<span class="ok">maggioranza assoluta' + (tot > MAGG ? ', ' + (tot - MAGG) + ' oltre i 176' : ', esatta') + '</span>' : '<span class="ko">ne mancano ' + (MAGG - tot) + ' per la maggioranza assoluta</span>') +
-    (tot < MAGG && tot > 0 ? ' · alla seconda votazione servirebbero almeno ' + (SEGGI + 1 - 2 * tot) + ' astenuti fra gli altri' : '') + '</div>';
-  $('simNota').textContent = 'Seggi: ' + nomeFonte(f, true) + '. Alla seconda votazione d’investitura basta la maggioranza semplice: con 171 sì, per esempio, servono almeno 9 astenuti. È andata così a Rajoy nel 2016, con l’astensione del PSOE.';
+    '<div class="simtot"><b>' + tot + '</b> seggi · ' + (tot >= MAGG ? '<span class="ok">maggioranza assoluta' + (tot > MAGG ? ', ' + (tot - MAGG) + ' oltre i 176' : ', esatta') + '</span>' : '<span class="ko">ne mancano ' + (MAGG - tot) + ' per la maggioranza assoluta</span>') +
+    (tot < MAGG && tot > 0 ? ' · al secondo voto servirebbero almeno ' + (SEGGI + 1 - 2 * tot) + ' astensioni tra gli altri deputati' : '') + '</div>';
+  $('simNota').textContent = 'Seggi: ' + nomeFonte(f, true) + '. Al secondo voto basta la maggioranza semplice. Con 171 sì, per esempio, se tutti i deputati sono presenti occorrono almeno 9 astensioni. Anche Rajoy ottenne l’investitura al secondo voto nel 2016, grazie all’astensione di parte del PSOE.';
 }
 
 /* ---------- barre ---------- */
 function renderBarre() {
   const D = S.D;
-  if (!D || !D.naz.validi) { $('bars').innerHTML = '<div class="mapempty">In attesa dei primi voti contati.</div>'; $('barsKicker').textContent = 'In attesa'; return; }
+  if (!D || !D.naz.validi) { $('bars').innerHTML = '<div class="mapempty">In attesa dei primi risultati.</div>'; $('barsKicker').textContent = 'In attesa'; return; }
   $('barsKicker').textContent = 'Scrutinio ' + pctScr(D.naz.frac);
   const ord = Object.entries(D.gv).sort((a, b) => b[1] - a[1]).filter(([, v]) => v / D.naz.validi >= 0.003).slice(0, 16);
   const MAX = Math.max(0.36, ord[0][1] / D.naz.validi * 1.05);
@@ -2012,9 +2036,9 @@ function renderBarre() {
     const p = infoG(g), q = v / D.naz.validi, q23 = (B23.gv[g] || 0) / B23.validi;
     return '<div class="bar-row"><div class="nm"><i style="background:' + p.c + '"></i><span>' + esc(nomeBreve(p)) + '</span></div>' +
       '<div class="track"><b style="width:' + (q / MAX * 100).toFixed(2) + '%;background:' + p.c + '"></b>' + (q23 ? '<i class="thr" style="left:' + (q23 / MAX * 100).toFixed(2) + '%" title="2023: ' + pct(q23) + '"></i>' : '') + '</div>' +
-      '<div class="vv">' + pct(q) + '</div><div class="dd">' + (D.gs[g] || 0) + ' seggi · ' + (q23 ? segno((q - q23) * 100) : 'nuovo') + '</div></div>';
+      '<div class="vv">' + pct(q) + '</div><div class="dd">' + (D.gs[g] || 0) + ((D.gs[g] || 0) === 1 ? ' seggio · ' : ' seggi · ') + (q23 ? segno((q - q23) * 100) : 'nuovo') + '</div></div>';
   }).join('');
-  $('barsNote').textContent = 'Percentuali sui voti validi contati in tutta la Spagna; la linea verticale è il risultato del 2023. A destra i seggi sui voti contati e la differenza dal 2023 in punti. La soglia del 3% vale provincia per provincia: un partito regionale entra con l’1% nazionale, uno diffuso al 2% può restare senza seggi.';
+  $('barsNote').textContent = 'Le barre indicano la percentuale dei voti validi scrutinati in tutta la Spagna. La linea verticale indica il risultato del 2023. A destra trovi i seggi calcolati sui voti già scrutinati e la variazione in punti rispetto al 2023. La soglia del 3% si applica nelle singole province. Per questo un partito con l’1% nazionale concentrato in un territorio può eleggere deputati, mentre uno con il 2% distribuito in modo uniforme può restare senza seggi.';
 }
 
 /* =====================================================================
@@ -2146,13 +2170,13 @@ function rigaSenato(d, e) {
   let x = '';
   if (e && e.eletti.length) x += '<ul>' + e.eletti.map(c => '<li><i style="background:' + infoG(c[1]).c + '"></i>' + esc(c[0] || nomeBreve(infoG(c[1]))) + ' <span>' + (c[0] ? esc(nomeBreve(infoG(c[1]))) + ' · ' : '') + nf(c[2]) + '</span></li>').join('') + '</ul>';
   if (e && e.margine) x += '<div>' + (e.finale ? 'L’ultimo seggio: ' : 'Il seggio più conteso: ') + esc(nomeBreve(infoG(e.margine.dentro[1]))) + ' davanti a ' + esc(nomeBreve(infoG(e.margine.fuori[1]))) + ' di <b>' + nf(e.margine.d) + '</b> voti.</div>';
-  x += '<div class="mute">' + (e ? 'Scrutinio ' + pctScr(e.frac) + ' · ' : '') + d.s + (d.s === 1 ? ' seggio' : ' seggi') + ' · ' + (d.k23 ? 'nel 2023 ' + riassuntoSeggi(g23) + (d.k === '073' && !PROVA ? ' (con Formentera)' : '') : 'collegio nuovo: nel 2023 Formentera votava con Eivissa') + '</div>';
-  if (senPatto(d)) x += '<div class="patto">' + (SEN_NO_VOX.has(d.c) ? 'Vox non si presenta, per l’accordo con il PP.' : 'Il PP non si presenta, per l’accordo con Vox.') + '</div>';
+  x += '<div class="mute">' + (e ? 'Scrutinio ' + pctScr(e.frac) + ' · ' : '') + d.s + (d.s === 1 ? ' seggio' : ' seggi') + ' · ' + (d.k23 ? 'nel 2023 ' + riassuntoSeggi(g23) + (d.k === '073' && !PROVA ? ' (con Formentera)' : '') : 'Nuovo collegio. Nel 2023 Formentera ed Eivissa eleggevano insieme un senatore.') + '</div>';
+  if (senPatto(d)) x += '<div class="patto">' + (SEN_NO_VOX.has(d.c) ? 'Vox non presenta candidati in questo collegio, come previsto dall’accordo con il PP.' : 'Il PP non presenta candidati in questo collegio, come previsto dall’accordo con Vox.') + '</div>';
   const mg = e && e.margine ? nf(e.margine.d) + ' voti' : e ? pctScr(e.frac) : '';
   return '<details class="sen-r' + (senBilico(e) ? ' sen-hot' : '') + '" data-k="' + d.k + '"' + (SEN.aperti.has(d.k) ? ' open' : '') + '><summary><span class="nm">' + esc(d.n) + (senPatto(d) ? '<em title="Collegio dell’accordo PP-Vox">PP-Vox</em>' : '') + '</span><span class="pt">' + puntiniSenato(d, e) + '</span><span class="mg">' + mg + '</span></summary><div class="sen-x">' + x + '</div></details>';
 }
 function renderSenato() {
-  if (SEN.stato !== 'ok') { $('senMeta').textContent = SEN.stato === 'errore' ? 'i dati del 2023 non si caricano' : 'carico i dati…'; return; }
+  if (SEN.stato !== 'ok') { $('senMeta').textContent = SEN.stato === 'errore' ? 'Dati del 2023 al momento non disponibili' : 'Caricamento dei dati in corso…'; return; }
   const col = collegiSenato(), TOT = SEN_TOT(), tot = {}, es = {};
   let assegnati = 0, finali = 0, conVoti = 0;
   for (const d of col) {
@@ -2169,8 +2193,8 @@ function renderSenato() {
   const ord = [...new Set([...Object.keys(fonte), ...(conVoti ? Object.keys(SEN.tot23) : [])])].filter(g => fonte[g] || SEN.tot23[g]).sort((a, b) => (fonte[b] || 0) - (fonte[a] || 0) || (SEN.tot23[b] || 0) - (SEN.tot23[a] || 0));
   $('senLeg').innerHTML = ord.map(g => {
     const a = fonte[g] || 0, d = a - (SEN.tot23[g] || 0);
-    return '<span><i style="background:' + infoG(g).c + '"></i>' + esc(nomeBreve(infoG(g))) + ' <b>' + a + '</b>' + (conVoti ? '<small class="' + (d > 0 ? 'plus' : d < 0 ? 'minus' : '') + '">' + (d ? segno(d, 0) : '=') + '</small>' : '') + '</span>';
-  }).join('') + '<span class="sen-nt">' + (conVoti ? (finali === col.length ? 'eletti; ' : 'eletti o in testa' + (assegnati < TOT ? ', ' + (TOT - assegnati) + ' da assegnare' : '') + '; ') + 'accanto, la differenza dal 2023' : 'gli eletti del 2023, in attesa dei voti') + '</span>';
+    return '<span><i style="background:' + infoG(g).c + '"></i>' + esc(nomeBreve(infoG(g))) + ' <b>' + a + '</b>' + (conVoti ? ' <small class="' + (d > 0 ? 'plus' : d < 0 ? 'minus' : '') + '">(' + (d ? segno(d, 0) : '=') + ')</small>' : '') + '</span>';
+  }).join('') + '<span class="sen-nt">' + (conVoti ? (finali === col.length ? 'Eletti. ' : 'Eletti o in posizione utile sui voti scrutinati' + (assegnati < TOT ? ', ' + (TOT - assegnati) + ' ancora da assegnare' : '') + '. ') + 'Accanto, la variazione rispetto al 2023.' : 'Eletti nel 2023, in attesa dei primi risultati') + '</span>';
   /* i seggi più contesi, solo con i voti */
   const caldi = col.filter(d => es[d.k] && es[d.k].margine && es[d.k].eletti.length).sort((a, b) => es[a.k].margine.d - es[b.k].margine.d).slice(0, 4);
   $('senCaldi').innerHTML = caldi.length ? '<h4>I seggi più contesi</h4><div class="sen-grid">' + caldi.map(d => rigaSenato(d, es[d.k])).join('') + '</div>' : '';
@@ -2179,9 +2203,9 @@ function renderSenato() {
   const vis = col.filter(d => SEN.filtro === 'patto' ? senPatto(d) : true);
   $('senTuttiTit').textContent = SEN.filtro === 'patto' ? vis.length + ' collegi dell’accordo PP-Vox' : 'Tutti i ' + col.length + ' collegi';
   $('senGrid').innerHTML = vis.map(d => rigaSenato(d, es[d.k])).join('');
-  $('senNota').innerHTML = 'Si eleggono 4 senatori per provincia, 3 a Mallorca, Gran Canaria e Tenerife, 1 nelle altre isole, 2 a Ceuta e a Melilla. Il voto è ai candidati ed è limitato (3 preferenze dove i seggi sono 4): sono eletti i più votati, e di solito il primo partito prende 3 seggi e il secondo 1. ' +
-    (PROVA ? '' : 'Per l’accordo del 26 ottobre Vox non si presenta a Valencia, Castellón, Cádiz, nelle Baleari e nelle Canarie, dove nella lista del PP c’è un indipendente indicato da Vox; il PP non si presenta a Gipuzkoa, Girona e Tarragona. Dal 2026 Formentera elegge un senatore suo. ') +
-    'Non sono contati i senatori designati dai parlamenti regionali. Fonte: Ministero dell’Interno' + (SEN.errore && !PROVA && Date.now() >= ATTIVA_FEED ? '. I dati del Senato di stanotte non arrivano (' + esc(SEN.errore) + ')' : '') + '.';
+  $('senNota').innerHTML = 'Ogni provincia peninsulare elegge 4 senatori. Mallorca, Gran Canaria e Tenerife ne eleggono 3 ciascuna, le altre circoscrizioni insulari 1 ciascuna. Ceuta e Melilla ne eleggono 2 ciascuna. Si votano i singoli candidati. Dove si possono esprimere fino a 3 preferenze per 4 seggi, di solito il partito più votato ottiene 3 seggi e il secondo 1. Sono eletti i candidati con più voti. ' +
+    (PROVA ? '' : 'In base all’accordo del 26 ottobre, Vox non presenta proprie candidature a Valencia, Castellón, Cádiz, nelle Baleari e nelle Canarie. L’accordo prevede la presenza di indipendenti indicati da Vox nelle candidature del PP. Il PP, a sua volta, non si presenta a Gipuzkoa, Girona e Tarragona. Dal 2026 Formentera elegge un proprio senatore. ') +
+    'Il conteggio riguarda i senatori eletti direttamente dai cittadini. Gli altri sono designati dai parlamenti delle comunità autonome. Fonte: Ministero dell’Interno' + (SEN.errore && !PROVA && Date.now() >= ATTIVA_FEED ? '. I risultati del Senato non sono al momento disponibili (' + esc(SEN.errore) + ')' : '') + '.';
 }
 /* nel dettaglio di una provincia: i suoi senatori (le isole sommate) */
 function senatoProv(c) {
@@ -2191,7 +2215,7 @@ function senatoProv(c) {
   for (const d of col) { const e = esitoSenato(SEN.live && SEN.live[d.k], d.s); if (!e) continue; con++; fin = fin && e.finale; for (const g in e.sg) n[g] = (n[g] || 0) + e.sg[g]; }
   const g23 = col.flatMap(d => d.k23 ? SEN.g23[d.k23] || [] : []);
   const txt = Object.entries(n).sort((a, b) => b[1] - a[1]).map(([g, k]) => esc(nomeBreve(infoG(g))) + ' <b>' + k + '</b>').join(', ');
-  return '<div class="cmp">Al Senato' + (col.length > 1 ? ' (' + col.length + ' collegi, uno per isola)' : '') + ': ' + (con ? txt + (fin && con === col.length ? '' : ', eletti o in testa') + '. ' : 'nessun voto contato. ') + 'Nel 2023: ' + riassuntoSeggi(g23) + '.</div>';
+  return '<div class="cmp">Al Senato' + (col.length > 1 ? ' (' + col.length + ' collegi, uno per isola)' : '') + ': ' + (con ? txt + (fin && con === col.length ? '' : ', fra eletti e candidati in posizione utile') + '. ' : 'in attesa dei primi risultati. ') + 'Nel 2023: ' + riassuntoSeggi(g23) + '.</div>';
 }
 
 /* ---------- la forchetta che si stringe ----------
@@ -2344,8 +2368,8 @@ function trMira() {
   const riga = (c, n, v) => '<div><span>' + (c ? '<i style="background:' + c + '"></i>' : '') + n + '</span><b>' + v + '</b></div>';
   const fc = (a, b) => a === b ? String(a) : a + '–' + b;
   let h = '<p>Al ' + pct(q.x, 1) + ' dello scrutinio</p>';
-  if (q.p) h += riga('var(--t1)', 'proiezione', q.p[k]) + riga('', 'forchetta all’80%', fc(q.a[k], q.b[k])) + (q.a95 ? riga('', 'al 95%', fc(q.a95[k], q.b95[k])) : '');
-  if (q.r) h += riga('var(--amber)', 'voti contati', q.r[k]);
+  if (q.p) h += riga('var(--t1)', 'proiezione', q.p[k]) + riga('', 'intervallo all’80%', fc(q.a[k], q.b[k])) + (q.a95 ? riga('', 'al 95%', fc(q.a95[k], q.b95[k])) : '');
+  if (q.r) h += riga('var(--amber)', 'voti scrutinati', q.r[k]);
   if (!q.p) h += '<p class="n">' + (q.x < PROIEZ_RIQUADRO ? 'La proiezione parte dal 15%' : 'Proiezione non disponibile') + '</p>';
   tip.innerHTML = h;
   tip.classList.remove('hidden');
@@ -2409,7 +2433,7 @@ function svgTraccia(W, H, k) {
   if (up) s += '<line class="fine" x1="' + ux + '" x2="' + ux + '" y1="' + Y(u.b[k]) + '" y2="' + Y(u.a[k]) + '"/>';
   const sopra = up && u.r ? u.p[k] >= u.r[k] : false;
   const etich = W >= 480;   /* sul telefono i numeri stanno in un rigo sotto il grafico */
-  if (u.r) s += '<circle class="praw" cx="' + ux + '" cy="' + Y(u.r[k]) + '" r="4"/>' + (!etich ? '' : '<text class="traw" x="' + (ux + dx) + '" y="' + (Y(u.r[k]) + (sopra ? 18 : -9)) + '" text-anchor="' + an + '">voti contati ' + u.r[k] + '</text>');
+  if (u.r) s += '<circle class="praw" cx="' + ux + '" cy="' + Y(u.r[k]) + '" r="4"/>' + (!etich ? '' : '<text class="traw" x="' + (ux + dx) + '" y="' + (Y(u.r[k]) + (sopra ? 18 : -9)) + '" text-anchor="' + an + '">voti scrutinati ' + u.r[k] + '</text>');
   if (up) s += '<circle class="pproj" cx="' + ux + '" cy="' + Y(u.p[k]) + '" r="5"/>' + (!etich ? '' : '<text class="tproj" x="' + (ux + dx) + '" y="' + (Y(u.p[k]) + (sopra ? -10 : 19)) + '" text-anchor="' + an + '">' + trEtichetta(u, k) + '</text>');
   TR.geo = { G, W, H };
   return s + '<g id="trMiraG"></g>';
@@ -2427,10 +2451,10 @@ function renderTraccia() {
   TR_LARGO = W;
   trMira();
   const uu = TR.p[TR.p.length - 1], kk = TR.vista;
-  $('trNum').innerHTML = W >= 480 ? '' : (uu.p ? '<b>' + esc(trEtichetta(uu, kk)) + '</b>' : '') + (uu.p && uu.r ? ' · ' : '') + (uu.r ? '<span class="g">voti contati ' + uu.r[kk] + '</span>' : '');
+  $('trNum').innerHTML = W >= 480 ? '' : (uu.p ? '<b>' + esc(trEtichetta(uu, kk)) + '</b>' : '') + (uu.p && uu.r ? ' · ' : '') + (uu.r ? '<span class="g">voti scrutinati ' + uu.r[kk] + '</span>' : '');
   const u = TR.p[TR.p.length - 1], V = trVista(TR.vista);
-  $('trMeta').textContent = (TR_RIC.attivo ? 'ricostruzione della notte in corso · ' : '') + 'scrutinio ' + pctScr(u.x);
-  $('trNota').textContent = 'Sull’asse orizzontale i seggi elettorali scrutinati, su quello verticale i seggi di ' + V.n + '. La linea gialla è il riparto D’Hondt sui voti contati fino a quel momento; quella chiara è la proiezione dello spoglio, con le fasce della forchetta che comprendono 95 e 80 simulazioni su 100. La proiezione compare dal 15% dello scrutinio, quando sono arrivati i dati dei comuni, e si ferma a spoglio quasi concluso. All’inizio si contano soprattutto i comuni piccoli, che non votano come le città: il conteggio si muove molto, la proiezione molto meno. Passando sul grafico col mouse, o toccandolo, si leggono i numeri di ogni momento della notte. La pagina tiene la storia della notte: chi la ricarica ritrova il grafico.';
+  $('trMeta').textContent = (TR_RIC.attivo ? 'Ricostruzione del grafico in corso · ' : '') + 'scrutinio ' + alPct(u.x);
+  $('trNota').textContent = 'In orizzontale leggi la percentuale dei seggi elettorali scrutinati. In verticale, il numero di deputati attribuiti ' + (V.k === 'D' ? 'al blocco di PP e Vox' : V.a) + '. La linea gialla mostra il riparto calcolato con il metodo D’Hondt sui voti disponibili in quel momento. La linea chiara mostra la proiezione a fine spoglio. Le fasce comprendono rispettivamente i risultati di 95 e 80 simulazioni su 100. La proiezione compare dal 15% dello scrutinio, se sono disponibili i dati comunali, e si interrompe verso la fine del conteggio. All’inizio arrivano soprattutto i risultati dei comuni più piccoli, che spesso votano diversamente dalle grandi città. Il riparto basato sui primi voti può quindi oscillare più della proiezione. Tocca il grafico o passa il puntatore su un punto per leggerne i valori. Puoi ricaricare la pagina senza perdere gli aggiornamenti già registrati.';
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('#trVista button'); if (!b) return;
@@ -2471,8 +2495,8 @@ const FL_NOMI = {
 };
 const FL_COL = { PP: GMAP.PP.c, PSOE: GMAP.PSOE.c, VOX: GMAP.VOX.c, UP: GMAP.PODEMOS.c, CS: '#f07b2a', SUM: GMAP.FA.c, FA: GMAP.FA.c, POD: GMAP.PODEMOS.c, SALF: GMAP.SALF.c, NAZ: BLOCCHI.N.c, ALT: '#8f8578', NV: '#5e5253' };
 /* come si legge nelle frasi: dove vanno («… Vox») e da dove vengono («… da Vox») */
-const FL_A = { PP: 'PP', PSOE: 'PSOE', VOX: 'Vox', SUM: 'Sumar', FA: 'Frente Amplio', POD: 'Podemos', SALF: 'Se acabó la fiesta', NAZ: 'partiti regionali', ALT: 'altre liste o scheda bianca', NV: 'non votano' };
-const FL_STESSO = { PP: 'di nuovo il PP', PSOE: 'di nuovo il PSOE', VOX: 'di nuovo Vox', NAZ: 'di nuovo i partiti regionali', ALT: 'di nuovo altre liste o scheda bianca', NV: 'non votano neanche stavolta' };
+const FL_A = { PP: 'scelgono il PP', PSOE: 'scelgono il PSOE', VOX: 'scelgono Vox', SUM: 'scelgono Sumar', FA: 'scelgono il Frente Amplio', POD: 'scelgono Podemos', SALF: 'scelgono Se acabó la fiesta', NAZ: 'scelgono i partiti regionali', ALT: 'scelgono altre liste o la scheda bianca', NV: 'non votano' };
+const FL_STESSO = { PP: 'confermano il PP', PSOE: 'confermano il PSOE', VOX: 'confermano Vox', NAZ: 'confermano i partiti regionali', ALT: 'confermano altre liste o la scheda bianca', NV: 'si astengono anche questa volta' };
 const FL_DA_DOVE = { PP: 'dal PP', PSOE: 'dal PSOE', VOX: 'da Vox', UP: 'da Unidas Podemos o Más País', CS: 'da Ciudadanos', SUM: 'da Sumar', NAZ: 'dai partiti regionali', ALT: 'da altre liste o scheda bianca', NV: 'non avevano votato' };
 function flCat(g, anno) {
   /* UPN con il PP: nel 2026 corrono insieme in Navarra (UPN-PP) */
@@ -2607,7 +2631,7 @@ function righeFl(fl) {
   const voci = dove
     ? fl.sx.map((c, j) => { const t = F[j].reduce((a, b) => a + b, 0); return { c, t, q: fl.dx.map((d, k) => ({ d, q: F[j][k] / (t || 1) })) }; })
     : fl.dx.map((c, k) => { const t = F.reduce((a, r) => a + r[k], 0); return { c, t, q: fl.sx.map((d, j) => ({ d, q: F[j][k] / (t || 1) })) }; });
-  const h = dove ? 'Cento elettori di ciascun partito del ' + fl.a0 + ': come hanno votato nel ' + fl.a1 : 'Cento elettori di ciascun partito del ' + fl.a1 + ': come avevano votato nel ' + fl.a0;
+  const h = dove ? 'Su cento elettori di ciascun partito nel ' + fl.a0 + ', come stimiamo che abbiano votato nel ' + fl.a1 : 'Su cento elettori di ciascun partito nel ' + fl.a1 + ', come stimiamo che avessero votato nel ' + fl.a0;
   return '<h4>' + h + '</h4>' + voci.filter(o => o.c.k !== 'ALT' && o.t / tot >= .008).map(o => {
     const L = o.q.filter(x => x.q >= .005).sort((a, b) => (b.d.k === o.c.k) - (a.d.k === o.c.k) || b.q - a.q);
     const barra = L.map(x => '<span style="width:' + (x.q * 100).toFixed(2) + '%;background:' + x.d.c + '" title="' + esc(x.d.n + ': ' + nf(x.q * 100) + ' su 100') + '">' + (x.q >= .08 ? nf(x.q * 100) : '') + '</span>').join('');
@@ -2660,10 +2684,10 @@ function renderFlussi() {
   });
   $('flTesto').innerHTML = righeFl(fl);
   $('flMeta').textContent = 'stima su ' + nf(R ? R.n : E.n) + ' comuni';
-  $('flSub').textContent = 'Come si sono spostati gli elettori ' + (PROVA ? 'fra novembre 2019 e luglio 2023' : 'fra il 2023 e oggi') + (R ? ', in ' + FL.scope : '') + ': a sinistra come avevano votato allora, a destra come hanno votato ' + (PROVA ? 'nel 2023' : 'oggi') + '. Passate su un partito, o toccatelo, per vedere solo i suoi flussi. Sono stime, non conteggi: nessuno sa come ha votato il singolo elettore.';
-  $('flNota').textContent = 'Come si stima: con la regressione ecologica sui ' + nf(E.n) + ' comuni già contati del tutto, che nel ' + fl.a0 + ' avevano il ' + pct(E.cop, 0) + ' degli elettori. Si confronta ogni comune con se stesso e si stima a parte in ogni comunità autonoma, perché la Catalogna o i Paesi Baschi non votano come il resto del paese; il totale è la somma. Le percentuali sono sugli elettori di questi comuni. Il voto dall’estero non ha comune e resta fuori; i nuovi elettori finiscono soprattutto fra i non votanti di allora. I flussi grandi sono affidabili, quelli di pochi punti molto meno: il metodo vede poco chi passa fra due partiti che crescono e calano negli stessi comuni. ' +
-    (PROVA ? 'Unidas Podemos e Más País sono sommati, come nel 2023 in Sumar. ' : 'Il Frente Amplio è il termine di confronto di Sumar, che nel 2023 comprendeva anche Podemos. ') +
-    'UPN, che in Navarra corre con il PP, è contata con il PP. Fra i partiti regionali ERC, Junts, Bildu, PNV, BNG, Coalizione canaria e le altre liste di una sola comunità. Si mostrano dall’80% dello scrutinio, quando i comuni contati del tutto hanno almeno il 60% degli elettori: prima arrivano soprattutto i comuni piccoli.';
+  $('flSub').textContent = 'Il grafico stima come sono cambiate le scelte degli elettori ' + (PROVA ? 'tra novembre 2019 e luglio 2023' : 'tra il 2023 e oggi') + (R ? ', in ' + FL.scope : '') + '. A sinistra trovi il voto di partenza, a destra quello ' + (PROVA ? 'del 2023' : 'di oggi') + '. Seleziona un partito o passaci sopra con il puntatore per evidenziare i passaggi che lo riguardano. Le stime si basano sui risultati dei comuni. Il voto del singolo elettore resta segreto.';
+  $('flNota').textContent = 'Il modello confronta i risultati delle due elezioni negli stessi ' + nf(E.n) + ' comuni, tutti a scrutinio completo. Nel ' + fl.a0 + ' vi risiedeva ' + alPct(E.cop).replace(/^allo /, 'lo ').replace(/^all’/, 'l’').replace(/^al /, 'il ') + ' degli elettori. Questo metodo, chiamato regressione ecologica, stima i passaggi di voto separatamente in ogni comunità autonoma, così da tenere conto delle differenze territoriali. Il dato nazionale è la somma delle stime regionali. Le percentuali si riferiscono agli elettori dei comuni considerati. I voti dei residenti all’estero sono disponibili solo per circoscrizione e restano esclusi. Il modello colloca i nuovi elettori soprattutto tra chi non aveva votato alle elezioni precedenti. I passaggi più consistenti si stimano meglio di quelli di pochi punti, soprattutto quando due partiti guadagnano o perdono voti negli stessi comuni. ' +
+    (PROVA ? 'Per il confronto con Sumar nel 2023 sommiamo Unidas Podemos e Más País. ' : 'Per il Frente Amplio il confronto è con Sumar, che nel 2023 comprendeva anche Podemos. ') +
+    'UPN è raggruppata con il PP, con cui si presenta in Navarra. Fra i partiti regionali rientrano ERC, Junts, Bildu, PNV, BNG, Coalizione canaria e le altre liste presenti in una sola comunità. Le stime compaiono dall’80% dello scrutinio, quando i comuni che hanno completato il conteggio rappresentano almeno il 60% degli elettori. Prima di allora prevalgono i risultati dei comuni più piccoli.';
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('#flModo button'); if (!b) return;
@@ -3019,11 +3043,23 @@ function costruisciMappa() {
   svg.style.aspectRatio = $('comCanvas').style.aspectRatio = MAPPA.w + ' / ' + MAPPA.h;
   mappaCostruita = true;
 }
+/* Le modalità della mappa si accendono solo quando ci sono i loro dati: quelle del voto con i
+   primi voti contati (le province, o i comuni al livello dei comuni), l'affluenza con la prima
+   rilevazione; i comuni del 2023 sempre. Se la modalità scelta è ancora spenta, la mappa passa a
+   una che ha dati (prima dei voti, l'affluenza). */
+function modalitaMappa(liv) {
+  const voti = liv === 'com' ? ciSonoComuniLive() : !!(S.D && S.D.naz.validi > 0), aff = affPredefinito() >= 0;
+  const attiva = m => liv === 'com23' ? (m === 'primo' || m === 'blocco' || m === 'lista') : m === 'aff' ? aff : voti;
+  /* l'affluenza scelta in automatico lascia il posto al primo partito quando arrivano i voti */
+  if (S.mapAuto && voti && S.mapMode === 'aff' && attiva('primo')) { S.mapMode = 'primo'; S.mapAuto = false; }
+  if (!attiva(S.mapMode)) { const alt = ['primo', 'aff'].find(attiva); if (alt) { S.mapMode = alt; S.mapAuto = true; } }
+  return { attiva, voti, aff };
+}
 function renderMappa() {
-  const liv = S.mapLiv;
+  const liv = S.mapLiv, MM = modalitaMappa(liv);
   if (liv !== 'prov' && COM.stato !== 'ok') {
     $('mapCarico').classList.remove('hidden');
-    $('mapCarico').textContent = COM.stato === 'errore' ? 'I comuni non si caricano (' + COM.errore + ')' : 'Carico gli 8.131 comuni…';
+    $('mapCarico').textContent = COM.stato === 'errore' ? 'Impossibile caricare i dati comunali (' + COM.errore + ')' : 'Caricamento dei dati degli 8.131 comuni…';
     caricaComuni().then(() => { if (COM.stato === 'ok') { renderMappa(); if (liv === 'com' && !ciSonoComuniLive()) aggiornaComuni(); } });
   } else $('mapCarico').classList.add('hidden');
   const voluta = liv !== 'prov' && COM.stato === 'ok' ? 'com' : 'prov';
@@ -3033,7 +3069,8 @@ function renderMappa() {
   document.querySelectorAll('#mapLiv button').forEach(b => b.setAttribute('aria-pressed', b.dataset.liv === liv ? 'true' : 'false'));
   document.querySelectorAll('#mapMode button').forEach(b => {
     b.setAttribute('aria-pressed', b.dataset.mode === S.mapMode ? 'true' : 'false');
-    b.disabled = liv === 'com23' && (b.dataset.mode === 'sposta' || b.dataset.mode === 'scr' || b.dataset.mode === 'aff');
+    b.disabled = !MM.attiva(b.dataset.mode);
+    b.title = b.disabled ? (liv === 'com23' ? 'Non c’è con il voto del 2023' : b.dataset.mode === 'aff' ? 'Si attiva con la prima rilevazione dell’affluenza, alle 14' : 'Si attiva con i primi risultati') : '';
   });
   const D = S.D, sel = $('mapLista');
   sel.classList.toggle('hidden', S.mapMode !== 'lista');
@@ -3043,7 +3080,7 @@ function renderMappa() {
   $('boxCerca').classList.toggle('hidden', voluta !== 'com');
   if (voluta === 'com') {
     coloriComuni();
-    $('mapPill').textContent = liv === 'com23' ? 'voto del 23 luglio 2023' : S.mapMode === 'aff' ? (() => { const cp = affCopertura(affMomentoMappa()); return 'affluenza ' + affNome(affMomentoMappa()) + ' · ' + nf(cp.rep) + ' comuni su ' + nf(cp.tot || 8131); })() : COM.conVoti ? nf(COM.conVoti) + ' comuni su 8.131 con voti' : 'in attesa dei comuni';
+    $('mapPill').textContent = liv === 'com23' ? 'voto del 23 luglio 2023' : S.mapMode === 'aff' ? (() => { const cp = affCopertura(affMomentoMappa()); return 'affluenza ' + affNome(affMomentoMappa()) + ' · ' + nf(cp.rep) + ' comuni su ' + nf(cp.tot || 8131); })() : COM.conVoti ? nf(COM.conVoti) + ' comuni su 8.131 con voti' : 'In attesa dei risultati comunali';
     $('mapTitolo').textContent = 'La mappa dei comuni';
     aggiornaZoom(); ridisegna();
   } else {
@@ -3056,11 +3093,11 @@ function renderMappa() {
   }
   $('provMap').classList.toggle('hassel', voluta === 'prov' && !!S.sel);
   $('mapSub').textContent = voluta === 'com'
-    ? (liv === 'com23' ? 'Il voto del 2023 in ognuno degli 8.131 comuni. ' : ciSonoComuniLive() ? 'I comuni dove si è già contato; in grigio quelli che mancano. ' : 'I risultati dei comuni compaiono man mano che il Ministero li pubblica; fino ad allora c’è il 2023 nella scheda accanto. ') + 'Tocca un comune per ingrandire la sua provincia e vedere i voti, o cercalo per nome. Con due dita si ingrandisce.'
-    : 'Ogni provincia è una circoscrizione, più Ceuta e Melilla. Le Canarie sono nel riquadro in basso a sinistra. Tocca una provincia per vedere voti, seggi e l’ultimo seggio assegnato.';
-  if (matchMedia('(pointer: coarse)').matches) $('mapSub').textContent += voluta === 'com' ? ' Un dito sposta la mappa; per scorrere la pagina, tocca fuori dalla mappa.' : ' Sulla mappa un dito la sposta e due la ingrandiscono; per scorrere la pagina, tocca fuori dalla mappa.';
+    ? (liv === 'com23' ? 'Il voto del 2023 in ognuno degli 8.131 comuni. ' : ciSonoComuniLive() ? 'La mappa mostra i comuni per cui sono disponibili i primi risultati. In grigio quelli ancora in attesa. ' : 'I risultati dei comuni compaiono man mano che il Ministero li pubblica. Nel frattempo puoi consultare il voto del 2023 nella scheda accanto. ') + 'Seleziona un comune sulla mappa o cercalo per nome. La mappa ingrandisce la provincia e mostra i risultati. Usa due dita per aumentare lo zoom.'
+    : 'Ogni provincia forma una circoscrizione. A queste si aggiungono Ceuta e Melilla. Le Canarie sono nel riquadro in basso a sinistra. Seleziona una circoscrizione per vedere i voti, i seggi e la lista a cui andrebbe l’ultimo seggio.';
+  if (matchMedia('(pointer: coarse)').matches) $('mapSub').textContent += voluta === 'com' ? ' Trascina la mappa con un dito per spostarla. Per scorrere la pagina, tocca al di fuori della mappa.' : ' Trascina con un dito per spostarti sulla mappa. Usa due dita per ingrandire. Per scorrere la pagina, tocca fuori dalla mappa.';
   $('mapNote').textContent = voluta === 'com'
-    ? 'Confini dei comuni: IGN, nella versione di es-atlas (MIT). Voto 2023 per comune: Ministero dell’Interno, senza il voto dall’estero, che si conta solo per provincia. ' + (COM.errore && liv === 'com' ? 'Comuni di stanotte: ' + COM.errore + '.' : '')
+    ? 'Confini dei comuni: IGN, nella versione di es-atlas (MIT). Voto 2023 per comune: Ministero dell’Interno, senza il voto dall’estero, che si conta solo per provincia. ' + (COM.errore && liv === 'com' ? 'Risultati comunali disponibili: ' + COM.errore + '.' : '')
     : 'Confini delle province: IGN, nella versione di es-atlas (MIT).';
   renderLegenda(); renderDettaglio();
 }
@@ -3076,15 +3113,15 @@ function renderLegenda() {
     if (f && !o.some(([g]) => g === f)) o.push([f, cnt[f] || 0]);
     const aree = com ? 'comuni' : 'province';
     h = '<h4>Il primo partito' + (com ? ', comuni' : '') + (f ? '<button class="sm tutti" data-tutti="1">Mostra tutti</button>' : '') + '</h4><div class="lg filtrabile' + (f ? ' filtro' : '') + '">' +
-      (o.length ? o.map(([g, n]) => '<div role="button" tabindex="0" data-g="' + esc(g) + '" class="' + (g === f ? 'att' : '') + '" aria-pressed="' + (g === f) + '" title="' + (g === f ? 'Mostra tutti' : 'Solo i ' + aree + ' dove è primo ' + esc(nomeBreve(infoG(g)))) + '"><i style="background:' + infoG(g).c + '"></i><span>' + esc(nomeBreve(infoG(g))) + '</span><b>' + nf(n) + '</b></div>').join('') : '<div><span class="muted">' + (com ? 'nessun comune ancora' : 'nessuna circoscrizione ancora') + '</span></div>') +
-      '</div><p>' + (f ? 'Accesi solo i ' + aree + ' dove è primo ' + esc(nomeBreve(infoG(f))) + '. Tocca di nuovo il partito, o «Mostra tutti», per tornare alla mappa completa.' : 'Tocca un partito per vedere solo i ' + aree + ' dove è primo. Il colore è più pieno dove il distacco dal secondo è più largo, da 20 punti in su.') + '</p>';
+      (o.length ? o.map(([g, n]) => '<div role="button" tabindex="0" data-g="' + esc(g) + '" class="' + (g === f ? 'att' : '') + '" aria-pressed="' + (g === f) + '" title="' + (g === f ? 'Mostra tutti' : 'Solo le aree in cui è primo ' + esc(nomeBreve(infoG(g)))) + '"><i style="background:' + infoG(g).c + '"></i><span>' + esc(nomeBreve(infoG(g))) + '</span><b>' + nf(n) + '</b></div>').join('') : '<div><span class="muted">' + (com ? 'In attesa dei primi risultati comunali' : 'In attesa dei primi risultati per circoscrizione') + '</span></div>') +
+      '</div><p>' + (f ? 'Sono evidenziati solo ' + (com ? 'i comuni' : 'le circoscrizioni') + ' in cui è primo ' + esc(nomeBreve(infoG(f))) + '. Seleziona di nuovo il partito, o «Mostra tutti», per tornare alla mappa completa.' : 'Seleziona un partito per evidenziare ' + (com ? 'i comuni' : 'le circoscrizioni') + ' in cui è primo. Più il colore è intenso, maggiore è il vantaggio sul secondo classificato. La tonalità più scura indica un vantaggio di almeno 20 punti.') + '</p>';
   } else if (m === 'blocco') {
     h = '<h4>PP e Vox contro PSOE e alleati</h4><div class="ramp" style="background:linear-gradient(90deg,' + BLOCCHI.S.c + ',#3d2f31,' + BLOCCHI.D.c + ')"></div><div class="rampl"><span>PSOE e alleati +40</span><span>pari</span><span>PP e Vox +40</span></div><p>La differenza in punti fra le quote dei due blocchi.</p>';
   } else if (m === 'lista') {
     const p = infoG(S.mapLista);
     h = '<h4>' + esc(nomeBreve(p)) + ', quota dei voti</h4><div class="ramp" style="background:linear-gradient(90deg,#2d2224,' + p.c + ')"></div><div class="rampl"><span>0%</span><span>45% e più</span></div>';
   } else if (m === 'sposta') {
-    h = '<h4>PP e Vox rispetto al 2023</h4><div class="ramp" style="background:linear-gradient(90deg,#e8384f,#3d2f31,#3a86d8)"></div><div class="rampl"><span>−10 punti</span><span>uguale</span><span>+10 punti</span></div><p>' + (com ? 'Quota di PP, Vox e UPN nel comune, meno quella del 2023 nello stesso comune.' : 'Quota di PP, Vox e UPN sui voti contati, meno quella finale del 2023. Con lo scrutinio parziale pesa l’ordine di arrivo: i comuni piccoli, contati per primi, sono più a destra.') + '</p>';
+    h = '<h4>PP e Vox rispetto al 2023</h4><div class="ramp" style="background:linear-gradient(90deg,#e8384f,#3d2f31,#3a86d8)"></div><div class="rampl"><span>−10 punti</span><span>uguale</span><span>+10 punti</span></div><p>' + (com ? 'Differenza tra la quota di voti di PP, Vox e UPN nel comune e quella ottenuta nel 2023 nello stesso territorio.' : 'Variazione della quota di voti di PP, Vox e UPN rispetto al risultato finale del 2023. A scrutinio parziale incidono i dati che arrivano per primi, spesso quelli dei comuni piccoli, dove la destra tende a ottenere più voti.') + '</p>';
   } else if (m === 'aff') {
     const hA = affMomentoMappa(), mom = affMomenti().filter(i => i < affFIN() || affPronto(affFIN()));
     h = '<h4>Affluenza ' + esc(affNome(hA)) + ' rispetto al 2023</h4>' +
@@ -3111,7 +3148,7 @@ function dettaglioComune(ine) {
     h += '<div class="dm">Scrutinio ' + pctScr(d.frac) + ' · ' + nf(d.x[5]) + ' voti validi' + (d.x[2] ? ' · elettori ' + nf(d.x[2]) : '') + '</div>';
     h += intest('Partito', '±2023') + righePartiti(d.g, d.x[5], COM.q23[ine]) + '</div>';
   } else if (S.mapLiv === 'com') {
-    h += '<div class="dm">' + (ciSonoComuniLive() ? 'Nessun voto contato ancora.' : 'I voti di stanotte non sono ancora arrivati.') + '</div>';
+    h += '<div class="dm">' + (ciSonoComuniLive() ? 'In attesa dei primi risultati.' : 'I risultati di questa elezione non sono ancora disponibili.') + '</div>';
   }
   if (r23) {
     h += '<div class="' + (S.mapLiv === 'com23' ? 'dm' : 'cmp') + '">Nel 2023: ' + nf(r23[5]) + ' voti validi, ' + nf(r23[2]) + ' elettori, affluenza ' + pct((r23[5] + r23[4]) / r23[2]) + '.</div>';
@@ -3123,12 +3160,12 @@ function renderDettaglio() {
   const box = $('provDetail'), com = S.mapLiv !== 'prov' && COM.stato === 'ok';
   if (com) {
     if (S.selM && COM.d23.m[S.selM]) { box.innerHTML = dettaglioComune(S.selM); return; }
-    box.innerHTML = '<div class="dh"><h3>Tocca un comune</h3></div><p class="muted" style="font-size:13px;margin:8px 0 0">Il primo tocco ingrandisce la sua provincia. Per ogni comune: i voti di stanotte, quando arrivano, e quelli del 2023.</p>';
+    box.innerHTML = '<div class="dh"><h3>Seleziona un comune</h3></div><p class="muted" style="font-size:13px;margin:8px 0 0">Il primo tocco ingrandisce la provincia. Nella scheda trovi i risultati della serata, appena disponibili, e quelli del 2023.</p>';
     return;
   }
   const c = S.sel;
   if (!c) {
-    box.innerHTML = '<div class="dh"><h3>Tocca una provincia</h3></div><p class="muted" style="font-size:13px;margin:8px 0 0">Per ogni circoscrizione: voti, seggi con il D’Hondt, l’ultimo seggio assegnato e il confronto con il 2023.</p>';
+    box.innerHTML = '<div class="dh"><h3>Seleziona una circoscrizione</h3></div><p class="muted" style="font-size:13px;margin:8px 0 0">Per ogni circoscrizione puoi consultare i voti, il riparto dei seggi, la lista che otterrebbe l’ultimo seggio e il confronto con il 2023.</p>';
     return;
   }
   const x = S.D && S.D.circ[c], b = B23.circ[c], nome = CIRC[c][0];
@@ -3194,7 +3231,7 @@ async function aggiornaComuni() {
     const r = await conTimeout(u.href, { cache: 'no-cache' }, 40000);
     const j = await r.json().catch(() => null);
     if (!r.ok || !j || !j.prov) throw new Error(j && j.errore ? j.errore : 'HTTP ' + r.status);
-    COM.live = j.prov; COM.versione++; COM.errore = j.mancanti ? j.mancanti + ' province mancanti in questo giro' : '';
+    COM.live = j.prov; COM.versione++; COM.errore = j.mancanti ? j.mancanti + ' province senza dati in questo aggiornamento' : '';
     chiediProiezione();
     renderMappa(); renderCitta();
   } catch (e) { COM.errore = e.message; }
@@ -3300,32 +3337,32 @@ function renderProiezione() {
   /* per la redazione, perché la proiezione non si vede */
   const cop = PROIEZ.R ? coperturaComuni() : null;
   $('proiezStato').textContent = !PROIEZ.R ? (PROIEZ.errore ? 'Proiezione: ' + PROIEZ.errore : '') :
-    !cop.ok ? 'Proiezione nascosta: i comuni ricevuti non coprono lo scrutinio in ' + cop.mancano.length + (cop.mancano.length === 1 ? ' provincia (' : ' province (') + cop.mancano.slice(0, 6).map(c => CIRC[c][0]).join(', ') + (cop.mancano.length > 6 ? '…' : '') + ').' :
-    R.frac < PROIEZ_RIQUADRO ? 'Proiezione pronta, si mostra dal 15% dei seggi elettorali scrutinati (ora ' + pctScr(R.frac) + ').' : '';
+    !cop.ok ? 'I dati comunali disponibili non bastano ancora per mostrare la proiezione in ' + cop.mancano.length + (cop.mancano.length === 1 ? ' provincia (' : ' province (') + cop.mancano.slice(0, 6).map(c => CIRC[c][0]).join(', ') + (cop.mancano.length > 6 ? '…' : '') + ').' :
+    R.frac < PROIEZ_RIQUADRO ? 'La proiezione è pronta. Sarà visibile dal 15% dei seggi elettorali scrutinati (ora ' + pctScr(R.frac) + ').' : '';
   card.classList.toggle('hidden', !proiezioneValida());
   if (!proiezioneValida()) return;
   const t = totBlocchi({ seggi: R.seggi }), B = blocchiProiezione(R), C = esitoControllo();
-  $('proiezMeta').textContent = 'dai comuni contati ' + alPct(R.frac);
-  $('proiezSub').textContent = 'Come finirà il conteggio di stanotte secondo i comuni già contati: ognuno è confrontato con se stesso ' + (PROVA ? 'a novembre 2019' : 'nel 2023') + ', e da lì si stima come voteranno quelli che mancano, che non sono come i primi arrivati. Fra parentesi la forchetta che comprende 8 simulazioni su 10.';
+  $('proiezMeta').textContent = 'sui dati comunali con lo scrutinio ' + alPct(R.frac);
+  $('proiezSub').textContent = 'Per stimare il risultato a fine spoglio confrontiamo i voti già scrutinati in ciascun comune con quelli dello stesso comune ' + (PROVA ? 'nel novembre 2019' : 'nel 2023') + '. Le variazioni osservate ci aiutano a stimare i risultati dei territori che mancano. I comuni che comunicano per primi i dati, infatti, possono votare in modo diverso da quelli che li comunicano più tardi. L’intervallo tra parentesi comprende i risultati di 8 simulazioni su 10.';
   $('proiezControllo').className = 'controllo' + (C && !C.ok ? ' ko' : '');
-  $('proiezControllo').innerHTML = !C ? '<b>Controllo sull’ordine di arrivo:</b> in preparazione.'
-    : '<b>Controllo sull’ordine di arrivo:</b> con gli stessi comuni contati finora, il modello rifatto dal 2019 al 2023 sbaglia di ' + nf(C.spostati) + (C.spostati === 1 ? ' seggio' : ' seggi') + ' in tutto e di ' + nf(C.destra) + ' su PP e Vox' +
-      (C.ok ? '. È in linea con il backtest: l’ordine di arrivo di stanotte non lo mette in difficoltà.' : ', più del doppio di quanto sbagliava in media nel backtest a questo punto. Con questo ordine di arrivo la proiezione è meno affidabile del solito: si legge con cautela, e non va nei titoli della pagina.') +
-      (C.ok && R.frac < PROIEZ_TITOLI ? ' Dal 15% dello scrutinio guiderà anche l’emiciclo e il titolo.' : '');
+  $('proiezControllo').innerHTML = !C ? 'Verifica in corso sull’ordine di arrivo dei risultati.'
+    : 'Per verificare l’effetto dell’ordine di arrivo dei dati, abbiamo usato i risultati del 2019 per simulare lo scrutinio del 2023, partendo dagli stessi comuni che hanno già comunicato il voto. Nel test lo scarto è di ' + nf(C.spostati) + (C.spostati === 1 ? ' seggio' : ' seggi') + ' nel riparto complessivo e di ' + nf(C.destra) + (C.destra === 1 ? ' seggio' : ' seggi') + ' per il blocco di PP e Vox' +
+      (C.ok ? '. Lo scarto è in linea con quello osservato nelle simulazioni precedenti.' : ', oltre il doppio dell’errore medio osservato nei test a questo punto dello scrutinio. Con i dati disponibili la proiezione è meno affidabile del solito. Per questo non viene usata nei titoli della pagina.') +
+      (C.ok && R.frac < PROIEZ_TITOLI ? ' Dal 15% dello scrutinio la proiezione sarà usata anche nel grafico dei seggi e nel titolo.' : '');
   $('proiezBlocchi').innerHTML =
-    '<div class="bloc' + (t.D >= MAGG ? ' win' : '') + '"><div><div class="bn"><i style="background:' + BLOCCHI.D.c + '"></i>PP e Vox</div><div class="bp">fra ' + B.intD[0] + ' e ' + B.intD[1] + ' seggi · maggioranza in ' + probIT(B.pD) + ' simulazioni</div></div><div><div class="bv">' + t.D + '</div><div class="bd">' + (t.D >= MAGG ? 'maggioranza' : 'mancano ' + (MAGG - t.D)) + '</div></div></div>' +
-    '<div class="bloc' + (t.S >= MAGG ? ' win' : '') + '"><div><div class="bn"><i style="background:' + BLOCCHI.S.c + '"></i>PSOE e alleati</div><div class="bp">fra ' + B.intS[0] + ' e ' + B.intS[1] + ' seggi · con i nazionalisti di centro la maggioranza in ' + probIT(B.pSN) + ' simulazioni</div></div><div><div class="bv">' + t.S + '</div><div class="bd">' + (t.S >= MAGG ? 'maggioranza' : 'mancano ' + (MAGG - t.S)) + ' · con i nazionalisti ' + (t.S + t.N) + '</div></div></div>';
+    '<div class="bloc' + (t.D >= MAGG ? ' win' : '') + '"><div><div class="bn"><i style="background:' + BLOCCHI.D.c + '"></i>PP e Vox</div><div class="bp">fra ' + B.intD[0] + ' e ' + B.intD[1] + ' seggi · maggioranza in ' + probIT(B.pD) + '</div></div><div><div class="bv">' + t.D + '</div><div class="bd">' + (t.D >= MAGG ? 'maggioranza' : 'Mancano ' + (MAGG - t.D) + ' seggi alla maggioranza') + '</div></div></div>' +
+    '<div class="bloc' + (t.S >= MAGG ? ' win' : '') + '"><div><div class="bn"><i style="background:' + BLOCCHI.S.c + '"></i>PSOE e alleati</div><div class="bp">fra ' + B.intS[0] + ' e ' + B.intS[1] + ' seggi · con i nazionalisti di centro, maggioranza in ' + probIT(B.pSN) + '</div></div><div><div class="bv">' + t.S + '</div><div class="bd">' + (t.S >= MAGG ? 'maggioranza' : 'Mancano ' + (MAGG - t.S) + ' seggi alla maggioranza') + ' · Con i nazionalisti di centro si arriva a ' + (t.S + t.N) + '</div></div></div>';
   const gs = Object.keys(R.seggi).concat(Object.keys(R.int).filter(g => R.int[g][1] > 0)).filter((g, i, a) => a.indexOf(g) === i)
     .sort((a, b) => (R.seggi[b] || 0) - (R.seggi[a] || 0) || (R.voti[b] || 0) - (R.voti[a] || 0));
-  let h = '<thead><tr><th>Partito</th><th>Seggi<small>proiezione</small></th><th class="m-off">Seggi<small>voti contati</small></th><th>Voti<small>proiezione</small></th><th class="m-off">Voti<small>contati</small></th></tr></thead><tbody>';
+  let h = '<thead><tr><th>Partito</th><th>Seggi<small>stimati</small></th><th class="m-off">Seggi<small>sui voti scrutinati</small></th><th>Voti<small>stimati</small></th><th class="m-off">Voti<small>scrutinati</small></th></tr></thead><tbody>';
   gs.forEach(g => {
     const p = infoG(g), it = R.int[g] || [0, 0], qv = R.validi ? (R.voti[g] || 0) / R.validi : 0, qc = D && D.naz.validi ? (D.gv[g] || 0) / D.naz.validi : null;
     h += '<tr><td><div class="partylabel"><i class="partydot" style="background:' + p.c + '"></i><span>' + esc(nomeBreve(p)) + '</span></div></td>' +
-      '<td><b>' + (R.seggi[g] || 0) + '</b><small class="forchetta">' + (it[0] === it[1] ? '' : '(' + it[0] + '–' + it[1] + ')') + '</small></td>' +
+      '<td><b>' + (R.seggi[g] || 0) + '</b><small class="forchetta">' + (it[0] === it[1] ? '' : ' (' + it[0] + '–' + it[1] + ')') + '</small></td>' +
       '<td class="m-off mute">' + (D ? D.gs[g] || 0 : '—') + '</td><td>' + pct(qv) + '</td><td class="m-off mute">' + (qc != null ? pct(qc) : '—') + '</td></tr>';
   });
   $('proiezTable').innerHTML = h + '</tbody>';
-  $('proiezNota').textContent = (PROVA ? 'Nella prova generale la proiezione parte da novembre 2019, come nel backtest: indovinare il 2023 dal 2023 sarebbe troppo facile. ' : '') + 'Il modello è della redazione. Provato rifacendo lo spoglio di aprile 2019, novembre 2019 e 2023 in 30 notti simulate ciascuno, con i comuni piccoli contati per primi: con il 10% dei seggi elettorali scrutinati il riparto sui voti contati sbagliava in media di 19-39 seggi, la proiezione di 7-12; con il 30%, 8-16 contro 3-4; sulla somma di PP e Vox, con il 10%, 4-13 seggi contro 2-4. Nelle elezioni con grandi spostamenti fra città e campagna, come nel 2019, i primissimi minuti sono i più incerti. Si mostra dal 15% dello scrutinio, solo quando sono arrivati i dati dei comuni. Non conta il voto dall’estero, che arriva giorni dopo.';
+  $('proiezNota').textContent = (PROVA ? 'Nella prova generale il modello parte dai risultati di novembre 2019 per stimare quelli del 2023. In questo modo il voto del 2023 non viene usato per prevedere sé stesso. La redazione lo ha verificato' : 'Il modello è della redazione, che lo ha verificato') + ' ricostruendo le elezioni di aprile 2019, novembre 2019 e luglio 2023, con 30 simulazioni per ciascuna elezione. In ogni simulazione i risultati dei piccoli comuni tendono ad arrivare per primi. Con il 10% dei seggi elettorali scrutinati, il riparto basato sui soli voti disponibili attribuiva in media da 19 a 39 seggi a partiti diversi da quelli che li ottennero. Con la proiezione, lo scarto scendeva a 7–12 seggi. Al 30% dello scrutinio gli scarti erano rispettivamente di 8–16 e 3–4 seggi. Per il solo blocco di PP e Vox, al 10% dello scrutinio, lo scarto era di 4–13 seggi con i voti disponibili e di 2–4 con la proiezione. L’incertezza iniziale cresce quando il voto cambia in modo diverso tra città e campagna, come nel 2019. La proiezione compare dal 15% dello scrutinio, se sono disponibili i risultati comunali. Il voto dei residenti all’estero viene conteggiato nei giorni successivi ed è escluso dalla stima.';
 }
 
 /* ---------- scrutinio ---------- */
@@ -3338,9 +3375,9 @@ function renderScrutinio() {
   $('progressBar').style.width = (D.naz.frac * 100).toFixed(2) + '%';
   $('progressText').textContent = nf(D.naz.esc) + ' seggi elettorali scrutinati su ' + nf(D.naz.mesas);
   $('progressPct').textContent = pctScr(D.naz.frac);
-  $('progPill').textContent = D.quando ? 'dato delle ' + oraIT(D.quando) : '—';
+  $('progPill').textContent = D.quando ? 'aggiornamento delle ' + oraIT(D.quando) : '—';
   const finite = COD.filter(c => D.circ[c] && D.circ[c].frac >= 1).length;
-  $('countCheck').innerHTML = '<b>' + finite + '</b> circoscrizioni su 52 scrutinate per intero · voti validi ' + nf(D.naz.validi) + ' · bianche ' + nf(D.naz.bianche) + ' · nulle ' + nf(D.naz.nulle);
+  $('countCheck').innerHTML = '<b>' + finite + '</b> circoscrizioni su 52 a scrutinio completo · voti validi ' + nf(D.naz.validi) + ' · di cui schede bianche ' + nf(D.naz.bianche) + ' · schede nulle ' + nf(D.naz.nulle);
   $('provList').innerHTML = COD.map(c => ({ c, f: D.circ[c] ? D.circ[c].frac : 0 })).sort((a, b) => a.f - b.f || CIRC[a.c][0].localeCompare(CIRC[b.c][0]))
     .map(({ c, f }) => '<div class="provrow" data-c="' + c + '"><span class="pn">' + esc(CIRC[c][0]) + '</span><span class="tk"><b style="width:' + (f * 100).toFixed(1) + '%"></b></span><span class="pv">' + pctScr(f) + '</span></div>').join('');
 }
@@ -3507,8 +3544,8 @@ function affScala(pts) {
 function affLettura(R, h, xk, html) {
   if (!R) return '';
   const nx = AFF_X[xk].n, plur = xk === 'D', b = s => html ? '<b>' + s + '</b>' : s;
-  if (Math.abs(R.r) < 0.1) return 'Fra il voto a ' + nx + ' nel 2023 e la variazione dell’affluenza ' + affNome(h) + ' non c’è un legame chiaro (r = ' + nf(R.r, 2) + ').';
-  return 'Dove nel 2023 ' + nx + (plur ? ' erano più forti' : ' era più forte') + ', l’affluenza ' + affNome(h) + ' cresce ' + (R.b > 0 ? 'di più' : 'di meno') + ' rispetto al 2023: ogni 10 punti di voto in più valgono ' + b(segno(R.b * 10) + ' punti') + ' di affluenza (r = ' + nf(R.r, 2) + ', ' + (Math.abs(R.r) >= 0.5 ? 'un legame forte' : Math.abs(R.r) >= 0.3 ? 'un legame moderato' : 'un legame debole') + ').';
+  if (Math.abs(R.r) < 0.1) return 'Fra il voto a ' + nx + ' nel 2023 e la variazione dell’affluenza ' + affNome(h) + ' non emerge una relazione chiara (r = ' + nf(R.r, 2) + ').';
+  return 'Dove nel 2023 ' + nx + (plur ? ' erano più forti' : ' era più forte') + ', l’affluenza ' + affNome(h) + ' cresce ' + (R.b > 0 ? 'di più' : 'di meno') + ' rispetto al 2023: a ogni 10 punti di voto in più corrispondono in media ' + b(segno(R.b * 10) + ' punti') + ' di affluenza (r = ' + nf(R.r, 2) + ', ' + (Math.abs(R.r) >= 0.5 ? 'un legame forte' : Math.abs(R.r) >= 0.3 ? 'un legame moderato' : 'un legame debole') + ').';
 }
 /* per le card: l'ultimo momento con il grafico pronto */
 function affGraficoPronto() {
@@ -3564,7 +3601,7 @@ function renderAffluenza() {
     const coda = i === FIN ? (ok && x.frac < 0.995 ? ' · scrutinio ' + alPct(x.frac).replace(/^(al|allo|all’) /, 'al ') : '') : (x.mes && x.mes < 99.95 ? ' · ' + nf(x.mes, 1) + '% dei seggi' : '');
     return '<div class="afft"><span>' + esc(affNome(i)) + '</span><strong>' + (ok ? affPct(x.p) : '—') + '</strong><small>' +
       (ok ? (d != null ? '<b class="' + (d >= 0 ? 'su' : 'giu') + '">' + segno(d) + ' punti</b> sul 2023 (' + affPct(x.p23) + ')' : '') + coda
-        : (i === FIN ? 'dallo scrutinio, dopo le 20' : 'in attesa') + ' · nel 2023 ' + affPct(x.p23)) + '</small></div>';
+        : (i === FIN ? 'Dato ricavato dallo scrutinio, dopo le 20 · Nel 2023 ha votato il ' + affPct(x.p23) + '.' : 'In attesa · Nel 2023 alla stessa ora il ' + affPct(x.p23) + '.')) + '</small></div>';
   }).join('');
 
   /* dove si vota di più, per vincitore del 2023 */
@@ -3573,10 +3610,10 @@ function renderAffluenza() {
   const { righe, tutti, n } = affRighe(liv, h), unita = liv === 'com' ? 'comuni' : 'province';
   const maxd = Math.max(1, ...righe.map(r => Math.abs(r.M.d || 0)));
   $('affSub').textContent = tutti.n
-    ? 'L’affluenza ' + affNome(h) + ' confrontata con quella del 2023 ' + (h < FIN ? 'alla stessa ora' : 'alla chiusura') + ', ' + (liv === 'com' ? 'comune per comune' : 'provincia per provincia') + ', secondo il partito arrivato primo nel 2023. Le medie sono pesate sugli elettori e contano solo le ' + unita + ' che hanno già ' + (h < FIN ? 'comunicato il dato.' : (liv === 'com' ? 'contato tutti i seggi.' : 'scrutinato qualche seggio.'))
-    : 'Quando arriva il dato ' + affNome(h) + ', qui l’affluenza si confronta con il 2023, secondo il partito arrivato primo nel 2023 in ' + (liv === 'com' ? 'ogni comune' : 'ogni provincia') + '.';
+    ? 'Confrontiamo l’affluenza ' + affNome(h) + ' con quella ' + (h < FIN ? 'del 2023 alla stessa ora' : 'finale del 2023') + '. ' + (liv === 'com' ? 'I comuni' : 'Le province') + ' sono raggruppat' + (liv === 'com' ? 'i' : 'e') + ' in base al partito più votato nel 2023. La media comprende solo ' + (liv === 'com' ? 'i comuni' : 'le province') + ' che hanno ' + (h < FIN ? 'comunicato il dato' : (liv === 'com' ? 'completato lo scrutinio' : 'scrutinato almeno un seggio elettorale')) + ' e tiene conto del numero di elettori di ' + (liv === 'com' ? 'ciascuno' : 'ciascuna') + '.'
+    : 'Dopo la rilevazione ' + affNome(h).replace(/^alle /, 'delle ') + ' potrai confrontare l’affluenza con quella del 2023 alla stessa ora. ' + (liv === 'com' ? 'I comuni sono raggruppati' : 'Le province sono raggruppate') + ' in base al partito che vi ottenne più voti nel 2023.';
   const barra = d => d == null ? '' : '<span class="dbar"><i style="' + (d >= 0 ? 'left:50%;width:' : 'right:50%;width:') + (Math.abs(d) / maxd * 50).toFixed(1) + '%;background:' + (d >= 0 ? 'var(--green)' : 'var(--red)') + '"></i></span>';
-  let tb = '<thead><tr><th>Primo partito nel 2023</th><th>' + (liv === 'com' ? 'Comuni' : 'Province') + '<small>' + (h < FIN || liv === 'prov' ? 'arrivati' : 'contati del tutto') + '</small></th><th>Oggi<small>' + esc(affNome(h)) + '</small></th><th class="m-off">2023<small>' + (h < FIN ? 'stessa ora' : 'alla chiusura') + '</small></th><th>Differenza<small>punti</small></th></tr></thead><tbody>';
+  let tb = '<thead><tr><th>Primo partito nel 2023</th><th>' + (liv === 'com' ? 'Comuni' : 'Province') + '<small>' + (h < FIN || liv === 'prov' ? 'con dati disponibili' : 'a scrutinio completo') + '</small></th><th>Oggi<small>' + esc(affNome(h)) + '</small></th><th class="m-off">2023<small>' + (h < FIN ? 'stessa ora' : 'alla chiusura') + '</small></th><th>Differenza<small>punti</small></th></tr></thead><tbody>';
   for (const r of righe) tb += '<tr><td><div class="partylabel"><i class="partydot" style="background:' + AFF_COL(r.g) + '"></i><span>' + esc(AFF_NOMI[r.g]) + '</span></div></td><td class="mute">' + nf(r.M.n || 0) + ' su ' + nf(r.tot) + '</td><td><b>' + (r.M.n ? affPct(r.M.p) : '—') + '</b></td><td class="m-off mute">' + (r.M.n ? affPct(r.M.p23) : '—') + '</td><td>' + (r.M.n ? segno(r.M.d) + barra(r.M.d) : '—') + '</td></tr>';
   tb += '<tr class="tot"><td>Tutti</td><td class="mute">' + nf(tutti.n || 0) + ' su ' + nf(n) + '</td><td>' + (tutti.n ? affPct(tutti.p) : '—') + '</td><td class="m-off mute">' + (tutti.n ? affPct(tutti.p23) : '—') + '</td><td>' + (tutti.n ? segno(tutti.d) + barra(tutti.d) : '—') + '</td></tr>';
   $('affTab').innerHTML = tb + '</tbody>';
@@ -3585,20 +3622,20 @@ function renderAffluenza() {
   $('affX').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.x === AFF.x)));
   const box = $('affCorr'), cop = affCopertura(h), dati = AFF.w && (h < FIN ? AFF.m : affScrutinio());
   if (!dati) {
-    box.innerHTML = '<div class="attesa">' + (AFF.errore ? 'I dati dei comuni non sono arrivati: ' + esc(AFF.errore) : 'In attesa dei dati dei comuni.') + '</div>';
+    box.innerHTML = '<div class="attesa">' + (AFF.errore ? 'In attesa dei dati comunali: ' + esc(AFF.errore) : 'In attesa dei dati dei comuni.') + '</div>';
     $('affCorrTesto').textContent = ''; $('affLeg').innerHTML = '';
   } else if (cop.f < AFF_SOGLIA) {
-    box.innerHTML = '<div class="attesa">Il grafico compare quando almeno l’80% dei comuni ha ' + (h < FIN ? 'comunicato l’affluenza ' + esc(affNome(h)) : 'contato tutti i seggi') + ': per ora sono <b>' + nf(cop.rep) + ' su ' + nf(cop.tot) + '</b> (' + pct(cop.f, 0) + ').</div>';
+    box.innerHTML = '<div class="attesa">Il grafico compare quando almeno l’80% dei comuni ha ' + (h < FIN ? 'comunicato l’affluenza ' + esc(affNome(h)) : 'completato lo scrutinio') + '. Finora sono disponibili i dati di <b>' + nf(cop.rep) + ' comuni su ' + nf(cop.tot) + '</b> (' + pct(cop.f, 0) + ').</div>';
     $('affCorrTesto').textContent = ''; $('affLeg').innerHTML = '';
   } else {
     const pts = affPunti(h), R = affRegressione(pts), W = Math.max(320, Math.min(980, (box.clientWidth || 760) - 4)), H = W < 480 ? 300 : 380;
     box.innerHTML = svgCorr(pts, R, W, H, h);
     $('affCorrTesto').innerHTML = affLettura(R, h, AFF.x, true);
-    $('affLeg').innerHTML = AFF_GRUPPI.filter(g => pts.some(p => p.g === g)).map(g => '<span><i style="background:' + AFF_COL(g) + '"></i>primo nel 2023: ' + esc(AFF_NOMI[g]) + '</span>').join('') + '<span>un punto per comune, grande quanto i suoi elettori · ' + nf(pts.length) + ' comuni</span>';
+    $('affLeg').innerHTML = AFF_GRUPPI.filter(g => pts.some(p => p.g === g)).map(g => '<span><i style="background:' + AFF_COL(g) + '"></i>primo nel 2023: ' + esc(AFF_NOMI[g]) + '</span>').join('') + '<span>Ogni punto rappresenta un comune. I punti più grandi indicano comuni con più elettori · ' + nf(pts.length) + ' comuni</span>';
   }
-  $('affNota').textContent = 'Fonte: le rilevazioni dell’affluenza del Ministero dell’Interno, con il dato del 2023 alla stessa ora pubblicato dal Ministero stesso; alla chiusura, l’affluenza dello scrutinio (per i comuni, quando hanno contato tutti i seggi), confrontata con il voto del 2023. Il primo partito del 2023 viene dai risultati di allora (Sumar è il predecessore del Frente Amplio). Senza il voto dall’estero. ' +
-    'La retta del grafico è una regressione pesata sugli elettori, e r è la correlazione pesata: i comuni grandi contano più di quelli piccoli, dove l’affluenza oscilla molto. Una correlazione fra comuni non dice chi sta andando a votare: dice dove l’affluenza sale di più, e chi ci era stato votato nel 2023.' +
-    (PROVA ? ' In questa prova le rilevazioni di oggi sono simulate a partire da quelle del 2023.' : '');
+  $('affNota').textContent = 'I dati sull’affluenza provengono dal Ministero dell’Interno, che fornisce anche il confronto con il 2023 alla stessa ora. Alla chiusura usiamo i dati dello scrutinio e li confrontiamo con l’affluenza finale del 2023. Per i comuni attendiamo che tutti i seggi elettorali abbiano comunicato i risultati. Raggruppiamo i territori in base al partito più votato nel 2023, usando Sumar come riferimento per il Frente Amplio. I voti dei residenti all’estero sono esclusi. ' +
+    'Nel grafico, sia la linea di tendenza sia l’indice di correlazione r tengono conto del numero di elettori di ciascun comune. I comuni più popolosi pesano di più. Il grafico indica dove è cambiata maggiormente l’affluenza e quali partiti vi avevano ottenuto più consensi nel 2023. Dai dati comunali non si può risalire alle scelte dei singoli elettori.' +
+    (PROVA ? ' Nella prova generale le rilevazioni della giornata sono simulate a partire dai dati del 2023.' : '');
 }
 
 /* la riga dell'affluenza nelle schede di provincia e di comune */
@@ -3705,7 +3742,7 @@ async function giroAffluenza(primo) {
     /* la finestra si chiude quando la Spagna è al 100% e i comuni sono arrivati (o dopo 10 minuti) */
     if (AFF.completaDa[h] && (affCopertura(h).f >= 0.995 || t - AFF.completaDa[h] > AFF_CODA_MS)) AFF.chiusa[h] = true;
   }
-  renderAffluenza(); renderKpi(); renderCitta(); renderBilico();
+  renderAffluenza(); renderKpi(); renderCitta(); renderBilico(); accorciaListe();
   if (S.mapMode === 'aff') renderMappa(); else renderDettaglio();
   if (window.CARD) window.CARD.segnaSporco();
 }
@@ -3750,10 +3787,10 @@ function puntiniSeggi(seg) {
 }
 function renderCcaa() {
   const L = ccaaRaggruppa(), conVoti = L.some(o => o.validi > 0);
-  $('ccaaMeta').textContent = conVoti ? L.filter(o => o.validi > 0).length + ' comunità su ' + L.length + ' con voti' : 'il voto del 2023';
+  $('ccaaMeta').textContent = conVoti ? 'Risultati disponibili in ' + L.filter(o => o.validi > 0).length + ' territori su ' + L.length : 'il voto del 2023';
   $('ccaaSub').textContent = conVoti
-    ? 'I voti contati e i seggi assegnati con il D’Hondt in ogni provincia, sommati per comunità autonoma; accanto la differenza dal 2023, in punti e in seggi. Ceuta e Melilla sono città autonome.'
-    : 'Con i primi voti contati qui compare il risultato di ogni comunità autonoma. Fino ad allora, il voto del 2023.';
+    ? 'Per ogni territorio sommiamo i voti scrutinati e i seggi attribuiti nelle singole circoscrizioni. Accanto trovi la variazione rispetto al 2023, in punti percentuali per i voti e in numero di seggi per i deputati. La tabella comprende anche Ceuta e Melilla, le due città autonome.'
+    : 'In attesa dei primi risultati per comunità autonoma, mostriamo il voto del 2023.';
   $('ccaaGrid').innerHTML = L.map(o => {
     const vivo = o.validi > 0, g = vivo ? o.g : o.g23, val = vivo ? o.validi : o.validi23, seg = vivo ? o.seg : o.seg23;
     const ord = Object.entries(g).sort((a, b) => b[1] - a[1]);
@@ -3765,7 +3802,7 @@ function renderCcaa() {
     }).join('');
     return '<div class="ccr"><h3><span>' + esc(o.n) + '</span><small>' + o.seggi + (o.seggi === 1 ? ' seggio' : ' seggi') + scr + '</small></h3><div class="sg">' + puntiniSeggi(seg) + '</div><div class="pr">' + righe + '</div></div>';
   }).join('');
-  $('ccaaNota').textContent = 'Fonte: Ministero dell’Interno, voti contati senza il voto dall’estero. I seggi sono quelli del D’Hondt sui voti contati in ogni provincia, non la proiezione: a spoglio in corso possono cambiare. Le liste territoriali sono sommate nel partito nazionale.';
+  $('ccaaNota').textContent = 'I dati del Ministero dell’Interno escludono i voti dei residenti all’estero. I seggi sono calcolati sui voti già scrutinati nelle singole province con il metodo D’Hondt e possono cambiare nel corso della serata. Nei totali dei partiti nazionali sono comprese le liste territoriali collegate.';
 }
 
 /* =====================================================================
@@ -3801,8 +3838,8 @@ function renderCitta() {
   }
   $('cittaTab').innerHTML = h + '</tbody>';
   $('cittaMeta').textContent = conVoti ? conVoti + ' città su ' + CITTA.length + ' con voti' : 'il voto del 2023';
-  $('cittaSub').textContent = 'I dodici comuni con più elettori. Le città arrivano di solito più tardi dei paesi, e spostano il risultato verso la fine dello spoglio: qui si vede subito come stanno votando rispetto al 2023.';
-  $('cittaNota').textContent = 'Fonte: Ministero dell’Interno, senza il voto dall’estero. Percentuali sui voti validi contati in ciascun comune; l’affluenza compare quando il comune ha contato tutti i seggi. Il Frente Amplio è confrontato con Sumar del 2023.';
+  $('cittaSub').textContent = 'Qui puoi seguire i risultati dei dodici comuni con più elettori e confrontarli con il 2023. Le grandi città tendono a completare lo scrutinio più tardi dei piccoli centri e possono quindi incidere sul risultato nazionale soprattutto verso la fine del conteggio.';
+  $('cittaNota').textContent = 'Dati del Ministero dell’Interno, esclusi i voti dei residenti all’estero. Le percentuali sono calcolate sui voti validi scrutinati in ciascun comune. L’affluenza alla chiusura compare quando tutti i seggi elettorali del comune hanno comunicato i risultati. Il riferimento per il Frente Amplio è Sumar nel 2023.';
 }
 
 /* la mappa dell'affluenza: il momento scelto nella scheda «L'affluenza» (di solito l'ultimo) */
@@ -3835,11 +3872,11 @@ function renderVotiSeggi() {
   const gruppi = Object.keys(gv).filter(g => (gs[g] || 0) > 0 || (PN[g] || 0) > 0 || gv[g] / validi >= 0.01).sort((a, b) => gv[b] - gv[a]);
   const premio = gruppi.map(g => [g, (gs[g] || 0) - (PN[g] || 0)]).sort((a, b) => b[1] - a[1]);
   const piu = premio[0], meno = premio[premio.length - 1];
-  $('vsMeta').textContent = vivo ? 'sui voti contati ' + alPct(D.naz.frac) : 'il voto del 2023';
+  $('vsMeta').textContent = vivo ? 'sui voti scrutinati ' + alPct(D.naz.frac) : 'il voto del 2023';
   $('vsSom').innerHTML = 'Indice di sproporzione <b>' + nf(G, 1) + '</b>' + (vivo ? ' (nel 2023 ' + nf(G23, 1) + ')' : '') + '. ' +
     (piu && piu[1] > 0 ? 'Il sistema provinciale dà ' + esc(nomeBreve(infoG(piu[0]))) + ' <b>' + piu[1] + ' seggi in più</b> di un proporzionale nazionale' : '') +
     (meno && meno[1] < 0 ? '; ' + esc(nomeBreve(infoG(meno[0]))) + ' ne perde <b>' + (-meno[1]) + '</b>.' : '.');
-  $('vsSub').textContent = 'Il Congresso si elegge in 52 circoscrizioni: molte province eleggono 3, 4 o 5 deputati, e lì solo i partiti grandi o concentrati in un territorio prendono seggi. Qui si vede quanto i seggi si allontanano dai voti, partito per partito.';
+  $('vsSub').textContent = 'I deputati del Congresso sono eletti in 52 circoscrizioni. Molte province eleggono solo 3, 4 o 5 deputati. In questi casi è più facile ottenere un seggio per le liste che raccolgono molti voti nella provincia, anche se hanno poco seguito nel resto del paese. La tabella confronta, per ogni partito, la quota dei voti con quella dei seggi.';
   let h = '<thead><tr><th>Partito</th><th>Voti<small>%</small></th><th>Seggi<small>%</small></th><th>Seggi<small>' + (vivo ? 'scrutinio' : '2023') + '</small></th><th class="c-r">Voti<small>per seggio</small></th><th>Proporzionale<small>nazionale</small></th><th>Premio<small>seggi</small></th></tr></thead><tbody>';
   const nS = sum(gs);
   for (const g of gruppi) {
@@ -3848,15 +3885,15 @@ function renderVotiSeggi() {
       '<td class="c-r mute">' + (gs[g] ? nf(gv[g] / gs[g]) : '—') + '</td><td>' + (PN[g] || 0) + '</td><td class="' + (d > 0 ? 'plus' : d < 0 ? 'minus' : 'mute') + '"><b>' + (d > 0 ? '+' : d < 0 ? '−' : '±') + Math.abs(d) + '</b></td></tr>';
   }
   $('vsTab').innerHTML = h + '</tbody>';
-  $('vsNota').textContent = 'L’indice di Gallagher misura la distanza fra quote di voti e quote di seggi: 0 vuol dire seggi esattamente proporzionali ai voti; in Spagna di solito sta fra 4 e 7. Il proporzionale nazionale è un confronto teorico: gli stessi voti, il D’Hondt sui 350 seggi in un’unica circoscrizione e senza soglia. ' +
-    (vivo ? 'Seggi e voti sono quelli dello scrutinio, senza il voto dall’estero: a spoglio in corso possono cambiare.' : 'Fino ai primi voti, il voto del 2023.');
+  $('vsNota').textContent = 'L’indice di Gallagher misura quanto la percentuale dei seggi di ciascun partito si discosta dalla sua percentuale di voti. Un valore di 0 indica una corrispondenza esatta. In Spagna l’indice si colloca di solito tra 4 e 7. Per il confronto nazionale simuliamo come si distribuirebbero gli stessi voti se tutti i 350 deputati fossero eletti in un’unica circoscrizione, con il metodo D’Hondt e senza soglia di accesso. ' +
+    (vivo ? 'Il confronto usa i voti già scrutinati e il relativo riparto dei seggi. I voti dei residenti all’estero sono esclusi. I risultati possono cambiare durante lo scrutinio.' : 'In attesa dei primi risultati mostriamo il voto del 2023.');
 }
 
 /* le righe che si vedono a scheda chiusa */
 function sommariAnalisi() {
   const L = ccaaRaggruppa(), vivo = L.some(o => o.validi > 0), primi = {};
   L.forEach(o => { const g = vivo ? o.g : o.g23; const t = Object.entries(g).sort((a, b) => b[1] - a[1])[0]; if (t) primi[t[0]] = (primi[t[0]] || 0) + 1; });
-  $('ccaaSom').innerHTML = (vivo ? 'Primo partito, sui voti contati: ' : 'Nel 2023 il primo partito era: ') + Object.entries(primi).sort((a, b) => b[1] - a[1]).map(([g, n]) => esc(nomeBreve(infoG(g))) + ' in <b>' + n + '</b>').join(', ') + ' comunità su ' + L.length + '.';
+  $('ccaaSom').innerHTML = (vivo ? 'Primo partito sui voti scrutinati: ' : 'Nel 2023 il primo partito era: ') + Object.entries(primi).sort((a, b) => b[1] - a[1]).map(([g, n]) => esc(nomeBreve(infoG(g))) + ' in <b>' + n + '</b>').join(', ') + ' comunità su ' + L.length + '.';
   const w = AFF.w || {}, pc = {}; let nv = 0;
   for (const [ine] of CITTA) {
     const d = COM.live && Object.keys(COM.live).length ? datoComune(ine) : null, vv = !!(d && d.x[5] > 0);
@@ -3887,10 +3924,10 @@ function avviaApribili() {
    Le pagine aperte lo rileggono ogni minuto e nascondono i blocchi senza ricaricare.
    ===================================================================== */
 const BLOCCHI_NOMI = {
-  affCard: 'L’affluenza', verdetto: 'Il verdetto', sondCard: 'I sondaggi', proiezCard: 'Come finirà lo spoglio', trCard: 'La forchetta',
+  affCard: 'L’affluenza', verdetto: 'La maggioranza al Congresso', sondCard: 'I sondaggi', proiezCard: 'La proiezione a fine spoglio', trCard: 'Come cambia la stima dei seggi',
   natCard: 'Voto nazionale', mainGrid: 'I 350 seggi ed exit poll', bilicoCard: 'I seggi in bilico', barreCard: 'Il voto, partito per partito',
   flCard: 'Da dove vengono i voti', ccaaCard: 'Comunità autonome', cittaCard: 'Le grandi città', vsCard: 'Voti e seggi',
-  mappaCard: 'La mappa', senCard: 'Il Senato', simCard: 'Il simulatore', scrCard: 'Stato dello scrutinio'
+  mappaCard: 'La mappa', senCard: 'Il Senato', simCard: 'Simula una maggioranza', scrCard: 'Stato dello scrutinio'
 };
 const BL = { remoti: [], locali: [], bozza: null, toccata: false, letto: false };
 const stessiBlocchi = (a, b) => JSON.stringify([...a].sort()) === JSON.stringify([...b].sort());
@@ -3914,16 +3951,16 @@ function renderPannelloBlocchi() {
   const bozza = BL.bozza || BL.remoti;
   box.innerHTML = Object.entries(BLOCCHI_NOMI).map(([id, n]) => {
     const tutti = BL.remoti.includes(id), qui = BL.locali.includes(id);
-    return '<div class="br' + (tutti || qui ? ' via' : '') + '"><span>' + esc(n) + '<small>' + (tutti ? 'tolto a tutti' : qui ? 'tolto solo qui' : 'visibile') + '</small></span>' +
+    return '<div class="br' + (tutti || qui ? ' via' : '') + '"><span>' + esc(n) + '<small>' + (tutti ? 'Nascosto a tutti i lettori' : qui ? 'Nascosto solo su questo dispositivo' : 'Visibile') + '</small></span>' +
       '<label><input type="checkbox" data-qui="' + id + '"' + (qui ? ' checked' : '') + '>qui</label>' +
       '<label><input type="checkbox" data-tutti="' + id + '"' + (bozza.includes(id) ? ' checked' : '') + '>a tutti</label></div>';
   }).join('');
   const ora = new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Rome' });
   $('blocchiJson').value = JSON.stringify({ nascosti: bozza, aggiornato: ora }, null, 2);
   const nT = BL.remoti.length, nQ = BL.locali.filter(id => !BL.remoti.includes(id)).length;
-  $('blocchiMeta').textContent = (nT ? nT + (nT === 1 ? ' tolto' : ' tolti') + ' a tutti' : 'nessuno tolto a tutti') + (nQ ? ' · ' + nQ + ' solo qui' : '');
+  $('blocchiMeta').textContent = (nT ? nT + (nT === 1 ? ' sezione nascosta' : ' sezioni nascoste') + ' a tutti i lettori' : 'Tutte le sezioni sono visibili ai lettori') + (nQ ? ' · ' + nQ + ' solo qui' : '');
   const cambiata = !stessiBlocchi(bozza, BL.remoti);
-  $('blocchiSom').textContent = 'Solo per la redazione: ' + $('blocchiMeta').textContent + '.' + (cambiata ? ' Hai preparato un cambio «a tutti»: va pubblicato in blocchi.json.' : '');
+  $('blocchiSom').textContent = 'Solo per la redazione: ' + $('blocchiMeta').textContent.replace(/^T/, 't') + '.' + (cambiata ? ' Hai preparato un cambio «a tutti»: va pubblicato in blocchi.json.' : '');
 }
 function avviaBlocchi() {
   const box = $('blocchiLista');
@@ -3939,11 +3976,32 @@ function avviaBlocchi() {
     }
   });
   const cp = $('blocchiCopia');
-  if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText($('blocchiJson').value); cp.textContent = 'Copiato'; } catch (_) { $('blocchiJson').select(); cp.textContent = 'Selezionato: copialo'; } setTimeout(() => { cp.textContent = 'Copia il testo'; }, 2000); };
+  if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText($('blocchiJson').value); cp.textContent = 'Copiato'; } catch (_) { $('blocchiJson').select(); cp.textContent = 'Testo selezionato. Ora puoi copiarlo.'; } setTimeout(() => { cp.textContent = 'Copia il testo'; }, 2000); };
   leggiBlocchi();
   setInterval(leggiBlocchi, 60000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') leggiBlocchi(); });
 }
+
+/* sul telefono gli elenchi lunghi mostrano i primi elementi e un pulsante per vederli tutti */
+const ACCORCIA = { provList: [12, 'province'], bilici: [6, 'circoscrizioni'], ccaaGrid: [6, 'comunità'] }, APERTE = new Set();
+function accorciaListe() {
+  const tel = matchMedia('(max-width:560px)').matches;
+  for (const [id, [n, nome]] of Object.entries(ACCORCIA)) {
+    const box = $(id), b = document.querySelector('button.mostra[data-lista="' + id + '"]'); if (!box || !b) continue;
+    const tot = id === 'bilici' ? box.querySelectorAll('.bil').length : box.children.length;
+    const serve = tel && tot > n;
+    box.classList.toggle('corta', serve && !APERTE.has(id));
+    b.classList.toggle('hidden', !serve);
+    b.textContent = APERTE.has(id) ? 'Mostra meno' : 'Mostra tutte le ' + tot + ' ' + nome;
+  }
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button.mostra'); if (!b) return;
+  const id = b.dataset.lista; if (APERTE.has(id)) APERTE.delete(id); else APERTE.add(id);
+  accorciaListe();
+  if (!APERTE.has(id)) $(id).scrollIntoView({ block: 'nearest' });
+});
+window.addEventListener('resize', () => accorciaListe());
 
 const FEED = { timer: null, pausa: false, firma: null, busy: false };
 function setFeed(msg, stato) { $('feedStatus').textContent = msg; $('feedDot').className = 'dot ' + (stato || ''); }
@@ -3979,7 +4037,7 @@ function applica(R, fonte, quando) {
 async function poll(forza) {
   if (FEED.busy || PROVA) return;
   if (!FORZA_FEED && Date.now() < ATTIVA_FEED) {
-    setFeed('Aggiornamento automatico spento fino a domenica 29 novembre alle 19:30: si accende da solo', 'paused');
+    setFeed('Gli aggiornamenti automatici inizieranno domenica 29 novembre alle 19:30.', 'paused');
     $('refreshBtn').disabled = true; $('pauseBtn').disabled = true;
     clearTimeout(FEED.timer);
     FEED.timer = setTimeout(() => { $('refreshBtn').disabled = false; $('pauseBtn').disabled = false; poll(true); }, Math.min(ATTIVA_FEED - Date.now() + 1000, 3600e3));
@@ -3988,9 +4046,9 @@ async function poll(forza) {
   if (FEED.pausa && !forza) return;
   FEED.busy = true; clearTimeout(FEED.timer);
   try {
-    setFeed('Controllo i dati del Ministero…', 'loading');
+    setFeed('Verifica dei dati del Ministero in corso…', 'loading');
     const F = await scaricaFeed();
-    if (!F) { setFeed('In attesa dei primi dati del Ministero · riprovo ogni 30 secondi', 'paused'); return; }
+    if (!F) { setFeed('In attesa dei primi risultati del Ministero. La pagina controlla ogni 30 secondi.', 'paused'); return; }
     const firma = hash(JSON.stringify(F.R));
     const quando = F.R.quando ? new Date(F.R.quando) : new Date();
     const di = F.copia ? 'copia del Ministero ' : 'Ministero ';
@@ -3998,12 +4056,12 @@ async function poll(forza) {
     if (firma !== FEED.firma) { FEED.firma = firma; applica(F.R, 'feed', quando); if (!COM.timer && !COM.giro) aggiornaComuni(); }
     aggiornaSenato();
     const D = S.D;
-    setFeed(D && D.naz.validi ? 'In diretta · ' + di + oraIT(quando) + ' · scrutinio ' + pctScr(D.naz.frac) : 'Collegato · il Ministero non ha ancora voti contati', 'ok');
+    setFeed(D && D.naz.validi ? 'In diretta · ' + di + oraIT(quando) + ' · scrutinio ' + pctScr(D.naz.frac) : 'Collegamento attivo. Il Ministero non ha ancora pubblicato risultati.', 'ok');
     $('lastUpdate').textContent = 'Ultimo dato: ' + oraIT(quando);
     avviso('');
   } catch (e) {
     setFeed('Dati del Ministero non raggiungibili (' + e.message + ')', 'error');
-    if (S.dati) avviso('I dati del Ministero non arrivano (' + e.message + '): la pagina mostra l’ultimo aggiornamento ricevuto.');
+    if (S.dati) avviso('I dati del Ministero non sono al momento disponibili (' + e.message + '): la pagina mostra l’ultimo aggiornamento ricevuto.');
   } finally {
     FEED.busy = false;
     if (!FEED.pausa) FEED.timer = setTimeout(poll, POLL_MS);
@@ -4105,9 +4163,9 @@ async function avviaProva() {
   $('refreshBtn').classList.add('hidden'); $('pauseBtn').classList.add('hidden');
   $('heroTitle').textContent = 'Spagna 2023 · prova';
   $('heroEyebrow').textContent = 'Prova generale · elezioni generali del 23 luglio 2023';
-  setFeed('Prova generale · carico i comuni del 2023…', 'loading');
+  setFeed('Prova generale · Caricamento dei risultati comunali del 2023…', 'loading');
   await Promise.all([caricaComuni(), caricaSenato()]);
-  if (COM.stato !== 'ok') { setFeed('Prova: i comuni del 2023 non si caricano (' + COM.errore + ')', 'error'); avviso('La prova generale legge dati/comuni2023.json: apri la pagina da GitHub Pages o da un server locale, non dal disco.'); return; }
+  if (COM.stato !== 'ok') { setFeed('Prova generale · Impossibile caricare i risultati comunali del 2023 (' + COM.errore + ')', 'error'); avviso('La prova generale legge dati/comuni2023.json: apri la pagina da GitHub Pages o da un server locale, non dal disco.'); return; }
   provaApplica();
 }
 
@@ -4147,7 +4205,7 @@ async function importaFile(files) {
   const j = testi.map(t => JSON.parse(t));
   let R;
   if (j.length === 1 && sembraRiassunto(j[0])) R = j[0];
-  else { const M = await import('./proxy/lib/normalizza.js'); R = M.riassumi(j); if (!M.valido(R)) throw new Error('nessun ambito del Ministero riconosciuto'); }
+  else { const M = await import('./proxy/lib/normalizza.js'); R = M.riassumi(j); if (!M.valido(R)) throw new Error('Il file non contiene dati territoriali del Ministero riconoscibili'); }
   if (!PROVA) { FEED.pausa = true; clearTimeout(FEED.timer); $('pauseBtn').textContent = 'Riprendi l’aggiornamento'; }
   applica(R, 'file', R.quando ? new Date(R.quando) : new Date());
   setFeed('File importato (' + files.length + ') · aggiornamento in pausa', 'paused');
@@ -4158,7 +4216,7 @@ function testoCondivisione() {
   const f = fonteAttiva();
   if (f.tipo === 'base') return 'Spagna, elezioni generali del 29 novembre: lo spoglio in diretta, con i 350 seggi, gli exit poll e la mappa delle province';
   const t = totBlocchi(f);
-  const chi = f.tipo === 'scrutinio' ? (f.frac >= 1 ? 'spoglio concluso' : 'scrutinio ' + alPct(f.frac)) : f.tipo === 'exit' ? 'exit poll ' + f.n : 'seggi';
+  const chi = f.tipo === 'scrutinio' ? (f.frac >= 1 ? 'scrutinio concluso' : 'scrutinio ' + alPct(f.frac)) : f.tipo === 'exit' ? 'exit poll ' + f.n : 'seggi';
   return 'Spagna, ' + chi + ': PP e Vox a ' + t.D + ' seggi su 350 (maggioranza a 176), PSOE e alleati a ' + t.S + '. Lo spoglio in diretta';
 }
 function linkSocial(rete) {
@@ -4220,7 +4278,7 @@ function eventi() {
   $('hemicycle').onclick = e => { const c = e.target.closest('circle[data-g]'); filtroEmi = !c || (filtroEmi && filtroEmi.t === 'g' && filtroEmi.v === c.dataset.g) ? null : { t: 'g', v: c.dataset.g }; applicaFiltro(); };
   $('seatLegend').onclick = e => { const c = e.target.closest('.seat-chip'); if (!c) return; filtroEmi = filtroEmi && filtroEmi.t === 'g' && filtroEmi.v === c.dataset.g ? null : { t: 'g', v: c.dataset.g }; applicaFiltro(); };
   $('blocchi').onclick = e => { const c = e.target.closest('.bloc'); if (!c) return; filtroEmi = filtroEmi && filtroEmi.t === 'b' && filtroEmi.v === c.dataset.b ? null : { t: 'b', v: c.dataset.b }; applicaFiltro(); };
-  document.querySelectorAll('#mapMode button').forEach(b => b.onclick = () => { S.mapMode = b.dataset.mode; salva(); renderMappa(); });
+  document.querySelectorAll('#mapMode button').forEach(b => b.onclick = () => { S.mapMode = b.dataset.mode; S.mapAuto = false; salva(); renderMappa(); });
   /* la legenda del primo partito fa da filtro: un tocco accende solo le aree dove quel partito è primo */
   const filtra = el => {
     if (el.dataset.tutti) S.filtroPrimo = null;
@@ -4351,15 +4409,16 @@ window.CARD = (function () {
   function snap() {
     const f = fonteAttiva(), D = S.D, t = totBlocchi(f);
     const conVoti = !!(D && D.naz.validi);
-    const scr = conVoti ? (D.naz.frac >= 1 ? 'Spoglio concluso' : 'Scrutinio ' + alPct(D.naz.frac).replace(/^(al|allo|all’) /, 'al ')) : '';
-    return { f, D, t, conVoti, scr, ex: EXIT_ORDINE().map(exitDi).filter(Boolean), bil: bilici(), ambito: g('ambito').value, data: g('dataFonte').value };
+    const scr = conVoti ? (D.naz.frac >= 1 ? 'Scrutinio concluso' : 'Scrutinio ' + alPct(D.naz.frac)) : '';
+    const scrF = conVoti ? (D.naz.frac >= 1 ? 'a scrutinio concluso' : 'con lo scrutinio ' + alPct(D.naz.frac)) : '';
+    return { f, D, t, conVoti, scr, scrF, ex: EXIT_ORDINE().map(exitDi).filter(Boolean), bil: bilici(), ambito: g('ambito').value, data: g('dataFonte').value };
   }
   const fonteMin = s => 'Fonte: Ministero dell’Interno, dati provvisori (' + s.data + ')';
-  const nomeF = f => f.tipo === 'scrutinio' ? 'voti contati ' + alPct(f.frac) : f.tipo === 'exit' ? 'exit poll ' + f.n : f.n;
+  const nomeF = f => f.tipo === 'scrutinio' ? 'Seggi sui voti scrutinati ' + alPct(f.frac) : f.tipo === 'exit' ? 'Seggi stimati da ' + (/exit poll/i.test(f.n) ? f.n : 'exit poll ' + f.n) : f.tipo === 'proiez' ? 'Seggi stimati dalla proiezione sui dati comunali' : f.tipo === 'stima' ? 'Seggi stimati dalla media dei sondaggi' : f.tipo === 'manuale' ? 'Seggi inseriti dalla redazione' : 'Seggi del Congresso uscente';
 
   /* ---------- 1 · i seggi ---------- */
   function card1(x, s) {
-    const z = cornice(x, { badge: 'I 350 SEGGI', kicker: s.ambito, title: titolo('c1', s), sub: 'Seggi secondo ' + nomeF(s.f) + ' · maggioranza assoluta a 176', fonte: s.f.tipo === 'exit' ? 'Fonte: ' + s.f.n + (s.f.ora ? ', ore ' + s.f.ora : '') : fonteMin(s) });
+    const z = cornice(x, { badge: 'I 350 SEGGI', kicker: s.ambito, title: titolo('c1', s), sub: nomeF(s.f) + ' · maggioranza assoluta a 176', fonte: s.f.tipo === 'exit' ? 'Fonte: ' + s.f.n + (s.f.ora ? ', ore ' + s.f.ora : '') : fonteMin(s) });
     const ig = formato === 'ig', el = ordinaEmiciclo(s.f), pts = disegnoEmiciclo(el);
     const k = ig ? (z.Wd - 2 * z.M) / 560 : Math.min(950 / 560, (z.y1 - z.y0 + 10) / 268), ox = ig ? z.M : z.M - 10, oy = z.y0 - 10;
     pts.forEach(p => { x.beginPath(); x.arc(ox + p.x * k, oy + (p.y - 20) * k, EMI.r * k * 0.98, 0, Math.PI * 2); x.fillStyle = p.vuoto ? 'rgba(255,255,255,.08)' : p.c; x.fill(); });
@@ -4380,8 +4439,8 @@ window.CARD = (function () {
   /* ---------- 2 · il voto ---------- */
   function card2(x, s) {
     const z = cornice(x, { badge: 'IL VOTO', kicker: s.ambito, title: titolo('c2', s), sub: s.conVoti ? s.scr + ' · ' + nf(s.D.naz.validi) + ' voti validi' : '', fonte: fonteMin(s),
-      nota: 'Percentuali sui voti validi contati, schede bianche comprese; tra parentesi la differenza dal 2023 in punti. Le liste territoriali sono sommate nel partito nazionale.' });
-    if (!s.conVoti) return attesa(x, z, 'In attesa dei primi voti contati');
+      nota: 'Percentuali sui voti validi scrutinati, comprese le schede bianche. Tra parentesi, la differenza in punti rispetto al 2023. I totali nazionali comprendono le liste territoriali collegate.' });
+    if (!s.conVoti) return attesa(x, z, 'In attesa dei primi risultati');
     const ig = formato === 'ig', ord = Object.entries(s.D.gv).sort((a, b) => b[1] - a[1]).slice(0, ig ? 10 : 8);
     const h = (z.y1 - z.y0) / ord.length, xb = z.M + (ig ? 190 : 230), xv = z.Wd - z.M - (ig ? 230 : 300), bw = xv - xb - 30;
     const max = ord[0][1] / s.D.naz.validi;
@@ -4398,8 +4457,8 @@ window.CARD = (function () {
   }
   /* ---------- 3 · la mappa ---------- */
   function card3(x, s) {
-    const z = cornice(x, { badge: 'LA MAPPA', kicker: s.ambito, title: titolo('c3', s), sub: s.conVoti ? s.scr + ' · colore più pieno dove il distacco dal secondo è più largo' : '', fonte: fonteMin(s) + '; confini IGN' });
-    if (!s.conVoti) return attesa(x, z, 'In attesa delle prime province');
+    const z = cornice(x, { badge: 'LA MAPPA', kicker: s.ambito, title: titolo('c3', s), sub: s.conVoti ? s.scr + ' · colore più intenso dove il vantaggio sul secondo è maggiore' : '', fonte: fonteMin(s) + '; confini IGN' });
+    if (!s.conVoti) return attesa(x, z, 'In attesa dei primi risultati provinciali');
     const ig = formato === 'ig', Hm = z.y1 - z.y0 + 10, Wm = ig ? z.Wd - 2 * z.M : 1000;
     const k = Math.min(Hm / MAPPA.h, Wm / MAPPA.w) * (ig ? .98 : 1), ox = z.M, oy = z.y0 - 10;
     const salvo = S.mapMode; S.mapMode = 'primo';
@@ -4423,8 +4482,8 @@ window.CARD = (function () {
   /* ---------- 4 · i seggi in bilico ---------- */
   function card4(x, s) {
     const z = cornice(x, { badge: 'SEGGI IN BILICO', kicker: s.ambito, title: titolo('c4', s), sub: s.conVoti ? s.scr + ' · l’ultimo seggio assegnato, provincia per provincia' : '', fonte: fonteMin(s),
-      nota: 'I voti in più che servirebbero al primo escluso per prendere l’ultimo seggio con il D’Hondt, sui voti contati finora.' });
-    if (!s.bil.length) return attesa(x, z, 'In attesa dei voti contati');
+      nota: 'Quanti voti in più servirebbero alla prima lista esclusa per ottenere l’ultimo seggio con il metodo D’Hondt, sulla base dei risultati disponibili.' });
+    if (!s.bil.length) return attesa(x, z, 'In attesa dei primi risultati');
     const ig = formato === 'ig', L = s.bil.slice(0, ig ? 9 : 6), h = (z.y1 - z.y0) / L.length, R = z.Wd - z.M;
     L.forEach((b, i) => {
       const y = z.y0 + i * h + h * .55, A = infoG(b.a.g), B = infoG(b.b.g), fz = Math.min(30, h * .36);
@@ -4463,8 +4522,8 @@ window.CARD = (function () {
   function card6(x, s) {
     const k = TR.vista, V = trVista(k), ig = formato === 'ig';
     const z = cornice(x, { badge: 'LA PROIEZIONE', kicker: s.ambito, title: titolo('c6', s), sub: (s.conVoti ? s.scr + ' · ' : '') + 'i seggi di ' + V.n + ' durante lo spoglio' + (V.magg ? ' · maggioranza a 176' : ''), fonte: fonteMin(s) + ' · proiezione della redazione',
-      nota: 'In giallo i seggi con i voti contati fino a quel momento; in chiaro la proiezione dello spoglio, con le forchette che comprendono 95 e 80 simulazioni su 100.' });
-    if (!trPieno()) return attesa(x, z, 'In attesa dei voti contati in tutte le province');
+      nota: 'La linea gialla mostra i seggi calcolati sui voti scrutinati in quel momento. La linea chiara indica la proiezione finale. Le fasce comprendono rispettivamente 95 e 80 simulazioni su 100.' });
+    if (!trPieno()) return attesa(x, z, 'In attesa dei risultati di tutte le province');
     const fz = ig ? 21 : 19, Wd = z.Wd, G = geoTraccia(Wd, z.y1, k, { l: z.M + 58, r: z.M, t: z.y0 + 6, b: 46 }), { pts, pp, X, Y, u, up, m } = G;
     const lineaH = (y, col, dash, w) => { x.beginPath(); x.moveTo(m.l, y); x.lineTo(Wd - m.r, y); x.strokeStyle = col; x.lineWidth = w || 1; x.setLineDash(dash || []); x.stroke(); x.setLineDash([]); };
     for (let v = G.lo; v <= G.hi + 1e-9; v += G.passo) { lineaH(Y(v), C.track); T(x, String(v), m.l - 12, Y(v) + 7, { font: F(500, fz), color: C.t3, align: 'right' }); }
@@ -4482,14 +4541,14 @@ window.CARD = (function () {
     const ux = X(u.x), dx = ux > Wd * .62 ? -16 : 16, al = dx < 0 ? 'right' : 'left', sopra = up && !!u.r && u.p[k] >= u.r[k];
     const punto = (cy, r, c) => { x.beginPath(); x.arc(ux, cy, r, 0, 7); x.fillStyle = c; x.fill(); };
     if (up) { x.globalAlpha = .3; x.fillStyle = TR_PROJ; x.fillRect(ux - 4, Y(u.b[k]), 8, Y(u.a[k]) - Y(u.b[k])); x.globalAlpha = 1; }
-    if (u.r) { punto(Y(u.r[k]), 7, TR_RAW); T(x, 'voti contati ' + u.r[k], ux + dx, Y(u.r[k]) + (sopra ? 30 : -14), { font: F(700, fz), color: TR_RAW, align: al }); }
+    if (u.r) { punto(Y(u.r[k]), 7, TR_RAW); T(x, 'voti scrutinati ' + u.r[k], ux + dx, Y(u.r[k]) + (sopra ? 30 : -14), { font: F(700, fz), color: TR_RAW, align: al }); }
     if (up) { punto(Y(u.p[k]), 9, C.bg); punto(Y(u.p[k]), 7, TR_PROJ); T(x, trEtichetta(u, k), ux + dx, Y(u.p[k]) + (sopra ? -16 : 34), { font: F(700, fz + 4), color: TR_PROJ, align: al }); }
   }
   /* ---------- 7 · i flussi elettorali ---------- */
   function card7(x, s) {
     const E = flStima(), ok = flussiPronti(E, s.D), ig = formato === 'ig';
     const z = cornice(x, { badge: 'I FLUSSI', kicker: s.ambito, title: titolo('c7', s), sub: ok ? 'Come hanno votato nel ' + E.a1 + ' gli elettori del ' + E.a0 + ' · stima su ' + nf(E.n) + ' comuni' : '', fonte: fonteMin(s) + ' · stima della redazione',
-      nota: 'Regressione ecologica sui comuni contati del tutto, a parte in ogni comunità autonoma. Sono stime, non conteggi: i flussi di pochi punti sono incerti.' });
+      nota: 'Stimiamo i passaggi di voto confrontando i risultati dei comuni a scrutinio completo, con un calcolo separato per ogni comunità autonoma. I passaggi di pochi punti sono particolarmente incerti.' });
     if (!ok) return attesa(x, z, 'I flussi si stimano dall’80% dello scrutinio');
     const LB = ig ? 210 : 330, nw = 18, y0 = z.y0 + 34, H = z.y1 - y0, g = geomFlussi(E, H, [z.M + LB, z.Wd - z.M - LB - nw]);
     T(x, E.a0, z.M + LB + nw / 2, z.y0 + 8, { font: F(700, 20), color: C.t2, align: 'center' });
@@ -4524,7 +4583,7 @@ window.CARD = (function () {
     const z = cornice(x, { badge: 'L’AFFLUENZA', kicker: s.ambito, title: titolo('c8', s),
       sub: ok ? (A.h >= FIN ? 'Alla chiusura, dallo scrutinio' + (A.momenti[A.h].frac < 0.995 ? ' · ' + s.scr.toLowerCase() : '') + ' · confronto con il 2023' : 'La rilevazione ' + hN.replace(/^alle /, 'delle ') + ' · confronto con il 2023 alla stessa ora') : '',
       fonte: ig ? 'Fonte: Ministero dell’Interno · senza l’estero' : 'Fonte: Ministero dell’Interno (' + s.data + ') · senza il voto dall’estero',
-      nota: ok && A.tutti.n ? (A.liv === 'com' ? 'Comuni raggruppati' : 'Province raggruppate') + ' secondo il primo partito del 2023 (Sumar è il predecessore del Frente Amplio); medie pesate sugli elettori, solo dove il dato è già arrivato.' : '' });
+      nota: ok && A.tutti.n ? (A.liv === 'com' ? 'Comuni raggruppati' : 'Province raggruppate') + ' in base al partito più votato nel 2023 (Sumar è il riferimento per il Frente Amplio). La media comprende i territori che hanno comunicato il dato e tiene conto del numero di elettori.' : '' });
     if (!ok) return attesa(x, z, 'La prima rilevazione è alle 14');
     const M = z.M, n = A.momenti.length, gap = ig ? 16 : 22, tw = (z.Wd - 2 * M - gap * (n - 1)) / n, th = ig ? 172 : 150, ty = z.y0 - 10;
     A.momenti.forEach((m, i) => {
@@ -4560,8 +4619,8 @@ window.CARD = (function () {
     const z = cornice(x, { badge: 'AFFLUENZA E VOTO', kicker: s.ambito, title: titolo('c9', s),
       sub: G ? (ig ? 'Un punto per comune · il voto a ' + nx + ' nel 2023' : 'Un punto per comune: l’affluenza ' + affNome(G.h) + ' rispetto al 2023 e il voto a ' + nx + ' nel 2023') : '',
       fonte: ig ? 'Fonte: Ministero dell’Interno · elaborazione' : 'Fonte: Ministero dell’Interno (' + s.data + ') · elaborazione della redazione',
-      nota: 'Ogni punto è grande quanto i suoi elettori; retta e correlazione r sono pesate sugli elettori. Una correlazione fra comuni dice dove l’affluenza sale di più, non chi va a votare.' });
-    if (!G) return attesa(x, z, 'Il grafico arriva quando l’80% dei comuni ha il dato');
+      nota: 'Ogni punto rappresenta un comune: i più grandi hanno più elettori e pesano di più nella linea di tendenza e nella correlazione r. Le scelte dei singoli elettori restano sconosciute.' });
+    if (!G) return attesa(x, z, 'Il grafico compare quando l’80% dei comuni ha comunicato il dato');
     const { lim, passoY, xmax } = affScala(G.pts), fz = ig ? 19 : 18;
     let lx = z.M; const ly = z.y0 - 4;
     AFF_GRUPPI.filter(g => G.pts.some(p => p.g === g)).forEach(g => {
@@ -4592,59 +4651,215 @@ window.CARD = (function () {
     }
   }
 
+  /* ---------- i dati delle quattro card nuove ---------- */
+  function senRiassunto() {
+    if (SEN.stato !== 'ok') return null;
+    const col = collegiSenato(), TOT = SEN_TOT(), tot = {}, es = {}; let conVoti = 0;
+    for (const d of col) { const e = es[d.k] = esitoSenato(SEN.live && SEN.live[d.k], d.s); if (!e) continue; conVoti++; for (const g in e.sg) tot[g] = (tot[g] || 0) + e.sg[g]; }
+    const caldi = col.filter(d => es[d.k] && es[d.k].margine && es[d.k].eletti.length).sort((a, b) => es[a.k].margine.d - es[b.k].margine.d).slice(0, 3).map(d => ({ n: d.n, e: es[d.k] }));
+    return { TOT, tot, conVoti, ncol: col.length, caldi };
+  }
+  function cittaDati() {
+    const w = AFF.w || {}, out = [];
+    for (const [ine, nome] of CITTA) {
+      const d = COM.live && Object.keys(COM.live).length ? datoComune(ine) : null;
+      if (!d || !(d.x[5] > 0)) { out.push({ nome, vivo: false }); continue; }
+      const q = {}; for (const k in d.g) q[k] = d.g[k] / d.x[5];
+      const q23 = w[ine] ? w[ine].q : {}, primo = Object.entries(q).sort((a, b) => b[1] - a[1])[0];
+      out.push({ nome, vivo: true, q, q23, primo, frac: d.frac });
+    }
+    return out;
+  }
+  const AL = g => (FL_AL && FL_AL[g]) || 'a ' + nomeBreve(infoG(g));
+  /* il nome con l'articolo: «il PP», «Vox», «il Frente Amplio»; Il = con la maiuscola */
+  const IL = g => AL(g).replace(/^al /, 'il ').replace(/^allo /, 'lo ').replace(/^all’/, 'l’').replace(/^ai /, 'i ').replace(/^agli /, 'gli ').replace(/^alla /, 'la ').replace(/^a /, '');
+  const Il = g => { const t = IL(g); return t.charAt(0).toUpperCase() + t.slice(1); };
+  const elencoE = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1] : a.join('');
+  /* il nome di un exit poll di prova, «Prova A · exit poll simulato», nei post diventa «exit poll simulato A» */
+  const nomeExit = f => { const m = /^Prova (\S+) · (exit poll .*)$/.exec(f.n); return m ? m[2] + ' ' + m[1] : /exit poll/i.test(f.n) ? f.n : 'exit poll ' + (f.s || f.n); };
+
+  /* ---------- 10 · il Senato ---------- */
+  function card10(x, s) {
+    const R = senRiassunto(), ig = formato === 'ig';
+    const z = cornice(x, { badge: 'IL SENATO', kicker: s.ambito, title: titolo('c10', s), sub: R && R.conVoti ? R.TOT + ' senatori in ' + R.ncol + ' collegi' + (R.conVoti < R.ncol ? ' · eletti o in posizione utile, risultati in ' + R.conVoti + ' collegi' : ' · eletti') : '', fonte: fonteMin(s),
+      nota: 'Al Senato si votano i singoli candidati. Nelle province peninsulari, di solito il partito più votato elegge tre senatori e il secondo uno. Il conteggio comprende soltanto i senatori eletti direttamente dai cittadini.' });
+    if (!R || !R.conVoti) return attesa(x, z, 'In attesa dei voti del Senato');
+    const M = z.M, Wt = z.Wd - 2 * M, gs = ordineBlocchi(Object.keys(R.tot).filter(g => R.tot[g]), R.tot), nb = Object.values(R.tot).reduce((a, b) => a + b, 0) || 1;
+    let bx = M; const by = z.y0, bh = ig ? 54 : 46;
+    gs.forEach(g => { const w = R.tot[g] / nb * Wt; fillRR(x, bx, by, Math.max(2, w - 2), bh, 4, infoG(g).c); bx += w; });
+    const t = totBlocchi({ seggi: R.tot });
+    /* la barra ha a sinistra il PSOE e alleati, a destra PP e Vox: le scritte seguono */
+    T(x, 'PSOE e alleati ' + t.S, M, by + bh + 34, { font: F(800, ig ? 26 : 24), color: BLOCCHI.S.c });
+    T(x, 'PP e Vox ' + t.D, z.Wd - M, by + bh + 34, { font: F(800, ig ? 26 : 24), color: BLOCCHI.D.c, align: 'right' });
+    const ord = Object.keys({ ...R.tot, ...SEN.tot23 }).filter(g => R.tot[g] || SEN.tot23[g]).sort((a, b) => (R.tot[b] || 0) - (R.tot[a] || 0)).slice(0, ig ? 10 : 8);
+    const cols = ig ? 2 : 4, cw = Wt / cols, y0 = by + bh + (ig ? 96 : 84), rh = ig ? 64 : 58;
+    ord.forEach((g, i) => {
+      const cx = M + (i % cols) * cw, cy = y0 + Math.floor(i / cols) * rh, p = infoG(g), n = R.tot[g] || 0, d = n - (SEN.tot23[g] || 0);
+      fillRR(x, cx, cy - 18, 18, 18, 9, p.c);
+      T(x, cut(x, nomeBreve(p), cw - 150, F(700, 24)), cx + 28, cy, { font: F(700, 24) });
+      T(x, String(n), cx + cw - 70, cy + 2, { font: F(700, 32, 'serif'), align: 'right' });
+      T(x, d ? segno(d, 0) : '=', cx + cw - 16, cy, { font: F(700, 20), align: 'right', color: d > 0 ? C.green : d < 0 ? C.red : C.t3 });
+    });
+    const yc = y0 + Math.ceil(ord.length / cols) * rh + (ig ? 40 : 26);
+    if (R.caldi.length && yc + 40 < z.y1) {
+      T(x, 'I COLLEGI PIÙ CONTESI', M, yc, { font: F(800, ig ? 17 : 16), color: C.t3 });
+      R.caldi.slice(0, ig ? 3 : 2).forEach((c, i) => {
+        const m = c.e.margine, A = infoG(m.dentro[1]), B = infoG(m.fuori[1]);
+        T(x, cut(x, c.n + ': ' + nf(m.d) + ' voti fra ' + nomeBreve(A) + ' e ' + nomeBreve(B), Wt, F(600, ig ? 22 : 21)), M, yc + 36 + i * (ig ? 36 : 32), { font: F(600, ig ? 22 : 21), color: C.t1 });
+      });
+    }
+  }
+  /* ---------- 11 · le comunità autonome ---------- */
+  function card11(x, s) {
+    const L = ccaaRaggruppa(), vivo = L.some(o => o.validi > 0), ig = formato === 'ig';
+    const z = cornice(x, { badge: 'LE COMUNITÀ', kicker: s.ambito, title: titolo('c11', s), sub: vivo ? s.scr + (ig ? ' · voti scrutinati e seggi per comunità' : ' · voti scrutinati e seggi del D’Hondt, sommati per comunità autonoma') : '', fonte: fonteMin(s),
+      nota: 'Per le comunità con più deputati, il numero indica la percentuale del partito in testa sui voti scrutinati. Ogni punto rappresenta un seggio attribuito in una provincia. I totali nazionali comprendono le liste territoriali collegate.' });
+    if (!vivo) return attesa(x, z, 'In attesa dei primi risultati');
+    const M = z.M, cols = ig ? 2 : 4, rows = ig ? 5 : 2, L2 = L.filter(o => o.validi > 0).slice(0, cols * rows), gap = ig ? 14 : 16;
+    const tw = (z.Wd - 2 * M - gap * (cols - 1)) / cols, th = (z.y1 - z.y0 + 6 - gap * (rows - 1)) / rows;
+    L2.forEach((o, i) => {
+      const tx = M + (i % cols) * (tw + gap), ty = z.y0 - 6 + Math.floor(i / cols) * (th + gap);
+      const ord = Object.entries(o.g).sort((a, b) => b[1] - a[1]), [g1, v1] = ord[0], p = infoG(g1);
+      fillRR(x, tx, ty, tw, th, 10, C.panel); fillRR(x, tx, ty, 6, th, 3, p.c);
+      T(x, cut(x, o.n, tw - 40, F(700, ig ? 25 : 23)), tx + 22, ty + 38, { font: F(700, ig ? 25 : 23) });
+      T(x, o.seggi + (o.seggi === 1 ? ' seggio' : ' seggi') + ' · ' + pctScr(o.mesas ? o.esc / o.mesas : 0), tx + 22, ty + 64, { font: F(500, 17), color: C.t3 });
+      T(x, nomeBreve(p) + ' ' + nf(v1 / o.validi * 100, 1) + '%', tx + 22, ty + (ig ? 108 : 104), { font: F(700, ig ? 30 : 28, 'serif'), color: C.t1 });
+      const o2 = ord[1]; if (o2) T(x, cut(x, nomeBreve(infoG(o2[0])) + ' ' + nf(o2[1] / o.validi * 100, 1) + '%', tw - 40, F(600, 19)), tx + 22, ty + (ig ? 138 : 132), { font: F(600, 19), color: C.t2 });
+      /* i seggi in pallini */
+      const seg = Object.entries(o.seg).filter(([, n]) => n > 0).sort((a, b) => ORD_BLOCCHI.indexOf(infoG(a[0]).b) - ORD_BLOCCHI.indexOf(infoG(b[0]).b) || b[1] - a[1]);
+      /* i seggi in pallini, nello spazio libero del riquadro: sotto il testo (X) o nella metà destra
+         (Instagram); quante righe usare si sceglie perché i pallini siano più grandi possibile */
+      const ax = ig ? tx + tw * .5 : tx + 22, aw = ig ? tw * .5 - 22 : tw - 44, ay = ig ? ty + 58 : ty + 150, ah = ig ? th - 80 : th - 166;   /* su Instagram sotto la riga del nome, che può essere lunga */
+      let nr = 1, r = 0;
+      for (let k = 1; k <= 8; k++) { const rr = Math.min(9, aw / Math.ceil(o.seggi / k) / 2.6, ah / k / 2.6); if (rr > r) { r = rr; nr = k; } }
+      const perRiga = Math.ceil(o.seggi / nr), y1 = ay + (ah - nr * r * 2.6) / 2 + r;
+      let n0 = 0;
+      seg.forEach(([gg, n]) => { for (let k = 0; k < n; k++, n0++) { const px = ax + (n0 % perRiga) * r * 2.6, py = y1 + Math.floor(n0 / perRiga) * r * 2.6; x.beginPath(); x.arc(px + r, py, r, 0, 7); x.fillStyle = infoG(gg).c; x.fill(); } });
+    });
+  }
+  /* ---------- 12 · le grandi città ---------- */
+  function card12(x, s) {
+    const Cd = cittaDati(), vivi = Cd.filter(c => c.vivo), ig = formato === 'ig';
+    const z = cornice(x, { badge: 'LE GRANDI CITTÀ', kicker: s.ambito, title: titolo('c12', s), sub: vivi.length ? 'I dodici comuni con più elettori · ' + 'risultati in ' + vivi.length + ' su 12' : '', fonte: fonteMin(s),
+      nota: 'Percentuali sui voti validi scrutinati in ciascun comune. Tra parentesi, la variazione in punti rispetto al 2023. Il riferimento per il Frente Amplio è Sumar.' });
+    if (!vivi.length) return attesa(x, z, 'In attesa dei voti delle città');
+    const M = z.M, cols = ig ? 1 : 2, rows = Math.ceil(12 / cols), gap = 26, cw = (z.Wd - 2 * M - gap * (cols - 1)) / cols, rh = (z.y1 - z.y0 + 10) / rows, fz = Math.min(ig ? 24 : 23, rh * .42);
+    Cd.forEach((c, i) => {
+      const cx = M + Math.floor(i / rows) * (cw + gap), cy = z.y0 + (i % rows) * rh + rh * .55;
+      T(x, cut(x, c.nome, cw * .3, F(700, fz)), cx, cy, { font: F(700, fz) });
+      if (!c.vivo) { T(x, 'in attesa', cx + cw * .32, cy, { font: F(500, fz * .85), color: C.t3 }); return; }
+      const [g1, q1] = c.primo, p = infoG(g1);
+      fillRR(x, cx + cw * .32, cy - fz * .62, fz * .55, fz * .55, fz * .27, p.c);
+      T(x, nomeBreve(p) + ' ' + nf(q1 * 100, 1) + '%', cx + cw * .32 + fz * .85, cy, { font: F(700, fz) });
+      const d1 = c.q23[g1] != null ? (q1 - c.q23[g1]) * 100 : null;
+      if (d1 != null) T(x, '(' + segno(d1) + ')', cx + cw * .32 + fz * .85 + W(x, nomeBreve(p) + ' ' + nf(q1 * 100, 1) + '%  ', F(700, fz)), cy, { font: F(600, fz * .8), color: d1 >= 0.05 ? C.green : d1 <= -0.05 ? C.red : C.t3 });
+      const sec = Object.entries(c.q).sort((a, b) => b[1] - a[1])[1];
+      if (sec) T(x, nomeBreve(infoG(sec[0])) + ' ' + nf(sec[1] * 100, 1) + '%', cx + cw, cy, { font: F(500, fz * .8), color: C.t2, align: 'right' });
+    });
+  }
+  /* ---------- 13 · voti e seggi ---------- */
+  function card13(x, s) {
+    const ig = formato === 'ig', D = s.D;
+    const z = cornice(x, { badge: 'VOTI E SEGGI', kicker: s.ambito, title: titolo('c13', s), sub: s.conVoti ? 'Seggi in più o in meno rispetto a un collegio unico nazionale · ' + s.scr.toLowerCase() : '', fonte: fonteMin(s) + ' · elaborazione della redazione',
+      nota: 'Confronto: gli stessi voti ripartiti con il D’Hondt in un’unica circoscrizione da 350 seggi, senza soglia. Indice di Gallagher: 0 indica seggi esattamente proporzionali ai voti.' });
+    if (!s.conVoti) return attesa(x, z, 'In attesa dei primi risultati');
+    const PN = proporzionaleNazionale(D.gv, D.naz.validi), G = gallagher(D.gv, D.gs, D.naz.validi), nS = sum(D.gs);
+    const gr = Object.keys(D.gv).filter(g => (D.gs[g] || 0) > 0 || (PN[g] || 0) > 0).sort((a, b) => D.gv[b] - D.gv[a]).slice(0, ig ? 10 : 8);
+    const M = z.M, hr = (z.y1 - z.y0) / (gr.length + .6), nameW = ig ? 230 : 280, valW = ig ? 300 : 380, xb0 = M + nameW, xb1 = z.Wd - M - valW, cx = (xb0 + xb1) / 2, half = (xb1 - xb0) / 2 - 50;
+    const maxd = Math.max(1, ...gr.map(g => Math.abs((D.gs[g] || 0) - (PN[g] || 0))));
+    T(x, 'INDICE DI SPROPORZIONE ' + nf(G, 1), M, z.y0 - 4, { font: F(800, 17), color: C.amber });
+    T(x, 'VOTI → SEGGI', z.Wd - M, z.y0 - 4, { font: F(800, 16), color: C.t3, align: 'right' });
+    x.fillStyle = C.line; x.fillRect(cx, z.y0 + 10, 1.5, hr * gr.length);
+    gr.forEach((g, i) => {
+      const p = infoG(g), yy = z.y0 + 10 + (i + .62) * hr, fz = Math.min(ig ? 26 : 25, hr * .46), d = (D.gs[g] || 0) - (PN[g] || 0), bw = Math.abs(d) / maxd * half;
+      fillRR(x, M, yy - fz * .62, fz * .55, fz * .55, fz * .27, p.c);
+      T(x, cut(x, nomeBreve(p), nameW - fz - 16, F(700, fz)), M + fz, yy, { font: F(700, fz) });
+      if (d) fillRR(x, d > 0 ? cx : cx - bw, yy - fz * .72, Math.max(3, bw), fz * .82, 4, d > 0 ? C.green : C.red);
+      T(x, (d > 0 ? '+' : d < 0 ? '−' : '±') + Math.abs(d), d >= 0 ? cx + bw + 10 : cx - bw - 10, yy, { font: F(700, fz * .95), align: d >= 0 ? 'left' : 'right' });
+      T(x, nf(D.gv[g] / D.naz.validi * 100, 1) + '% → ' + nf((D.gs[g] || 0) / nS * 100, 1) + '%', z.Wd - M, yy, { font: F(600, fz * .85), align: 'right', color: C.t2 });
+    });
+  }
+
   const CARDS = [
     { id: 'c1', nome: 'Card 1 — I 350 seggi', file: 'spagna_1_seggi.png', fn: card1, ok: () => true },
     { id: 'c2', nome: 'Card 2 — Il voto', file: 'spagna_2_voto.png', fn: card2, ok: s => s.conVoti },
     { id: 'c3', nome: 'Card 3 — La mappa', file: 'spagna_3_mappa.png', fn: card3, ok: s => s.conVoti },
     { id: 'c4', nome: 'Card 4 — I seggi in bilico', file: 'spagna_4_bilico.png', fn: card4, ok: s => s.bil.length > 0 },
     { id: 'c5', nome: 'Card 5 — Gli exit poll', file: 'spagna_5_exit_poll.png', fn: card5, ok: s => s.ex.length > 0 },
-    { id: 'c6', nome: 'Card 6 — La forchetta che si stringe', file: 'spagna_6_forchetta.png', fn: card6, ok: () => trPieno() },
+    { id: 'c6', nome: 'Card 6 — Come cambia la stima dei seggi', file: 'spagna_6_forchetta.png', fn: card6, ok: () => trPieno() },
     { id: 'c7', nome: 'Card 7 — I flussi elettorali', file: 'spagna_7_flussi.png', fn: card7, ok: s => flussiPronti(flStima(), s.D) },
     { id: 'c8', nome: 'Card 8 — L’affluenza', file: 'spagna_8_affluenza.png', fn: card8, ok: () => affPredefinito() >= 0 },
-    { id: 'c9', nome: 'Card 9 — Affluenza e voto del 2023', file: 'spagna_9_affluenza_voto.png', fn: card9, ok: () => !!affGraficoPronto() }
+    { id: 'c9', nome: 'Card 9 — Affluenza e voto del 2023', file: 'spagna_9_affluenza_voto.png', fn: card9, ok: () => !!affGraficoPronto() },
+    { id: 'c10', nome: 'Card 10 — Il Senato', file: 'spagna_10_senato.png', fn: card10, ok: () => { const R = senRiassunto(); return !!(R && R.conVoti); } },
+    { id: 'c11', nome: 'Card 11 — Le comunità autonome', file: 'spagna_11_comunita.png', fn: card11, ok: () => ccaaRaggruppa().some(o => o.validi > 0) },
+    { id: 'c12', nome: 'Card 12 — Le grandi città', file: 'spagna_12_citta.png', fn: card12, ok: () => cittaDati().some(c => c.vivo) },
+    { id: 'c13', nome: 'Card 13 — Voti e seggi', file: 'spagna_13_voti_seggi.png', fn: card13, ok: s => s.conVoti }
   ];
+  function primiCcaa() {
+    const n = {}; ccaaRaggruppa().filter(o => o.validi > 0).forEach(o => { const t = Object.entries(o.g).sort((a, b) => b[1] - a[1])[0]; if (t) n[t[0]] = (n[t[0]] || 0) + 1; });
+    return Object.entries(n).sort((a, b) => b[1] - a[1]);
+  }
+  function premioVS(D) {
+    const PN = proporzionaleNazionale(D.gv, D.naz.validi);
+    return Object.keys(D.gv).map(g => [g, (D.gs[g] || 0) - (PN[g] || 0)]).sort((a, b) => b[1] - a[1]);
+  }
   const AFF_DOVE = { PP: 'il PP', PSOE: 'il PSOE', VOX: 'Vox', FA: 'Sumar', ALT: 'i partiti regionali o altri' };
   function affTitolo8() {
     const A = affRiepilogo(); if (A.h < 0) return 'L’affluenza in Spagna, rilevazione dopo rilevazione';
-    const m = A.momenti[A.h], d = m.p23 ? ': ' + segno(m.p - m.p23) + ' punti sul 2023' : '';
+    const m = A.momenti[A.h], d = m.p23 ? ', ' + segno(m.p - m.p23) + ' punti rispetto al 2023' : '';
     if (A.h >= affFIN()) return (m.frac < 0.995 ? 'Affluenza al ' + nf(m.p, 1) + '% con lo scrutinio ' + alPct(m.frac).replace(/^(al|allo|all’) /, 'al ') : 'Ha votato il ' + nf(m.p, 1) + '% degli elettori') + d;
-    return affNome(A.h).replace(/^a/, 'A') + ' ha votato il ' + nf(m.p, 1) + '%' + d;
+    return affNome(A.h).replace(/^a/, 'A') + ' ha votato il ' + nf(m.p, 1) + '% degli elettori' + d;
   }
   function affTitolo9() {
     const G = affGraficoPronto(), xk = AFF.x, nx = AFF_X[xk].n;
     if (!G || !G.R) return 'Affluenza e voto del 2023, comune per comune';
     if (Math.abs(G.R.r) < 0.1) return 'L’affluenza ' + affNome(G.h) + ' non segue il voto del 2023';
-    return 'Dove ' + nx + (xk === 'D' ? ' erano più forti' : ' era più forte') + ' l’affluenza sale ' + (G.R.b > 0 ? 'di più' : 'di meno');
+    return 'L’affluenza cresce ' + (G.R.b > 0 ? 'di più' : 'di meno') + ' nei comuni in cui ' + nx + (xk === 'D' ? ' erano più forti' : ' era più forte');
   }
 
   /* ---------- titoli e testi ---------- */
   function autoTitolo(id, s) {
-    if (id === 'c1') return s.f.tipo === 'base' ? 'Il Congresso uscente: PP e Vox a ' + s.t.D + ' seggi' : s.t.D >= MAGG ? 'PP e Vox hanno la maggioranza: ' + s.t.D + ' seggi su 350' : 'PP e Vox si fermano a ' + s.t.D + ' seggi: ne servono 176';
-    if (id === 'c2') { if (!s.conVoti) return 'Il voto in Spagna, partito per partito'; const o = Object.entries(s.D.gv).sort((a, b) => b[1] - a[1]); return nomeBreve(infoG(o[0][0])) + ' primo con il ' + nf(o[0][1] / s.D.naz.validi * 100, 1) + '%, ' + nomeBreve(infoG(o[1][0])) + ' al ' + nf(o[1][1] / s.D.naz.validi * 100, 1) + '%'; }
-    if (id === 'c3') return 'Chi vince dove: il primo partito provincia per provincia';
-    if (id === 'c4') { const n = s.bil.filter(b => b.manca < 1000).length; return n ? n + (n === 1 ? ' seggio si decide' : ' seggi si decidono') + ' per meno di mille voti' : 'L’ultimo seggio, provincia per provincia'; }
-    if (id === 'c5') { if (!s.ex.length) return 'Gli exit poll'; const v = s.ex.map(e => totBlocchi(e).D), a = Math.min(...v), b = Math.max(...v); return 'Gli exit poll: PP e Vox ' + (a === b ? 'a ' + a : 'fra ' + a + ' e ' + b) + ' seggi'; }
-    if (id === 'c6') { const u = TR.p[TR.p.length - 1], k = TR.vista, V = trVista(k); if (!u) return 'Lo spoglio, aggiornamento dopo aggiornamento'; return u.p ? V.n + ': la proiezione dà ' + u.p[k] + ' seggi' + (u.a[k] !== u.b[k] ? ', fra ' + u.a[k] + ' e ' + u.b[k] : '') : (u.r ? V.n + ' a ' + u.r[k] + ' seggi con i voti contati' : 'Lo spoglio, aggiornamento dopo aggiornamento'); }
-    if (id === 'c7') { const t = flPassaggio(flStima()); return t ? 'Il passaggio più grande: ' + t.n + ' elettori ' + FL_DI[t.j] + ' su 100 vanno ' + FL_AL[t.k] : 'Da dove vengono i voti'; }
+    if (id === 'c1') { if (s.f.tipo === 'base') return 'Il Congresso uscente: il blocco di PP e Vox a ' + s.t.D + ' seggi'; const certo = s.f.tipo === 'scrutinio' || s.f.tipo === 'manuale'; if (certo) return s.t.D >= MAGG ? 'Il blocco di PP e Vox ha la maggioranza con ' + s.t.D + ' seggi su 350' : 'Il blocco di PP e Vox si ferma a ' + s.t.D + ' seggi: la maggioranza è a 176'; const sec = s.f.tipo === 'exit' ? (PROVA ? 'Secondo l’exit poll di prova' : 'Secondo l’exit poll ' + (s.f.s || s.f.n)) : s.f.tipo === 'proiez' ? 'Secondo la proiezione' : 'Secondo i sondaggi'; return sec + ', PP e Vox ' + (s.t.D >= MAGG ? 'avrebbero la maggioranza: ' + s.t.D + ' seggi' : 'si fermerebbero a ' + s.t.D + ' seggi su 176'); }
+    if (id === 'c2') { if (!s.conVoti) return 'Il voto in Spagna, partito per partito'; const o = Object.entries(s.D.gv).sort((a, b) => b[1] - a[1]); return Il(o[0][0]) + ' è il primo partito con il ' + nf(o[0][1] / s.D.naz.validi * 100, 1) + '%. ' + Il(o[1][0]) + ' ottiene il ' + nf(o[1][1] / s.D.naz.validi * 100, 1) + '%'; }
+    if (id === 'c3') return 'Il partito più votato in ogni circoscrizione';
+    if (id === 'c4') { const n = s.bil.filter(b => b.manca < 1000).length; return n ? 'Per ' + n + (n === 1 ? ' seggio' : ' seggi') + ' il margine è inferiore a mille voti' : 'L’ultimo seggio, provincia per provincia'; }
+    if (id === 'c5') { if (!s.ex.length) return 'Gli exit poll'; const v = s.ex.map(e => totBlocchi(e).D), a = Math.min(...v), b = Math.max(...v); return (s.ex.length === 1 ? 'L’exit poll assegna' : 'Gli exit poll assegnano') + ' al blocco di PP e Vox ' + (a === b ? a : 'tra ' + a + ' e ' + b) + ' seggi'; }
+    if (id === 'c6') { const u = TR.p[TR.p.length - 1], k = TR.vista, V = trVista(k), chi = k === 'D' ? 'il blocco di PP e Vox' : k === 'S' ? 'il PSOE con gli alleati' : IL(k); if (!u) return 'Lo scrutinio, aggiornamento dopo aggiornamento'; return u.p ? 'Secondo la proiezione, ' + chi + ' avrebbe ' + u.p[k] + ' seggi' + (u.a[k] !== u.b[k] ? ', tra ' + u.a[k] + ' e ' + u.b[k] : '') : (u.r ? 'Con i voti scrutinati, ' + chi + ' arriva a ' + u.r[k] + ' seggi' : 'Lo scrutinio, aggiornamento dopo aggiornamento'); }
+    if (id === 'c7') { const t = flPassaggio(flStima()); return t ? 'Secondo la stima, ' + t.n + ' elettori ' + FL_DI[t.j] + ' su 100 sono passati ' + FL_AL[t.k] : 'Da dove vengono i voti'; }
     if (id === 'c8') return affTitolo8();
     if (id === 'c9') return affTitolo9();
+    if (id === 'c10') { const R = senRiassunto(); if (!R || !R.conVoti) return 'Il Senato'; const t = totBlocchi({ seggi: R.tot }); return 'Senato, ' + t.D + ' seggi su ' + R.TOT + ' al blocco di PP e Vox e ' + t.S + ' al PSOE e ai suoi alleati'; }
+    if (id === 'c11') { const P = primiCcaa(); if (!P.length) return 'Il voto nelle comunità autonome'; return Il(P[0][0]) + ' è primo in ' + P[0][1] + ' dei 19 territori' + (P[1] ? ', ' + IL(P[1][0]) + ' in ' + P[1][1] : ''); }
+    if (id === 'c12') { const v = cittaDati().filter(c => c.vivo); if (!v.length) return 'Le grandi città'; if (v.length === 1) return 'Grandi città: a ' + v[0].nome + ' è primo ' + IL(v[0].primo[0]); const n = {}; v.forEach(c => { n[c.primo[0]] = (n[c.primo[0]] || 0) + 1; }); const o = Object.entries(n).sort((a, b) => b[1] - a[1]); return Il(o[0][0]) + ' è primo in ' + o[0][1] + ' delle ' + v.length + ' grandi città' + (v.length < 12 ? ' con risultati' : '') + (o[1] ? ', ' + IL(o[1][0]) + ' in ' + o[1][1] : ''); }
+    if (id === 'c13') { if (!s.conVoti) return 'Voti e seggi'; const P = premioVS(s.D), a = P[0]; return a && a[1] > 0 ? 'Con il riparto per circoscrizione ' + IL(a[0]) + ' ottiene ' + a[1] + (a[1] === 1 ? ' seggio' : ' seggi') + ' in più' : 'Voti e seggi: quanto pesa il riparto per circoscrizione'; }
     return '';
   }
   function autoPost(id, s) {
     const u = ' ' + URL_PAGINA, u_ = u, tag = ' #29N';
-    if (id === 'c1') return '🇪🇸 Spagna, ' + (s.f.tipo === 'scrutinio' ? s.scr.toLowerCase() : nomeF(s.f)) + ': PP ' + (s.f.seggi.PP || 0) + ', PSOE ' + (s.f.seggi.PSOE || 0) + ', Vox ' + (s.f.seggi.VOX || 0) + ', Frente Amplio ' + (s.f.seggi.FA || 0) + '. PP e Vox a ' + s.t.D + ' seggi, la maggioranza è a 176.' + tag + u;
-    if (id === 'c2') return '🇪🇸 Il voto in Spagna, ' + (s.conVoti ? s.scr.toLowerCase() : '') + '. Tutti i risultati, provincia per provincia:' + tag + u;
-    if (id === 'c3') return '🗺️ Spagna, chi vince dove: il primo partito nelle 52 circoscrizioni.' + tag + u;
-    if (id === 'c4') { const b = s.bil[0]; return '⚖️ I seggi in bilico' + (b ? ': a ' + b.n + ' a ' + nomeBreve(infoG(b.b.g)) + ' mancano ' + nf(b.manca) + ' voti per strappare l’ultimo seggio a ' + nomeBreve(infoG(b.a.g)) : '') + '.' + tag + u; }
-    if (id === 'c5') return '📊 Spagna, gli exit poll: ' + s.ex.map(e => e.s + ' PP+Vox ' + totBlocchi(e).D).join(', ') + '. Maggioranza a 176.' + tag + u;
-    if (id === 'c6') { const u = TR.p[TR.p.length - 1], k = TR.vista, V = trVista(k); if (!u) return ''; return '📈 Spagna, ' + s.scr.toLowerCase() + ': ' + (u.p ? 'la proiezione dà ' + V.a + ' ' + u.p[k] + ' seggi (forchetta ' + u.a[k] + '–' + u.b[k] + ')' : u.r ? V.n + ' a ' + u.r[k] + ' seggi con i voti contati' : 'lo spoglio è appena cominciato') + (V.magg ? '. La maggioranza è a 176.' : '.') + tag + u_; }
-    if (id === 'c7') { const E = flStima(), t = flPassaggio(E); return '🔀 Spagna, i flussi elettorali dal ' + (E ? E.a0 : '2023') + ': ' + (t ? t.n + ' elettori ' + FL_DI[t.j] + ' su 100 vanno ' + FL_AL[t.k] + '. ' : '') + 'Stima della redazione sui comuni già contati.' + tag + u_; }
+    if (id === 'c1') { const sg = s.f.seggi, certo = s.f.tipo === 'scrutinio' || s.f.tipo === 'manuale'; if (certo) return '🇪🇸 Spagna, ' + (s.f.tipo === 'scrutinio' ? s.scrF : 'secondo i dati della redazione') + ' il PP ha ' + (sg.PP || 0) + ' seggi, il PSOE ' + (sg.PSOE || 0) + ', Vox ' + (sg.VOX || 0) + ' e il Frente Amplio ' + (sg.FA || 0) + '. Il blocco di PP e Vox arriva a ' + s.t.D + ' seggi. ' + (s.t.D >= MAGG ? 'La maggioranza assoluta è a 176.' : 'Per la maggioranza assoluta ne servono 176.') + tag + u; return '🇪🇸 Spagna, ' + (s.f.tipo === 'exit' ? nomeExit(s.f) : s.f.tipo === 'proiez' ? 'proiezione sui dati comunali ' + s.scrF.replace(/^con lo /, 'con lo ') : 'media dei sondaggi') + '. Seggi stimati: PP ' + (sg.PP || 0) + ', PSOE ' + (sg.PSOE || 0) + ', Vox ' + (sg.VOX || 0) + ', Frente Amplio ' + (sg.FA || 0) + '. Il blocco di PP e Vox arriverebbe a ' + s.t.D + ' seggi. La maggioranza assoluta è a 176.' + tag + u; }
+    if (id === 'c2') return '🇪🇸 Spagna, ' + (!s.conVoti ? 'qui trovi i risultati del voto, provincia per provincia.' : (s.D.naz.frac >= 1 ? 'lo scrutinio è completo' : 'scrutinio ' + alPct(s.D.naz.frac)) + '. Qui trovi i risultati del voto, provincia per provincia.') + tag + u;
+    if (id === 'c3') return '🗺️ Spagna, la mappa mostra il partito più votato in ciascuna delle 52 circoscrizioni.' + tag + u;
+    if (id === 'c4') { const b = s.bil[0]; return '⚖️ ' + (b ? 'A ' + b.n + ' ' + AL(b.b.g) + ' servirebbero ' + nf(b.manca) + ' voti in più per ottenere l’ultimo seggio, che con i voti scrutinati va ' + AL(b.a.g) + '.' : 'Spagna, i seggi in bilico circoscrizione per circoscrizione.') + tag + u; }
+    if (id === 'c5') return '📊 Spagna, i seggi attribuiti al blocco di PP e Vox ' + (s.ex.length === 1 ? 'nell’exit poll' : 'nei diversi exit poll') + '. ' + s.ex.map(e => e.s + ' ' + totBlocchi(e).D).join(', ') + '. Per la maggioranza assoluta ne servono 176.' + tag + u;
+    if (id === 'c6') { const u = TR.p[TR.p.length - 1], k = TR.vista, V = trVista(k), chi = k === 'D' ? 'il blocco di PP e Vox' : k === 'S' ? 'il PSOE con gli alleati' : IL(k); if (!u) return ''; return '📈 Spagna, ' + (u.p ? s.scrF + ' la proiezione assegna ' + u.p[k] + ' seggi ' + (k === 'D' ? 'al blocco di PP e Vox' : V.a) + (u.a[k] !== u.b[k] ? ' (intervallo ' + u.a[k] + '–' + u.b[k] + ')' : '') : u.r ? s.scrF + ' ' + chi + ' arriva a ' + u.r[k] + ' seggi' : 'lo scrutinio è appena cominciato') + (V.magg ? '. La maggioranza assoluta è a 176.' : '.') + tag + u_; }
+    if (id === 'c7') { const E = flStima(), t = flPassaggio(E); return '🔀 Spagna, come è cambiato il voto dal ' + (E ? E.a0 : '2023') + '? ' + (t ? 'Secondo la stima della redazione, basata sui comuni già scrutinati, circa ' + t.n + ' elettori ' + FL_DI[t.j] + ' su 100 sono passati ' + FL_AL[t.k] + '.' : 'La stima della redazione sui comuni già scrutinati.') + tag + u_; }
     if (id === 'c8') {
       const A = affRiepilogo(); if (A.h < 0) return '';
       const m = A.momenti[A.h], top = A.righe.filter(r => r.M.n && r.M.d >= 0.1).sort((a, b) => b.M.d - a.M.d)[0];
-      return '🗳️ Spagna, affluenza ' + affNome(A.h) + ': ' + nf(m.p, 1) + '%' + (m.p23 ? ' (' + segno(m.p - m.p23) + ' punti sul 2023)' : '') + '.' + (top ? ' Sale di più dove nel 2023 ' + (top.g === 'ALT' ? 'avevano vinto ' : 'aveva vinto ') + AFF_DOVE[top.g] + ' (' + segno(top.M.d) + ').' : '') + tag + u_;
+      return '🗳️ In Spagna ' + (A.h >= affFIN() ? (m.frac < 0.995 ? 'con lo scrutinio ' + alPct(m.frac) + ' l’affluenza è al ' + nf(m.p, 1) + '%' : 'ha votato il ' + nf(m.p, 1) + '% degli elettori') : affNome(A.h) + ' ha votato il ' + nf(m.p, 1) + '% degli elettori') + (m.p23 ? ' (' + segno(m.p - m.p23) + ' punti rispetto al 2023)' : '') + '.' + (top ? ' L’aumento è maggiore ' + (A.liv === 'com' ? 'nei comuni' : 'nelle province') + ' in cui nel 2023 ' + (top.g === 'ALT' ? 'avevano vinto ' : 'aveva vinto ') + AFF_DOVE[top.g] + ' (' + segno(top.M.d) + ' punti).' : '') + tag + u_;
     }
-    if (id === 'c9') { const G = affGraficoPronto(); if (!G || !G.R) return ''; const forte = Math.abs(G.R.r) >= 0.1; return '📊 Spagna, comune per comune: ' + (forte ? affTitolo9().replace(/^D/, 'd') + ' ' + affNome(G.h) + ' (ogni 10 punti di voto in più, ' + segno(G.R.b * 10) + ' di affluenza sul 2023; r = ' + nf(G.R.r, 2) + ')' : affTitolo9().replace(/^L/, 'l')) + '.' + tag + u_; }
+    if (id === 'c10') { const R = senRiassunto(); if (!R || !R.conVoti) return ''; return '🏛️ Spagna, il riparto dei seggi elettivi al Senato' + (R.conVoti < R.ncol ? ', fra eletti e candidati in posizione utile' : '') + '. ' + elencoE(Object.entries(R.tot).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([g, n]) => nomeBreve(infoG(g)) + ' ' + n)) + ', su ' + R.TOT + ' senatori eletti direttamente.' + tag + u_; }
+    if (id === 'c11') { const P = primiCcaa(); return P.length ? '🗺️ Spagna, il voto nelle comunità e nelle città autonome. ' + Il(P[0][0]) + ' è primo in ' + P[0][1] + ' territori' + P.slice(1).map(([g, n]) => ', ' + IL(g) + ' in ' + n).join('') + '.' + tag + u_ : ''; }
+    if (id === 'c12') {
+      const v = cittaDati().filter(c => c.vivo).slice(0, 5); if (!v.length) return '';
+      const q = c => nf(c.primo[1] * 100, 1) + '%', visti = new Set();
+      let t = v.slice(0, 2).map((c, i) => { visti.add(c.primo[0]); return (i ? 'a ' : 'A ') + c.nome + ' ' + IL(c.primo[0]) + (i ? ' il ' : ' ottiene il ') + q(c); }).join(', ') + '.';
+      const resto = {}; v.slice(2).forEach(c => { (resto[c.primo[0]] = resto[c.primo[0]] || []).push(c); });
+      for (const g in resto) { t += ' È primo ' + IL(g) + (visti.has(g) ? ' anche' : '') + ' a ' + elencoE(resto[g].map(c => c.nome + ' (' + q(c) + ')')) + '.'; visti.add(g); }
+      return '🏙️ Spagna, il partito più votato nelle grandi città. ' + t + tag + u_;
+    }
+    if (id === 'c13') { if (!s.conVoti) return ''; const P = premioVS(s.D), a = P[0], b = P[P.length - 1]; return '⚖️ Spagna, ' + (a && a[1] > 0 ? 'con il riparto per circoscrizione ' + IL(a[0]) + ' ottiene ' + a[1] + (a[1] === 1 ? ' seggio' : ' seggi') + ' in più rispetto a un collegio unico nazionale.' : 'voti e seggi con il riparto per circoscrizione.') + (b && b[1] < 0 ? ' ' + Il(b[0]) + ' ne ottiene ' + (-b[1]) + ' in meno.' : '') + ' L’indice di sproporzione è ' + nf(gallagher(s.D.gv, s.D.gs, s.D.naz.validi), 1) + '.' + tag + u_; }
+    if (id === 'c9') { const G = affGraficoPronto(); if (!G || !G.R) return ''; const forte = Math.abs(G.R.r) >= 0.1, xk = AFF.x, nx = AFF_X[xk].n; return '📊 ' + (forte ? 'In Spagna l’affluenza ' + affNome(G.h) + ' è aumentata ' + (G.R.b > 0 ? 'di più' : 'di meno') + ' nei comuni dove ' + nx + (xk === 'D' ? ' erano più forti' : ' era più forte') + '. A 10 punti in più di voto ' + (xk === 'D' ? 'al blocco' : 'al partito') + ' corrispondono in media ' + segno(G.R.b * 10) + ' punti nella variazione dell’affluenza rispetto al 2023 (r = ' + nf(G.R.r, 2) + ').' : 'In Spagna ' + affTitolo9().replace(/^L/, 'l') + '.') + tag + u_; }
     return '';
   }
   const titolo = (id, s) => toccati.has('t' + id) ? g('t' + id).value : autoTitolo(id, s);
@@ -4705,7 +4920,7 @@ window.CARD = (function () {
       try { await navigator.share({ files: [file], text: testo }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
     }
     await scarica(id);
-    try { await navigator.clipboard.writeText(testo); btn.textContent = 'Scaricata, testo copiato'; setTimeout(() => btn.textContent = 'Condividi', 2200); } catch (_) { }
+    try { await navigator.clipboard.writeText(testo); btn.textContent = 'Immagine scaricata e testo copiato'; setTimeout(() => btn.textContent = 'Condividi', 2200); } catch (_) { }
   }
   return {
     mostra: () => disegna(),

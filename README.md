@@ -87,7 +87,7 @@ Tre schede di analisi partono chiuse, con il titolo, una riga di sintesi e il pu
 
 Nella tabella del voto nazionale la colonna **Sondaggi** dà la media degli ultimi sondaggi e, a voti contati, quanto il risultato se ne discosta; dal 90% dello scrutinio la scheda degli exit poll aggiunge i seggi sbagliati da ognuno e lo scarto su PP e Vox.
 
-**Il voto dall'estero, una stima.** Il voto dei residenti all'estero (CERA) si conta allo scrutinio generale, dal mercoledì dopo il voto. Nella scheda dei seggi in bilico, per ogni provincia contata almeno al 90%, la pagina aggiunge ai voti di stanotte il voto dall'estero del 2023 di ogni partito (il totale della provincia nel 2023 meno la somma dei comuni) e rifà il D'Hondt: se un seggio cambia, lo scrive come stima. Sui voti del 2023 ritrova lo spostamento vero di allora, a Madrid dal PSOE al PP. Da fare lunedì 30: il passaggio ai risultati definitivi (il campo `def` del Ministero, che comprende il voto dall'estero) e una mappa del voto dall'estero per provincia.
+**Il voto dall'estero, una stima.** Il voto dei residenti all'estero (CERA) si conta allo scrutinio generale, da venerdì 4 dicembre (il quinto giorno dopo il voto). Nella scheda dei seggi in bilico, per ogni provincia contata almeno al 90%, la pagina aggiunge ai voti di stanotte il voto dall'estero del 2023 di ogni partito (il totale della provincia nel 2023 meno la somma dei comuni) e rifà il D'Hondt: se un seggio cambia, lo scrive come stima. Sui voti del 2023 ritrova lo spostamento vero di allora, a Madrid dal PSOE al PP. Da fare lunedì 30: il passaggio ai risultati definitivi (il campo `def` del Ministero, che comprende il voto dall'estero) e una mappa del voto dall'estero per provincia.
 
 **Le mappe**: un dito sposta la mappa, due la ingrandiscono, la rotellina ingrandisce con Ctrl (o quando la mappa è già ingrandita); i pulsanti + e − sono sempre visibili, «Tutta la Spagna» quando la mappa è ingrandita. Sul telefono la pagina si scorre toccando fuori dalla mappa. La modalità **Affluenza** colora province e comuni secondo l'affluenza rispetto al 2023 (alle 14, alle 18 o alla chiusura), da −5 a +5 punti.
 
@@ -307,7 +307,7 @@ La pagina va aperta da un server (GitHub Pages o `python -m http.server`): dal d
 
 La scaletta della notte, ora per ora, con cosa fare se qualcosa si rompe, è in [NOTTE.md](NOTTE.md).
 
-**Orari:** i seggi chiudono alle **20**, la stessa ora in Italia; alle Canarie alle 20 locali, cioè le 21. Gli exit poll escono alle 20. Il voto degli spagnoli residenti all'estero (CERA) si conta il mercoledì successivo e può spostare qualche ultimo seggio: nel 2023 ha tolto un seggio di Madrid al PSOE per darlo al PP.
+**Orari:** i seggi chiudono alle **20**, la stessa ora in Italia; alle Canarie alle 20 locali, cioè le 21. Gli exit poll escono alle 20. Il voto degli spagnoli residenti all'estero (CERA) si conta allo scrutinio generale, da venerdì 4 dicembre, e può spostare qualche ultimo seggio: nel 2023 ha tolto un seggio di Madrid al PSOE per darlo al PP.
 
 ### Exit poll
 

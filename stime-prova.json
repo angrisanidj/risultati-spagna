@@ -2,7 +2,7 @@
   "aggiornato": "21:04 · exit poll da Wikipedia",
   "exit": {
     "provaA": {
-      "n": "Prova A · exit poll inventato",
+      "n": "Prova A · exit poll simulato",
       "s": "Prova A",
       "ora": "20:00",
       "seggi": {
@@ -59,7 +59,7 @@
       }
     },
     "provaB": {
-      "n": "Prova B · exit poll inventato",
+      "n": "Prova B · exit poll simulato",
       "s": "Prova B",
       "ora": "20:00",
       "seggi": {

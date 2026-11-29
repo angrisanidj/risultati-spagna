@@ -2174,7 +2174,9 @@ function esitoSenato(x, seggi) {
   if (!x || !(x.frac > 0)) return null;
   const sg = {}; let eletti = [], margine = null;
   if (x.cand.some(c => c[2] > 0)) {
-    const o = [...x.cand].sort((a, b) => b[2] - a[2]);
+    /* il Ministero (29N) ripete ogni candidato due volte: senza togliere i doppioni i primi della lista
+       prendevano due posti a testa (PP a 168 invece di 122) */
+    const visto = new Set(), o = x.cand.filter(c => { const k = c[0] + '|' + c[1]; if (visto.has(k)) return false; visto.add(k); return true; }).sort((a, b) => b[2] - a[2]);
     eletti = o.slice(0, seggi);
     const fuori = o.slice(seggi), visti = new Set();
     for (const f of fuori) {

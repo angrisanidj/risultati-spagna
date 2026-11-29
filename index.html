@@ -1186,6 +1186,7 @@ body.mappa-aperta{overflow:hidden}
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end">
         <div class="mapfonte" id="mapLiv">
           <button data-liv="prov" aria-pressed="true">Province</button>
+          <button data-liv="ccaa" aria-pressed="false">Comunità</button>
           <button data-liv="com" aria-pressed="false">Comuni</button>
           <button data-liv="com23" aria-pressed="false">Comuni 2023</button>
         </div>
@@ -3179,7 +3180,8 @@ function renderMappa() {
   if (!mappaCostruita) costruisciMappa();
   $('provMap').classList.toggle('hidden', voluta === 'com');
   $('comCanvas').classList.toggle('hidden', voluta !== 'com');
-  document.querySelectorAll('#mapLiv button').forEach(b => b.setAttribute('aria-pressed', b.dataset.liv === liv ? 'true' : 'false'));
+  /* «Comunità» è la mappa delle province con i colori e i confini delle comunità autonome */
+  document.querySelectorAll('#mapLiv button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.liv === 'ccaa' ? liv === 'prov' && S.mapCcaa : b.dataset.liv === liv && !(liv === 'prov' && S.mapCcaa)) ? 'true' : 'false'));
   document.querySelectorAll('#mapMode button').forEach(b => {
     b.setAttribute('aria-pressed', b.dataset.mode === S.mapMode ? 'true' : 'false');
     b.disabled = !MM.attiva(b.dataset.mode);
@@ -3203,7 +3205,7 @@ function renderMappa() {
     if (S.mapCcaa) document.querySelectorAll('#ccaaMap path[data-cf]').forEach(p => { p.style.fill = p.style.stroke = filtroPrimoAttivo() && primoCirc(p.dataset.cf) !== S.filtroPrimo ? COL_SPENTO : coloreCirc(p.dataset.cf); });
     document.querySelectorAll('#provMap path[data-c]').forEach(p => { p.style.fill = filtroPrimoAttivo() && primoCirc(p.dataset.c) !== S.filtroPrimo ? COL_SPENTO : coloreCirc(p.dataset.c); p.classList.toggle('sel', p.dataset.c === S.sel); });
     const ps = S.sel && $('provMap').querySelector('path[data-c="' + S.sel + '"]');
-    $('evSel').setAttribute('d', ps ? ps.getAttribute('d') : '');
+    $('evSel').setAttribute('d', !S.sel ? '' : S.mapCcaa ? COD.filter(c => CIRC[c][3] === CIRC[S.sel][3]).map(c => { const q = $('provMap').querySelector('path[data-c="' + c + '"]'); return q ? q.getAttribute('d') : ''; }).join(' ') : ps ? ps.getAttribute('d') : '');
     $('mapPill').textContent = S.mapMode === 'aff' ? pillAffluenza() : D && D.conVoti ? D.conVoti + ' circoscrizioni su 52 con voti' : mappa2023() ? 'voto del 23 luglio 2023' : 'in attesa';
     $('map2023').classList.toggle('hidden', !mappa2023());
     $('mapTitolo').textContent = S.mapCcaa ? 'La mappa delle comunità autonome' : 'La mappa delle province';
@@ -3212,6 +3214,7 @@ function renderMappa() {
   $('provMap').classList.toggle('hassel', voluta === 'prov' && !!S.sel);
   $('mapSub').textContent = voluta === 'com'
     ? (liv === 'com23' ? 'Il voto del 2023 in ognuno degli 8.131 comuni. ' : ciSonoComuniLive() ? 'La mappa mostra i comuni per cui sono disponibili i primi risultati. In grigio quelli ancora in attesa. ' : 'I risultati dei comuni compaiono man mano che il Ministero li pubblica. Nel frattempo puoi consultare il voto del 2023 nella scheda accanto. ') + 'Seleziona un comune sulla mappa o cercalo per nome. La mappa ingrandisce la provincia e mostra i risultati. Usa due dita per aumentare lo zoom.'
+    : S.mapCcaa ? (mappa2023() ? 'Fino ai primi risultati la mappa mostra il voto del 2023. ' : '') + 'La mappa riunisce le 52 circoscrizioni nelle 17 comunità autonome, più Ceuta e Melilla: i dati di ogni comunità riuniscono quelli delle sue province. Le Canarie sono nel riquadro in basso a sinistra. Seleziona una comunità per vedere i voti, i seggi e l’affluenza.'
     : (mappa2023() ? 'Fino ai primi risultati la mappa mostra il voto del 2023. ' : '') + 'Ogni provincia forma una circoscrizione. A queste si aggiungono Ceuta e Melilla. Le Canarie sono nel riquadro in basso a sinistra. Seleziona una circoscrizione per vedere i voti, i seggi e la lista a cui andrebbe l’ultimo seggio.';
   if (matchMedia('(pointer: coarse)').matches) $('mapSub').textContent += voluta === 'com' ? ' Trascina la mappa con un dito per spostarla. Per scorrere la pagina, tocca al di fuori della mappa.' : ' Trascina con un dito per spostarti sulla mappa. Usa due dita per ingrandire. Per scorrere la pagina, tocca fuori dalla mappa.';
   $('mapNote').textContent = voluta === 'com'
@@ -3253,12 +3256,7 @@ function renderLegenda() {
   } else {
     h = '<h4>Seggi elettorali scrutinati</h4><div class="ramp" style="background:linear-gradient(90deg,#2d2224,#ffb199)"></div><div class="rampl"><span>0%</span><span>100%</span></div>';
   }
-  /* province o comunità autonome: per tutti i modi della mappa delle province */
-  if (!com) {
-    const scelta = '<div class="mapfonte" style="display:inline-flex;margin:4px 0 6px"><button data-acc="0" aria-pressed="' + !S.mapCcaa + '">Province</button><button data-acc="1" aria-pressed="' + !!S.mapCcaa + '">Comunità</button></div>';
-    const i = h.indexOf('<div class="accl">');
-    h = i >= 0 ? h.slice(0, i) + scelta + h.slice(i) : h + scelta + (S.mapCcaa && m !== 'aff' ? '<p>Ogni comunità autonoma somma i voti delle sue province.</p>' : '');
-  }
+  if (!com && S.mapCcaa && m !== 'aff') h += '<p>Ogni comunità autonoma somma i voti delle sue province.</p>';
   $('mapLegend').innerHTML = h;
 }
 /* le righe per partito di un dettaglio: sigla, quota, differenza dal 2023 */
@@ -3289,6 +3287,15 @@ function renderDettaglio() {
   if (com) {
     if (S.selM && COM.d23.m[S.selM]) { box.innerHTML = dettaglioComune(S.selM); return; }
     box.innerHTML = '<div class="dh"><h3>Seleziona un comune</h3></div><p class="muted" style="font-size:13px;margin:8px 0 0">Il primo tocco ingrandisce la provincia. Nella scheda trovi i risultati della serata, appena disponibili, e quelli del 2023.</p>';
+    return;
+  }
+  if (S.mapCcaa) {
+    const n = S.sel && CIRC[S.sel] ? CIRC[S.sel][3] : null, o = n && ccaaRaggruppa().find(z => z.n === n);
+    if (!o) { box.innerHTML = '<div class="dh"><h3>Seleziona una comunità</h3></div><p class="muted" style="font-size:13px;margin:8px 0 0">Per ogni comunità autonoma trovi i voti e i seggi delle sue province sommati, l’affluenza e il confronto con il 2023.</p>'; return; }
+    const hA = affMomentoMappa(), a = affPredefinito() >= 0 ? affCcaa(hA)[n] : null, prov = COD.filter(c => CIRC[c][3] === n).map(c => CIRC[c][0]).sort((a, b) => a.localeCompare(b, 'it'));
+    box.innerHTML = ccaaScheda(o) +
+      (a && a.p > 0 ? '<div class="dm" style="margin-top:10px">Affluenza ' + esc(affNome(hA)) + ': <b>' + affPct(a.p) + '</b>' + (a.p23 > 0 ? ', ' + segno(a.p - a.p23) + ' punti sul 2023' : '') + '</div>' : '') +
+      '<p class="muted" style="font-size:12.5px;margin:8px 0 0">' + (prov.length > 1 ? 'Province: ' + esc(prov.join(', ')) + '. Per i dati di ciascuna scegli il livello Province.' : 'Una sola circoscrizione: ' + esc(prov[0]) + '.') + '</p>';
     return;
   }
   const c = S.sel;
@@ -3929,7 +3936,6 @@ function affUltimaRil() {
 const affUltima = affUltimaRil;
 function avviaAffluenza() {
   $('affOra').addEventListener('click', e => { const b = e.target.closest('button[data-h]'); if (!b) return; AFF.ora = Number(b.dataset.h); AFF.oraScelta = true; renderAffluenza(); if (S.mapMode === 'aff') renderMappa(); });
-  $('mapLegend').addEventListener('click', e => { const b = e.target.closest('button[data-acc]'); if (!b) return; S.mapCcaa = b.dataset.acc === '1'; renderMappa(); if (window.CARD) window.CARD.segnaSporco(); });
   $('mapLegend').addEventListener('click', e => { const b = e.target.closest('button[data-ham]'); if (!b) return; AFF.ora = Number(b.dataset.ham); AFF.oraScelta = true; renderAffluenza(); renderMappa(); });
   $('affLiv').addEventListener('click', e => { const b = e.target.closest('button[data-l]'); if (!b) return; AFF.liv = b.dataset.l; renderAffluenza(); });
   $('affZona').addEventListener('click', e => { const b = e.target.closest('button[data-z]'); if (!b) return; AFF.senzaCP = b.dataset.z === 'senza'; renderAffluenza(); });
@@ -3961,6 +3967,18 @@ function puntiniSeggi(seg) {
     .sort((a, b) => ORD_BLOCCHI.indexOf(infoG(a[0]).b) - ORD_BLOCCHI.indexOf(infoG(b[0]).b) || b[1] - a[1])
     .map(([g, n]) => Array.from({ length: n }, () => '<i style="background:' + infoG(g).c + '" title="' + esc(nomeBreve(infoG(g))) + '"></i>').join('')).join('');
 }
+/* la scheda di una comunità: nella sezione delle comunità e accanto alla mappa */
+function ccaaScheda(o) {
+  const vivo = o.validi > 0, g = vivo ? o.g : o.g23, val = vivo ? o.validi : o.validi23, seg = vivo ? o.seg : o.seg23;
+  const ord = Object.entries(g).sort((a, b) => b[1] - a[1]);
+  const mostra = ord.filter(([k, v], i) => i < 4 || (seg[k] || 0) > 0).slice(0, 6);
+  const scr = vivo ? ' · scrutinio ' + pctScr(o.mesas ? o.esc / o.mesas : 0) : ' · 2023';
+  const righe = mostra.map(([k, v]) => {
+    const p = infoG(k), q = v / val, q23 = o.validi23 ? (o.g23[k] || 0) / o.validi23 : 0, d = vivo && q23 ? (q - q23) * 100 : null, ds = vivo ? (seg[k] || 0) - (o.seg23[k] || 0) : null;
+    return '<span class="nm"><i style="background:' + p.c + '"></i>' + esc(nomeBreve(p)) + '</span><span><b>' + pct(q) + '</b>' + (d != null ? ' <em class="' + (d >= 0 ? 'plus' : 'minus') + '">' + segno(d) + '</em>' : vivo ? ' <em>nuovo</em>' : '') + '</span><span>' + (seg[k] || 0) + (seg[k] === 1 ? ' seggio' : ' seggi') + (ds ? ' <em class="' + (ds > 0 ? 'plus' : 'minus') + '">(' + (ds > 0 ? '+' : '−') + Math.abs(ds) + ')</em>' : vivo && ds === 0 ? ' <em>(=)</em>' : '') + '</span>';
+  }).join('');
+  return '<div class="ccr"><h3><span>' + esc(o.n) + '</span><small>' + o.seggi + (o.seggi === 1 ? ' seggio' : ' seggi') + scr + '</small></h3><div class="sg">' + puntiniSeggi(seg) + '</div><div class="pr">' + righe + '</div></div>';
+}
 function renderCcaa() {
   const L = ccaaRaggruppa(), conVoti = L.some(o => o.validi > 0);
   $('ccaaMeta').textContent = conVoti ? 'Risultati disponibili in ' + L.filter(o => o.validi > 0).length + ' territori su ' + L.length : '';
@@ -3968,17 +3986,7 @@ function renderCcaa() {
   $('ccaaSub').textContent = conVoti
     ? 'Per ogni territorio sommiamo i voti scrutinati e i seggi attribuiti nelle singole circoscrizioni. Accanto trovi la variazione rispetto al 2023, in punti percentuali per i voti e in numero di seggi per i deputati. La tabella comprende anche Ceuta e Melilla, le due città autonome.'
     : 'In attesa dei primi risultati per comunità autonoma, mostriamo il voto del 2023.';
-  $('ccaaGrid').innerHTML = L.map(o => {
-    const vivo = o.validi > 0, g = vivo ? o.g : o.g23, val = vivo ? o.validi : o.validi23, seg = vivo ? o.seg : o.seg23;
-    const ord = Object.entries(g).sort((a, b) => b[1] - a[1]);
-    const mostra = ord.filter(([k, v], i) => i < 4 || (seg[k] || 0) > 0).slice(0, 6);
-    const scr = vivo ? ' · scrutinio ' + pctScr(o.mesas ? o.esc / o.mesas : 0) : ' · 2023';
-    const righe = mostra.map(([k, v]) => {
-      const p = infoG(k), q = v / val, q23 = o.validi23 ? (o.g23[k] || 0) / o.validi23 : 0, d = vivo && q23 ? (q - q23) * 100 : null, ds = vivo ? (seg[k] || 0) - (o.seg23[k] || 0) : null;
-      return '<span class="nm"><i style="background:' + p.c + '"></i>' + esc(nomeBreve(p)) + '</span><span><b>' + pct(q) + '</b>' + (d != null ? ' <em class="' + (d >= 0 ? 'plus' : 'minus') + '">' + segno(d) + '</em>' : vivo ? ' <em>nuovo</em>' : '') + '</span><span>' + (seg[k] || 0) + (seg[k] === 1 ? ' seggio' : ' seggi') + (ds ? ' <em class="' + (ds > 0 ? 'plus' : 'minus') + '">(' + (ds > 0 ? '+' : '−') + Math.abs(ds) + ')</em>' : vivo && ds === 0 ? ' <em>(=)</em>' : '') + '</span>';
-    }).join('');
-    return '<div class="ccr"><h3><span>' + esc(o.n) + '</span><small>' + o.seggi + (o.seggi === 1 ? ' seggio' : ' seggi') + scr + '</small></h3><div class="sg">' + puntiniSeggi(seg) + '</div><div class="pr">' + righe + '</div></div>';
-  }).join('');
+  $('ccaaGrid').innerHTML = L.map(ccaaScheda).join('');
   $('ccaaNota').textContent = 'I dati del Ministero dell’Interno escludono i voti dei residenti all’estero. I seggi sono calcolati sui voti già scrutinati nelle singole province con il metodo D’Hondt e possono cambiare nel corso della serata. Nei totali dei partiti nazionali sono comprese le liste territoriali collegate.';
 }
 
@@ -4534,7 +4542,7 @@ function eventi() {
     const p = e.target.closest('path[data-c]'); seleziona(p ? p.dataset.c : S.sel);
   };
   document.querySelectorAll('#mapLiv button').forEach(b => b.onclick = () => {
-    S.mapLiv = b.dataset.liv; if (S.mapLiv === 'com23' && (S.mapMode === 'sposta' || S.mapMode === 'scr')) S.mapMode = 'primo';
+    S.mapCcaa = b.dataset.liv === 'ccaa'; S.mapLiv = S.mapCcaa ? 'prov' : b.dataset.liv; if (window.CARD) window.CARD.segnaSporco(); if (S.mapLiv === 'com23' && (S.mapMode === 'sposta' || S.mapMode === 'scr')) S.mapMode = 'primo';
     salva(); renderMappa(); if (S.mapLiv === 'com' && !ciSonoComuniLive()) aggiornaComuni();
   });
   $('mapBack').onclick = () => { VISTA.vb = null; S.zoomProv = null; S.selM = null; renderMappa(); };
@@ -4717,8 +4725,12 @@ window.CARD = (function () {
     });
   }
   /* ---------- 3 · la mappa ---------- */
-  function card3(x, s) {
-    const z = cornice(x, { badge: 'LA MAPPA', kicker: s.ambito, title: titolo('c3', s), sub: s.conVoti ? s.scr + ' · colore più intenso dove il vantaggio sul secondo è maggiore' : '', fonte: fonteMin(s) + '; confini IGN' });
+  /* la card 3 è sempre per provincia, la 17 sempre per comunità, qualunque sia la scelta della pagina */
+  const conCcaa = (v, f) => { const salvo = S.mapCcaa; S.mapCcaa = v; try { return f(); } finally { S.mapCcaa = salvo; } };
+  const card17 = (x, s) => conCcaa(true, () => cardMappa(x, s, 'c17'));
+  function card3(x, s) { return conCcaa(false, () => cardMappa(x, s, 'c3')); }
+  function cardMappa(x, s, id) {
+    const z = cornice(x, { badge: 'LA MAPPA', kicker: s.ambito, title: titolo(id, s), sub: s.conVoti ? s.scr + ' · colore più intenso dove il vantaggio sul secondo è maggiore' : '', fonte: fonteMin(s) + '; confini IGN' });
     if (!s.conVoti) return attesa(x, z, 'In attesa dei primi risultati provinciali');
     const ig = formato === 'ig', Hm = z.y1 - z.y0 + 10, Wm = ig ? z.Wd - 2 * z.M : 1000;
     const k = Math.min(Hm / MAPPA.h, Wm / MAPPA.w) * (ig ? .98 : 1), ox = z.M, oy = z.y0 - 10;
@@ -5095,7 +5107,8 @@ window.CARD = (function () {
   const CARDS = [
     { id: 'c1', nome: 'Card 1 — I 350 seggi', file: 'spagna_1_seggi.png', fn: card1, ok: () => true },
     { id: 'c2', nome: 'Card 2 — Il voto', file: 'spagna_2_voto.png', fn: card2, ok: s => s.conVoti },
-    { id: 'c3', nome: 'Card 3 — La mappa', file: 'spagna_3_mappa.png', fn: card3, ok: s => s.conVoti },
+    { id: 'c3', nome: 'Card 3 — La mappa delle province', file: 'spagna_3_mappa.png', fn: card3, ok: s => s.conVoti },
+    { id: 'c17', nome: 'Card 17 — La mappa delle comunità autonome', file: 'spagna_17_mappa_comunita.png', fn: card17, ok: s => s.conVoti },
     { id: 'c4', nome: 'Card 4 — I seggi in bilico', file: 'spagna_4_bilico.png', fn: card4, ok: s => s.bil.length > 0 },
     { id: 'c5', nome: 'Card 5 — Gli exit poll', file: 'spagna_5_exit_poll.png', fn: card5, ok: s => s.ex.length > 0 },
     { id: 'c6', nome: 'Card 6 — Come cambia la stima dei seggi', file: 'spagna_6_forchetta.png', fn: card6, ok: () => trPieno() },
@@ -5138,7 +5151,8 @@ window.CARD = (function () {
   function autoTitolo(id, s) {
     if (id === 'c1') { if (s.f.tipo === 'base') return 'Il Congresso uscente: il blocco di PP e Vox a ' + s.t.D + ' seggi'; const certo = s.f.tipo === 'scrutinio' || s.f.tipo === 'manuale'; if (certo) return s.t.D >= MAGG ? 'Il blocco di PP e Vox ha la maggioranza con ' + s.t.D + ' seggi su 350' : 'Il blocco di PP e Vox si ferma a ' + s.t.D + ' seggi: la maggioranza è a 176'; const sec = s.f.tipo === 'exit' ? (PROVA ? 'Secondo l’exit poll di prova' : 'Secondo l’exit poll ' + (s.f.s || s.f.n)) : s.f.tipo === 'proiez' ? 'Secondo la proiezione' : 'Secondo i sondaggi'; return sec + ', PP e Vox ' + (s.t.D >= MAGG ? 'avrebbero la maggioranza: ' + s.t.D + ' seggi' : 'si fermerebbero a ' + s.t.D + ' seggi su 176'); }
     if (id === 'c2') { if (!s.conVoti) return 'Il voto in Spagna, partito per partito'; const o = Object.entries(s.D.gv).sort((a, b) => b[1] - a[1]); return Il(o[0][0]) + ' è il primo partito con il ' + nf(o[0][1] / s.D.naz.validi * 100, 1) + '%. ' + Il(o[1][0]) + ' ottiene il ' + nf(o[1][1] / s.D.naz.validi * 100, 1) + '%'; }
-    if (id === 'c3') return S.mapCcaa ? 'Il partito più votato in ogni comunità autonoma' : 'Il partito più votato in ogni circoscrizione';
+    if (id === 'c3') return 'Il partito più votato in ogni circoscrizione';
+    if (id === 'c17') return 'Il partito più votato in ogni comunità autonoma';
     if (id === 'c16') return affTitolo16();
     if (id === 'c4') { const n = s.bil.filter(b => b.manca < 1000).length; return n ? 'Per ' + n + (n === 1 ? ' seggio' : ' seggi') + ' il margine è inferiore a mille voti' : 'L’ultimo seggio, provincia per provincia'; }
     if (id === 'c5') { if (!s.ex.length) return 'Gli exit poll'; const v = s.ex.map(e => totBlocchi(e).D), a = Math.min(...v), b = Math.max(...v); return (s.ex.length === 1 ? 'L’exit poll assegna' : 'Gli exit poll assegnano') + ' al blocco di PP e Vox ' + (a === b ? a : 'tra ' + a + ' e ' + b) + ' seggi'; }
@@ -5158,7 +5172,8 @@ window.CARD = (function () {
     const u = ' ' + URL_PAGINA, u_ = u, tag = ' #29N';
     if (id === 'c1') { const sg = s.f.seggi, certo = s.f.tipo === 'scrutinio' || s.f.tipo === 'manuale'; if (certo) return '🇪🇸 Spagna, ' + (s.f.tipo === 'scrutinio' ? s.scrF : 'secondo i dati della redazione') + ' il PP ha ' + (sg.PP || 0) + ' seggi, il PSOE ' + (sg.PSOE || 0) + ', Vox ' + (sg.VOX || 0) + ' e il Frente Amplio ' + (sg.FA || 0) + '. Il blocco di PP e Vox arriva a ' + s.t.D + ' seggi. ' + (s.t.D >= MAGG ? 'La maggioranza assoluta è a 176.' : 'Per la maggioranza assoluta ne servono 176.') + tag + u; return '🇪🇸 Spagna, ' + (s.f.tipo === 'exit' ? nomeExit(s.f) : s.f.tipo === 'proiez' ? 'proiezione sui dati comunali ' + s.scrF.replace(/^con lo /, 'con lo ') : 'media dei sondaggi') + '. Seggi stimati: PP ' + (sg.PP || 0) + ', PSOE ' + (sg.PSOE || 0) + ', Vox ' + (sg.VOX || 0) + ', Frente Amplio ' + (sg.FA || 0) + '. Il blocco di PP e Vox arriverebbe a ' + s.t.D + ' seggi. La maggioranza assoluta è a 176.' + tag + u; }
     if (id === 'c2') return '🇪🇸 Spagna, ' + (!s.conVoti ? 'qui trovi i risultati del voto, provincia per provincia.' : (s.D.naz.frac >= 1 ? 'lo scrutinio è completo' : 'scrutinio ' + alPct(s.D.naz.frac)) + '. Qui trovi i risultati del voto, provincia per provincia.') + tag + u;
-    if (id === 'c3') return '🗺️ Spagna, la mappa mostra il partito più votato ' + (S.mapCcaa ? 'nelle 17 comunità autonome e a Ceuta e Melilla.' : 'in ciascuna delle 52 circoscrizioni.') + tag + u;
+    if (id === 'c3') return '🗺️ Spagna, la mappa mostra il partito più votato in ciascuna delle 52 circoscrizioni.' + tag + u;
+    if (id === 'c17') return '🗺️ Spagna, la mappa mostra il partito più votato nelle 17 comunità autonome e a Ceuta e Melilla.' + tag + u;
     if (id === 'c16') { const L = affCcaaLista(); if (!L) return ''; const f = o => o.n + ' ' + segno(o.p - o.p23); return '🗳️ Spagna, l’affluenza ' + affNome(L.h) + ' nelle comunità autonome rispetto al 2023: ' + L.v.slice(0, 3).map(f).join(', ') + ' punti. In coda ' + f(L.v[L.v.length - 1]) + '.' + tag + u; }
     if (id === 'c4') { const b = s.bil[0]; return '⚖️ ' + (b ? 'A ' + b.n + ' ' + AL(b.b.g) + ' servirebbero ' + nf(b.manca) + ' voti in più per ottenere l’ultimo seggio, che con i voti scrutinati va ' + AL(b.a.g) + '.' : 'Spagna, i seggi in bilico circoscrizione per circoscrizione.') + tag + u; }
     if (id === 'c5') return '📊 Spagna, i seggi attribuiti al blocco di PP e Vox ' + (s.ex.length === 1 ? 'nell’exit poll' : 'nei diversi exit poll') + '. ' + s.ex.map(e => e.s + ' ' + totBlocchi(e).D).join(', ') + '. Per la maggioranza assoluta ne servono 176.' + tag + u;

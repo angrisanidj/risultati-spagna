@@ -4822,7 +4822,7 @@ window.CARD = (function () {
   /* ---------- 5 · gli exit poll ---------- */
   function card5(x, s) {
     const cat = exitCat(s.ex);
-    const z = cornice(x, { badge: cat === 'sond' ? 'SONDAGGIO DELLE 20' : cat === 'misto' ? 'EXIT POLL E SONDAGGI' : 'EXIT POLL', kicker: s.ambito, title: titolo('c5', s), sub: 'Seggi stimati alla chiusura delle urne · maggioranza a 176', fonte: 'Fonti: ' + s.ex.map(e => e.n).join(', ') });
+    const z = cornice(x, { badge: cat === 'sond' ? 'SONDAGGIO DELLE 20' : cat === 'misto' ? 'EXIT POLL E SONDAGGI' : 'EXIT POLL', kicker: s.ambito, title: titolo('c5', s), sub: (cat === 'sond' ? 'Seggi stimati dal sondaggio diffuso alla chiusura delle urne' : cat === 'misto' ? 'Seggi stimati da exit poll e sondaggi della chiusura delle urne' : 'Seggi stimati alla chiusura delle urne') + ' · maggioranza a 176', fonte: 'Fonti: ' + s.ex.map(e => e.n).join(', ') });
     if (!s.ex.length) return attesa(x, z, 'Gli exit poll arrivano alle 20');
     const ex = s.ex.slice(0, formato === 'ig' ? 3 : 4), gs = [...new Set(ex.flatMap(e => Object.keys(e.seggi)))].sort((a, b) => (B23.gs[b] || 0) - (B23.gs[a] || 0)).slice(0, 9);
     const righeT = gs.length + 2, h = (z.y1 - z.y0) / (righeT + .5), x0 = z.M + 280, cw = (z.Wd - z.M - x0) / ex.length, fz = Math.min(28, h * .5);
@@ -5108,7 +5108,7 @@ window.CARD = (function () {
     { id: 'c3', nome: 'Card 3 — La mappa delle province', file: 'spagna_3_mappa.png', fn: card3, ok: s => s.conVoti },
     { id: 'c17', nome: 'Card 17 — La mappa delle comunità autonome', file: 'spagna_17_mappa_comunita.png', fn: card17, ok: s => s.conVoti },
     { id: 'c4', nome: 'Card 4 — I seggi in bilico', file: 'spagna_4_bilico.png', fn: card4, ok: s => s.bil.length > 0 },
-    { id: 'c5', nome: 'Card 5 — Gli exit poll', file: 'spagna_5_exit_poll.png', fn: card5, ok: s => s.ex.length > 0 },
+    { id: 'c5', nome: 'Card 5 — Exit poll e sondaggi delle 20', file: 'spagna_5_exit_poll.png', fn: card5, ok: s => s.ex.length > 0 },
     { id: 'c6', nome: 'Card 6 — Come cambia la stima dei seggi', file: 'spagna_6_forchetta.png', fn: card6, ok: () => trPieno() },
     { id: 'c7', nome: 'Card 7 — I flussi elettorali', file: 'spagna_7_flussi.png', fn: card7, ok: s => flussiPronti(flStima(), s.D) },
     { id: 'c8', nome: 'Card 8 — L’affluenza', file: 'spagna_8_affluenza.png', fn: card8, ok: () => affPredefinito() >= 0 },

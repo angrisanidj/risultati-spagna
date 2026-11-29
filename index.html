@@ -4305,8 +4305,9 @@ async function poll(forza) {
     $('lastUpdate').textContent = 'Ultimo dato: ' + oraIT(quando);
     avviso('');
   } catch (e) {
-    setFeed('Dati del Ministero non raggiungibili (' + e.message + ')', 'error');
-    if (S.dati) avviso('I dati del Ministero non sono al momento disponibili (' + e.message + '): la pagina mostra l’ultimo aggiornamento ricevuto.');
+    /* ai lettori solo «Pagina non aggiornata» con il punto rosso; il motivo lo vede la redazione */
+    setFeed(REDAZIONE ? 'Dati del Ministero non raggiungibili (' + e.message + ')' : 'Pagina non aggiornata', 'error');
+    if (S.dati && REDAZIONE) avviso('I dati del Ministero non sono al momento disponibili (' + e.message + '): la pagina mostra l’ultimo aggiornamento ricevuto.');
   } finally {
     FEED.busy = false;
     if (!FEED.pausa) FEED.timer = setTimeout(poll, POLL_MS);

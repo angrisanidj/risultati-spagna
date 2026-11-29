@@ -4803,6 +4803,41 @@ window.CARD = (function () {
       T(x, nf(o.p, 1) + '%', x0 + cw, yy, { font: F(700, fz, 'serif'), align: 'right' });
     });
   }
+  /* ---------- 18 · la mappa dei comuni: il primo partito in ognuno, in grigio quelli senza risultati ---------- */
+  function comuniPrimi() {
+    if (COM.stato !== 'ok' || !ciSonoComuniLive()) return null;
+    const col = new Map(), cnt = {}; let conDati = 0;
+    for (const o of COM.lista) {
+      const { q, frac } = quoteComune(o.ine, 'com');
+      if (!q) { col.set(o.ine, COL_VUOTO); continue; }
+      conDati++; col.set(o.ine, coloreQuote(q, COM.q23[o.ine], frac, 'primo'));
+      let gm = null, vm = -1; for (const k in q) if (q[k] > vm) { vm = q[k]; gm = k; }
+      if (gm) cnt[gm] = (cnt[gm] || 0) + 1;
+    }
+    return { col, cnt, conDati, tot: COM.lista.length, ord: Object.entries(cnt).sort((a, b) => b[1] - a[1]) };
+  }
+  function card18(x, s) {
+    if (COM.stato !== 'ok' && COM.stato !== 'carico') caricaComuni().then(() => { if (window.CARD) window.CARD.segnaSporco(); }).catch(() => { });
+    const P = comuniPrimi();
+    const z = cornice(x, { badge: 'I COMUNI', kicker: s.ambito, title: titolo('c18', s), sub: P ? s.scr + ' · ' + nf(P.conDati) + ' comuni con risultati su ' + nf(P.tot) + ' · in grigio gli altri' : '', fonte: fonteMin(s) + '; confini IGN' });
+    if (!P) return attesa(x, z, 'In attesa dei risultati dei comuni');
+    const ig = formato === 'ig', Hm = z.y1 - z.y0 + 10, Wm = ig ? z.Wd - 2 * z.M : 1000;
+    const k = Math.min(Hm / MAPPA.h, Wm / MAPPA.w) * (ig ? .98 : 1), ox = z.M, oy = z.y0 - 10;
+    x.save(); x.translate(ox, oy); x.scale(k, k);
+    for (const o of COM.lista) { x.fillStyle = P.col.get(o.ine) || COL_VUOTO; x.fill(o.P); }
+    x.lineWidth = .9 / k; x.strokeStyle = 'rgba(255,255,255,.28)';
+    for (const o of COM.contorni) x.stroke(o.P);
+    const [rx, ry, rw, rh] = MAPPA.canarie; x.setLineDash([5, 4]); x.strokeStyle = C.line; x.lineWidth = 1 / k; x.strokeRect(rx, ry, rw, rh); x.setLineDash([]);
+    x.restore();
+    const lx = ig ? z.M : ox + MAPPA.w * k + 50, ly = ig ? oy + MAPPA.h * k + 30 : z.y0 + 20;
+    T(x, 'PRIMO PARTITO', lx, ly, { font: F(800, 16), color: C.t3 });
+    P.ord.slice(0, ig ? 6 : 7).forEach(([gk, n], i) => {
+      const p = infoG(gk), y = ig ? ly + 40 + Math.floor(i / 2) * 44 : ly + 50 + i * 52, xx = ig ? lx + (i % 2) * 470 : lx;
+      fillRR(x, xx, y - 20, 22, 22, 4, p.c);
+      T(x, nomeBreve(p), xx + 36, y, { font: F(700, 26) });
+      T(x, nf(n) + (n === 1 ? ' comune' : ' comuni'), xx + (ig ? 420 : 380), y, { font: F(600, 22), color: C.t2, align: 'right' });
+    });
+  }
   /* ---------- 4 · i seggi in bilico ---------- */
   function card4(x, s) {
     const z = cornice(x, { badge: 'SEGGI IN BILICO', kicker: s.ambito, title: titolo('c4', s), sub: s.conVoti ? s.scr + ' · l’ultimo seggio assegnato, provincia per provincia' : '', fonte: fonteMin(s),
@@ -5112,6 +5147,7 @@ window.CARD = (function () {
     { id: 'c1', nome: 'Card 1 — I 350 seggi', file: 'spagna_1_seggi.png', fn: card1, ok: () => true },
     { id: 'c2', nome: 'Card 2 — Il voto', file: 'spagna_2_voto.png', fn: card2, ok: s => s.conVoti },
     { id: 'c3', nome: 'Card 3 — La mappa delle province', file: 'spagna_3_mappa.png', fn: card3, ok: s => s.conVoti },
+    { id: 'c18', nome: 'Card 18 — La mappa dei comuni', file: 'spagna_18_mappa_comuni.png', fn: card18, ok: s => s.conVoti && !!comuniPrimi() },
     { id: 'c17', nome: 'Card 17 — La mappa delle comunità autonome', file: 'spagna_17_mappa_comunita.png', fn: card17, ok: s => s.conVoti },
     { id: 'c4', nome: 'Card 4 — I seggi in bilico', file: 'spagna_4_bilico.png', fn: card4, ok: s => s.bil.length > 0 },
     { id: 'c5', nome: 'Card 5 — Exit poll e sondaggi delle 20', file: 'spagna_5_exit_poll.png', fn: card5, ok: s => s.ex.length > 0 },
@@ -5157,6 +5193,7 @@ window.CARD = (function () {
     if (id === 'c2') { if (!s.conVoti) return 'Il voto in Spagna, partito per partito'; const o = Object.entries(s.D.gv).sort((a, b) => b[1] - a[1]); return Il(o[0][0]) + ' è il primo partito con il ' + nf(o[0][1] / s.D.naz.validi * 100, 1) + '%. ' + Il(o[1][0]) + ' ottiene il ' + nf(o[1][1] / s.D.naz.validi * 100, 1) + '%'; }
     if (id === 'c3') return 'Il partito più votato in ogni circoscrizione';
     if (id === 'c17') return 'Il partito più votato in ogni comunità autonoma';
+    if (id === 'c18') { const P = comuniPrimi(); if (!P || !P.ord.length) return 'Il partito più votato comune per comune'; return Il(P.ord[0][0]) + ' è primo in ' + nf(P.ord[0][1]) + ' comuni su ' + nf(P.conDati) + (P.conDati < P.tot ? ' con risultati' : ''); }
     if (id === 'c16') return affTitolo16();
     if (id === 'c4') { const n = s.bil.filter(b => b.manca < 1000).length; return n ? 'Per ' + n + (n === 1 ? ' seggio' : ' seggi') + ' il margine è inferiore a mille voti' : 'L’ultimo seggio, provincia per provincia'; }
     if (id === 'c5') { if (!s.ex.length) return 'Gli exit poll'; const v = s.ex.map(e => totBlocchi(e).D), a = Math.min(...v), b = Math.max(...v), cat = exitCat(s.ex); return (s.ex.length === 1 ? (cat === 'sond' ? 'Il sondaggio delle 20 assegna' : 'L’exit poll assegna') : cat === 'sond' ? 'I sondaggi delle 20 assegnano' : cat === 'misto' ? 'Exit poll e sondaggi assegnano' : 'Gli exit poll assegnano') + ' al blocco di PP e Vox ' + (a === b ? a : 'tra ' + a + ' e ' + b) + ' seggi'; }
@@ -5178,6 +5215,7 @@ window.CARD = (function () {
     if (id === 'c2') return '🇪🇸 Spagna, ' + (!s.conVoti ? 'qui trovi i risultati del voto, provincia per provincia.' : (s.D.naz.frac >= 1 ? 'lo scrutinio è completo' : 'scrutinio ' + alPct(s.D.naz.frac)) + '. Qui trovi i risultati del voto, provincia per provincia.') + tag + u;
     if (id === 'c3') return '🗺️ Spagna, la mappa mostra il partito più votato in ciascuna delle 52 circoscrizioni.' + tag + u;
     if (id === 'c17') return '🗺️ Spagna, la mappa mostra il partito più votato nelle 17 comunità autonome e a Ceuta e Melilla.' + tag + u;
+    if (id === 'c18') { const P = comuniPrimi(); if (!P || !P.ord.length) return ''; return '🗺️ Spagna, il partito più votato comune per comune. ' + Il(P.ord[0][0]) + ' è primo in ' + nf(P.ord[0][1]) + ' comuni' + (P.ord[1] ? ', ' + IL(P.ord[1][0]) + ' in ' + nf(P.ord[1][1]) : '') + (P.conDati < P.tot ? ' (' + nf(P.conDati) + ' comuni con risultati su ' + nf(P.tot) + ').' : '.') + tag + u; }
     if (id === 'c16') { const L = affCcaaLista(); if (!L) return ''; const f = o => o.n + ' ' + segno(o.p - o.p23); return '🗳️ Spagna, l’affluenza ' + affNome(L.h) + ' nelle comunità autonome rispetto al 2023: ' + L.v.slice(0, 3).map(f).join(', ') + ' punti. In coda ' + f(L.v[L.v.length - 1]) + '.' + tag + u; }
     if (id === 'c4') { const b = s.bil[0]; return '⚖️ ' + (b ? 'A ' + b.n + ' ' + AL(b.b.g) + ' servirebbero ' + nf(b.manca) + ' voti in più per ottenere l’ultimo seggio, che con i voti scrutinati va ' + AL(b.a.g) + '.' : 'Spagna, i seggi in bilico circoscrizione per circoscrizione.') + tag + u; }
     if (id === 'c5') return '📊 Spagna, i seggi attribuiti al blocco di PP e Vox ' + (s.ex.length === 1 ? (exitCat(s.ex) === 'sond' ? 'nel sondaggio delle 20' : 'nell’exit poll') : exitCat(s.ex) === 'sond' ? 'nei sondaggi delle 20' : exitCat(s.ex) === 'misto' ? 'negli exit poll e nei sondaggi delle 20' : 'nei diversi exit poll') + '. ' + s.ex.map(e => e.s + ' ' + totBlocchi(e).D).join(', ') + '. Per la maggioranza assoluta ne servono 176.' + tag + u;

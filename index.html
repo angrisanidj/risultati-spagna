@@ -652,6 +652,9 @@ table.afftab tr.tot td{border-bottom:0}
 .mapleg .lg b{font-weight:600;font-variant-numeric:tabular-nums}
 .mapleg .ramp{height:8px;border-radius:2px;margin:4px 0 5px}
 .rampl{display:flex;justify-content:space-between;font-size:11.5px;color:var(--t3)}
+.accl{margin:4px 0 2px;font-size:12.5px;max-width:520px}.accl>div{display:grid;grid-template-columns:1fr auto 64px;gap:10px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line)}
+.accl>div:last-child{border-bottom:0}.accl .acch{color:var(--t3);font-size:11px;padding-top:0}.accl .acch span:not(:first-child),.accl b,.accl .su,.accl .giu{text-align:right}
+.accl span i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:7px;vertical-align:0}.accl b{color:var(--t1);font-weight:700}.accl .su{color:var(--green)}.accl .giu{color:var(--red)}
 .rampl span{white-space:nowrap}
 .mapleg p{margin:10px 0 0;font-size:12px;line-height:1.5;color:var(--t3)}
 .landetail{border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;background:var(--s2)}
@@ -2804,9 +2807,31 @@ function pillAffluenza() {
 }
 /* prima dei primi voti la mappa delle province mostra il primo partito del 2023, invece che tutta grigia */
 const mappa2023 = () => S.mapLiv === 'prov' && S.mapMode === 'primo' && !(S.D && S.D.naz.validi > 0);
+/* la mappa per comunità autonoma: i voti delle sue province sommati, oggi e nel 2023 */
+let CC_Q = { k: 0, v: {} };   /* 0: non ancora calcolato (S.D può essere null) */
+function ccaaQuote() {
+  if (CC_Q.k === S.D) return CC_Q.v;
+  const t = {};
+  for (const c of COD) {
+    const n = CIRC[c][3], b = B23.circ[c], x = S.D && S.D.circ[c], o = t[n] = t[n] || { g: {}, validi: 0, g23: {}, validi23: 0, mesas: 0, esc: 0 };
+    if (b) { o.validi23 += b.validi; for (const k in b.g) o.g23[k] = (o.g23[k] || 0) + b.g[k]; }
+    if (x && !x.vuota) { o.mesas += x.mesas || 0; o.esc += x.esc || 0; if (x.validi) { o.validi += x.validi; for (const k in x.g) o.g[k] = (o.g[k] || 0) + x.g[k]; } }
+  }
+  const v = {};
+  for (const n in t) {
+    const o = t[n], q = o.validi ? {} : null, q2 = {};
+    if (q) for (const k in o.g) q[k] = o.g[k] / o.validi;
+    for (const k in o.g23) q2[k] = o.validi23 ? o.g23[k] / o.validi23 : 0;
+    v[n] = { q, q23: q2, frac: o.mesas ? o.esc / o.mesas : 0 };
+  }
+  CC_Q = { k: S.D, v };
+  return v;
+}
 function coloreCirc(c) {
-  if (S.mapMode === 'aff') return coloreAff(affProv(c, affMomentoMappa()));
-  if (mappa2023()) return coloreQuote(q23(c), null, 0, 'primo');
+  if (S.mapMode === 'aff') return coloreAff(S.mapCcaa ? affCcaa(affMomentoMappa())[CIRC[c][3]] : affProv(c, affMomentoMappa()));
+  const cc = S.mapCcaa ? ccaaQuote()[CIRC[c][3]] : null;
+  if (mappa2023()) return coloreQuote(cc ? cc.q23 : q23(c), null, 0, 'primo');
+  if (cc) return coloreQuote(cc.q, cc.q23, cc.frac, S.mapMode);
   const x = S.D && S.D.circ[c];
   return coloreQuote(quoteCirc(c), q23(c), x && !x.vuota ? x.frac : 0, S.mapMode);
 }
@@ -2814,7 +2839,7 @@ function coloreCirc(c) {
 /* il filtro della legenda «Il primo partito»: vale solo in quel modo della mappa */
 const COL_SPENTO = '#211819';
 const filtroPrimoAttivo = () => S.mapMode === 'primo' && !!S.filtroPrimo;
-function primoCirc(c) { const q = quoteCirc(c) || (mappa2023() ? q23(c) : null); if (!q) return null; let gm = null, vm = -1; for (const k in q) if (q[k] > vm) { vm = q[k]; gm = k; } return gm; }
+function primoCirc(c) { const cc = S.mapCcaa ? ccaaQuote()[CIRC[c][3]] : null, q = cc ? cc.q || (mappa2023() ? cc.q23 : null) : quoteCirc(c) || (mappa2023() ? q23(c) : null); if (!q) return null; let gm = null, vm = -1; for (const k in q) if (q[k] > vm) { vm = q[k]; gm = k; } return gm; }
 
 /* ---------- i comuni ----------
    Due file che si caricano solo quando si apre il livello dei comuni: dati/comuni2023.json, il
@@ -3167,7 +3192,7 @@ function renderMappa() {
     $('evSel').setAttribute('d', ps ? ps.getAttribute('d') : '');
     $('mapPill').textContent = S.mapMode === 'aff' ? pillAffluenza() : D && D.conVoti ? D.conVoti + ' circoscrizioni su 52 con voti' : mappa2023() ? 'voto del 23 luglio 2023' : 'in attesa';
     $('map2023').classList.toggle('hidden', !mappa2023());
-    $('mapTitolo').textContent = 'La mappa delle province';
+    $('mapTitolo').textContent = S.mapCcaa ? 'La mappa delle comunità autonome' : 'La mappa delle province';
     aggiornaZoom();
   }
   $('provMap').classList.toggle('hassel', voluta === 'prov' && !!S.sel);
@@ -3186,14 +3211,14 @@ function renderLegenda() {
   if (m === 'primo') {
     let cnt = {};
     if (com) { coloriComuni(); cnt = COM.primi; }
-    else if (D || mappa2023()) COD.forEach(c => { const g = primoCirc(c); if (g) cnt[g] = (cnt[g] || 0) + 1; });
+    else if (D || mappa2023()) { const visti = new Set(); COD.forEach(c => { if (S.mapCcaa) { if (visti.has(CIRC[c][3])) return; visti.add(CIRC[c][3]); } const g = primoCirc(c); if (g) cnt[g] = (cnt[g] || 0) + 1; }); }
     let o = Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 10);
     const f = S.filtroPrimo;
     if (f && !o.some(([g]) => g === f)) o.push([f, cnt[f] || 0]);
     const aree = com ? 'comuni' : 'province';
     h = '<h4>Il primo partito' + (com ? ', comuni' : mappa2023() ? ' nel 2023' : '') + (f ? '<button class="sm tutti" data-tutti="1">Mostra tutti</button>' : '') + '</h4><div class="lg filtrabile' + (f ? ' filtro' : '') + '">' +
       (o.length ? o.map(([g, n]) => '<div role="button" tabindex="0" data-g="' + esc(g) + '" class="' + (g === f ? 'att' : '') + '" aria-pressed="' + (g === f) + '" title="' + (g === f ? 'Mostra tutti' : 'Solo le aree in cui è primo ' + esc(nomeBreve(infoG(g)))) + '"><i style="background:' + infoG(g).c + '"></i><span>' + esc(nomeBreve(infoG(g))) + '</span><b>' + nf(n) + '</b></div>').join('') : '<div><span class="muted">' + (com ? 'In attesa dei primi risultati comunali' : 'In attesa dei primi risultati per circoscrizione') + '</span></div>') +
-      '</div><p>' + (f ? 'Sono evidenziati solo ' + (com ? 'i comuni' : 'le circoscrizioni') + ' in cui è primo ' + esc(nomeBreve(infoG(f))) + '. Seleziona di nuovo il partito, o «Mostra tutti», per tornare alla mappa completa.' : 'Seleziona un partito per evidenziare ' + (com ? 'i comuni' : 'le circoscrizioni') + ' in cui è primo. Più il colore è intenso, maggiore è il vantaggio sul secondo classificato. La tonalità più scura indica un vantaggio di almeno 20 punti.') + '</p>';
+      '</div><p>' + (f ? 'Sono evidenziati solo ' + (com ? 'i comuni' : S.mapCcaa ? 'le comunità' : 'le circoscrizioni') + ' in cui è primo ' + esc(nomeBreve(infoG(f))) + '. Seleziona di nuovo il partito, o «Mostra tutti», per tornare alla mappa completa.' : 'Seleziona un partito per evidenziare ' + (com ? 'i comuni' : S.mapCcaa ? 'le comunità' : 'le circoscrizioni') + ' in cui è primo. Più il colore è intenso, maggiore è il vantaggio sul secondo classificato. La tonalità più scura indica un vantaggio di almeno 20 punti.') + '</p>';
   } else if (m === 'blocco') {
     h = '<h4>PP e Vox contro PSOE e alleati</h4><div class="ramp" style="background:linear-gradient(90deg,' + BLOCCHI.S.c + ',#3d2f31,' + BLOCCHI.D.c + ')"></div><div class="rampl"><span>PSOE e alleati +40</span><span>pari</span><span>PP e Vox +40</span></div><p>La differenza in punti fra le quote dei due blocchi.</p>';
   } else if (m === 'lista') {
@@ -3206,9 +3231,19 @@ function renderLegenda() {
     h = '<h4>Affluenza ' + esc(affNome(hA)) + ' rispetto al 2023</h4>' +
       '<div class="mapfonte" style="display:inline-flex;margin:2px 0 8px">' + mom.map(i => { const pr = affPronto(i); return '<button data-ham="' + i + '" aria-pressed="' + (pr && i === hA) + '"' + (pr ? '' : ' disabled title="Dato non ancora disponibile"') + '>' + esc(affBreve(i)) + '</button>'; }).join('') + '</div>' +
       '<div class="ramp" style="background:linear-gradient(90deg,#ff6680,#3d2f31,#4bd28b)"></div><div class="rampl"><span>−' + affScalaMappa() + ' punti</span><span>uguale</span><span>+' + affScalaMappa() + ' punti</span></div>' +
-      '<p>' + (hA < affFIN() ? 'La rilevazione del Ministero confrontata con quella del 2023 alla stessa ora' : 'L’affluenza dello scrutinio confrontata con quella finale del 2023') + (com ? '; in grigio i comuni senza il dato.' : '; in grigio le province senza il dato.') + '</p>';
+      '<p>' + (hA < affFIN() ? 'La rilevazione del Ministero confrontata con quella del 2023 alla stessa ora' : 'L’affluenza dello scrutinio confrontata con quella finale del 2023') + (com ? '; in grigio i comuni senza il dato.' : S.mapCcaa ? '. Ogni comunità autonoma è la media delle sue province, pesata sugli elettori.' : '; in grigio le province senza il dato.') + '</p>' +
+      (com || !S.mapCcaa ? '' : (() => {
+        const L = Object.values(affCcaa(hA)).filter(o => o.p > 0).sort((a, b) => (b.p - b.p23) - (a.p - a.p23));
+        return L.length ? '<div class="accl"><div class="acch"><span>Comunità</span><span>Oggi</span><span>Sul 2023</span></div>' + L.map(o => { const d = o.p - o.p23; return '<div><span><i style="background:' + coloreAff(o) + '"></i>' + esc(o.n) + '</span><b>' + affPct(o.p) + '</b><span class="' + (d >= 0 ? 'su' : 'giu') + '">' + segno(d) + '</span></div>'; }).join('') + '</div>' : '';
+      })());
   } else {
     h = '<h4>Seggi elettorali scrutinati</h4><div class="ramp" style="background:linear-gradient(90deg,#2d2224,#ffb199)"></div><div class="rampl"><span>0%</span><span>100%</span></div>';
+  }
+  /* province o comunità autonome: per tutti i modi della mappa delle province */
+  if (!com) {
+    const scelta = '<div class="mapfonte" style="display:inline-flex;margin:4px 0 6px"><button data-acc="0" aria-pressed="' + !S.mapCcaa + '">Province</button><button data-acc="1" aria-pressed="' + !!S.mapCcaa + '">Comunità</button></div>';
+    const i = h.indexOf('<div class="accl">');
+    h = i >= 0 ? h.slice(0, i) + scelta + h.slice(i) : h + scelta + (S.mapCcaa && m !== 'aff' ? '<p>Ogni comunità autonoma somma i voti delle sue province.</p>' : '');
   }
   $('mapLegend').innerHTML = h;
 }
@@ -3880,6 +3915,7 @@ function affUltimaRil() {
 const affUltima = affUltimaRil;
 function avviaAffluenza() {
   $('affOra').addEventListener('click', e => { const b = e.target.closest('button[data-h]'); if (!b) return; AFF.ora = Number(b.dataset.h); AFF.oraScelta = true; renderAffluenza(); if (S.mapMode === 'aff') renderMappa(); });
+  $('mapLegend').addEventListener('click', e => { const b = e.target.closest('button[data-acc]'); if (!b) return; S.mapCcaa = b.dataset.acc === '1'; renderMappa(); if (window.CARD) window.CARD.segnaSporco(); });
   $('mapLegend').addEventListener('click', e => { const b = e.target.closest('button[data-ham]'); if (!b) return; AFF.ora = Number(b.dataset.ham); AFF.oraScelta = true; renderAffluenza(); renderMappa(); });
   $('affLiv').addEventListener('click', e => { const b = e.target.closest('button[data-l]'); if (!b) return; AFF.liv = b.dataset.l; renderAffluenza(); });
   $('affZona').addEventListener('click', e => { const b = e.target.closest('button[data-z]'); if (!b) return; AFF.senzaCP = b.dataset.z === 'senza'; renderAffluenza(); });
@@ -3977,13 +4013,29 @@ function affMomentoMappa() { const h = AFF.ora != null ? AFF.ora : affPredefinit
    arrotondata ai 5 punti e mai sotto i 5. Alle 14 basta ±5; alle 18, con +15 quasi ovunque, con una
    scala fissa sarebbe tutto dello stesso verde */
 let AFF_SC = { k: '', v: 5 };
+/* l'affluenza di ogni comunità autonoma: le sue province, pesate sugli elettori */
+let AFF_CC = { k: '', v: {} };
+function affCcaa(h) {
+  const k = h + '|' + AFF.quando + '|' + (h >= affFIN() ? COM.versione + ':' + (S.D ? S.D.naz.frac : 0) : '');
+  if (AFF_CC.k === k) return AFF_CC.v;
+  const t = {};
+  for (const c of COD) {
+    const u = affProv(c, h), n = CIRC[c][3], o = t[n] = t[n] || { n, w: 0, a: 0, b: 0, censo: 0 };
+    if (u && u.p > 0 && u.p23 > 0 && u.censo > 0) { o.w += u.censo; o.a += u.censo * u.p; o.b += u.censo * u.p23; }
+  }
+  const v = {};
+  for (const n in t) { const o = t[n]; v[n] = o.w ? { n, censo: o.w, p: o.a / o.w, p23: o.b / o.w } : { n, censo: 0, p: 0, p23: 0 }; }
+  AFF_CC = { k, v };
+  return v;
+}
 function affScalaMappa() {
-  const liv = S.mapLiv === 'prov' || COM.stato !== 'ok' ? 'prov' : 'com', h = affMomentoMappa();
+  const liv = S.mapLiv === 'prov' || COM.stato !== 'ok' ? (S.mapCcaa ? 'ccaa' : 'prov') : 'com', h = affMomentoMappa();
   const k = liv + '|' + h + '|' + AFF.quando + '|' + AFF.mLetto + '|' + (h >= affFIN() ? COM.versione + ':' + (S.D ? S.D.naz.frac : 0) : '');
   if (AFF_SC.k === k) return AFF_SC.v;
   const ds = [];
   const add = u => { if (u && u.p > 0 && u.p23 > 0) ds.push(Math.abs(u.p - u.p23)); };
-  if (liv === 'prov') COD.forEach(c => add(affProv(c, h)));
+  if (liv === 'ccaa') Object.values(affCcaa(h)).forEach(add);
+  else if (liv === 'prov') COD.forEach(c => add(affProv(c, h)));
   else for (const ine of h < affFIN() ? Object.keys(AFF.m || {}) : affElenco()) add(affComune(ine, h));
   ds.sort((a, b) => a - b);
   const q = ds.length ? ds[Math.floor(0.9 * (ds.length - 1))] : 5;
@@ -4663,7 +4715,9 @@ window.CARD = (function () {
     const [rx, ry, rw, rh] = MAPPA.canarie; x.setLineDash([5, 4]); x.strokeStyle = C.line; x.strokeRect(rx, ry, rw, rh); x.setLineDash([]);
     x.restore();
     S.mapMode = salvo;
-    const cnt = {}; COD.forEach(c => { const q = quoteCirc(c); if (q) { const gk = Object.entries(q).sort((a, b) => b[1] - a[1])[0][0]; cnt[gk] = (cnt[gk] || 0) + 1; } });
+    /* con la mappa per comunità (la scelta della pagina) si contano le comunità */
+    const cnt = {}, conta = q => { if (q) { const gk = Object.entries(q).sort((a, b) => b[1] - a[1])[0][0]; cnt[gk] = (cnt[gk] || 0) + 1; } };
+    if (S.mapCcaa) Object.values(ccaaQuote()).forEach(o => conta(o.q)); else COD.forEach(c => conta(quoteCirc(c)));
     const o = Object.entries(cnt).sort((a, b) => b[1] - a[1]);
     const lx = ig ? z.M : ox + MAPPA.w * k + 50, ly = ig ? oy + MAPPA.h * k + 30 : z.y0 + 20;
     T(x, 'PRIMO PARTITO', lx, ly, { font: F(800, 16), color: C.t3 });
@@ -4671,7 +4725,45 @@ window.CARD = (function () {
       const p = infoG(gk), y = ig ? ly + 40 + Math.floor(i / 2) * 44 : ly + 50 + i * 52, xx = ig ? lx + (i % 2) * 470 : lx;
       fillRR(x, xx, y - 20, 22, 22, 4, p.c);
       T(x, nomeBreve(p), xx + 36, y, { font: F(700, 26) });
-      T(x, n + (n === 1 ? ' provincia' : ' province'), xx + (ig ? 420 : 380), y, { font: F(600, 22), color: C.t2, align: 'right' });
+      T(x, n + (S.mapCcaa ? (n === 1 ? ' territorio' : ' territori') : n === 1 ? ' provincia' : ' province'), xx + (ig ? 420 : 380), y, { font: F(600, 22), color: C.t2, align: 'right' });
+    });
+  }
+  /* ---------- 16 · l'affluenza nelle comunità autonome ---------- */
+  function affCcaaLista() {
+    const h = affPredefinito(); if (h < 0) return null;
+    const v = Object.values(affCcaa(h)).filter(o => o.p > 0 && o.p23 > 0).sort((a, b) => (b.p - b.p23) - (a.p - a.p23));
+    return v.length ? { h, v } : null;
+  }
+  function affTitolo16() {
+    const L = affCcaaLista(); if (!L) return 'L’affluenza nelle comunità autonome';
+    /* corto, per stare in due righe anche su Instagram */
+    const su = L.v.filter(o => o.p > o.p23).length, tot = L.v.length, nomi = L.v.slice(0, su === tot ? 3 : 1).map(o => o.n);
+    return affNome(L.h).replace(/^a/, 'A') + ' l’affluenza cresce ' + (su === tot ? 'ovunque' : 'in ' + su + ' territori su ' + tot) + ': in testa ' + (nomi.length > 1 ? nomi.slice(0, -1).join(', ') + ' e ' : '') + nomi[nomi.length - 1];
+  }
+  function card16(x, s) {
+    const L = affCcaaLista(), ig = formato === 'ig', FIN = affFIN();
+    const z = cornice(x, { badge: 'L’AFFLUENZA', kicker: s.ambito, title: titolo('c16', s),
+      sub: L ? (L.h >= FIN ? 'Alla chiusura, dallo scrutinio' : 'La rilevazione ' + affNome(L.h).replace(/^alle /, 'delle ')) + (ig ? ' · confronto con il 2023' : ' · confronto con il 2023 alla stessa ora · comunità e città autonome') : '',
+      fonte: ig ? 'Fonte: Ministero dell’Interno · elaborazione' : 'Fonte: Ministero dell’Interno (' + s.data + ') · elaborazione della redazione',
+      nota: 'Ogni comunità è la media delle sue province, pesata sugli elettori. Senza il voto dall’estero.' });
+    if (!L) return attesa(x, z, 'La prima rilevazione è alle 14');
+    const v = L.v, cols = ig ? 1 : 2, per = Math.ceil(v.length / cols), M = z.M, gap = 60;
+    const cw = (z.Wd - 2 * M - gap * (cols - 1)) / cols, top = z.y0 + 22, hr = Math.min(ig ? 52 : 50, (z.y1 - top - 4) / per);
+    const maxd = Math.max(1, ...v.map(o => Math.abs(o.p - o.p23))), fz = Math.min(ig ? 24 : 22, hr * .5);
+    for (let col = 0; col < cols; col++) {
+      const x0 = M + col * (cw + gap);
+      T(x, 'PUNTI SUL 2023', x0 + (ig ? 330 : 270), z.y0 + 8, { font: F(800, ig ? 15 : 14), color: C.t3 });
+      T(x, 'OGGI', x0 + cw, z.y0 + 8, { font: F(800, ig ? 15 : 14), color: C.t3, align: 'right' });
+    }
+    v.forEach((o, i) => {
+      const col = Math.floor(i / per), r = i % per, x0 = M + col * (cw + gap), yy = top + (r + .66) * hr, d = o.p - o.p23;
+      const nameW = ig ? 330 : 270, valW = ig ? 120 : 110, bx = x0 + nameW, bwMax = cw - nameW - valW - 80, bw = Math.abs(d) / maxd * bwMax;
+      if (r) { x.fillStyle = C.line; x.fillRect(x0, top + r * hr, cw, 1); }
+      fillRR(x, x0, yy - fz * .62, fz * .55, fz * .55, 3, coloreAff(o));
+      T(x, cut(x, o.n, nameW - fz - 16, F(700, fz)), x0 + fz, yy, { font: F(700, fz) });
+      fillRR(x, bx, yy - fz * .7, Math.max(3, bw), fz * .78, 4, d >= 0 ? C.green : C.red);
+      T(x, segno(d), bx + bw + 10, yy, { font: F(700, fz * .95), color: d >= 0 ? C.green : C.red });
+      T(x, nf(o.p, 1) + '%', x0 + cw, yy, { font: F(700, fz, 'serif'), align: 'right' });
     });
   }
   /* ---------- 4 · i seggi in bilico ---------- */
@@ -4985,6 +5077,7 @@ window.CARD = (function () {
     { id: 'c6', nome: 'Card 6 — Come cambia la stima dei seggi', file: 'spagna_6_forchetta.png', fn: card6, ok: () => trPieno() },
     { id: 'c7', nome: 'Card 7 — I flussi elettorali', file: 'spagna_7_flussi.png', fn: card7, ok: s => flussiPronti(flStima(), s.D) },
     { id: 'c8', nome: 'Card 8 — L’affluenza', file: 'spagna_8_affluenza.png', fn: card8, ok: () => affPredefinito() >= 0 },
+    { id: 'c16', nome: 'Card 16 — L’affluenza nelle comunità autonome', file: 'spagna_16_affluenza_comunita.png', fn: card16, ok: () => !!affCcaaLista() },
     { id: 'c9', nome: 'Card 9 — Affluenza e voto a PP e Vox', file: 'spagna_9_affluenza_voto.png', fn: card9, ok: () => !!affGraficoPronto('D') },
     { id: 'c14', nome: 'Card 14 — Affluenza e voto al PSOE e a Sumar', file: 'spagna_14_affluenza_psoe_sumar.png', fn: card14, ok: () => !!affGraficoPronto('PS') },
     { id: 'c15', nome: 'Card 15 — Affluenza e voto ai partiti regionali', file: 'spagna_15_affluenza_regionali.png', fn: card15, ok: () => !!affGraficoPronto('NAZ') },
@@ -5021,7 +5114,8 @@ window.CARD = (function () {
   function autoTitolo(id, s) {
     if (id === 'c1') { if (s.f.tipo === 'base') return 'Il Congresso uscente: il blocco di PP e Vox a ' + s.t.D + ' seggi'; const certo = s.f.tipo === 'scrutinio' || s.f.tipo === 'manuale'; if (certo) return s.t.D >= MAGG ? 'Il blocco di PP e Vox ha la maggioranza con ' + s.t.D + ' seggi su 350' : 'Il blocco di PP e Vox si ferma a ' + s.t.D + ' seggi: la maggioranza è a 176'; const sec = s.f.tipo === 'exit' ? (PROVA ? 'Secondo l’exit poll di prova' : 'Secondo l’exit poll ' + (s.f.s || s.f.n)) : s.f.tipo === 'proiez' ? 'Secondo la proiezione' : 'Secondo i sondaggi'; return sec + ', PP e Vox ' + (s.t.D >= MAGG ? 'avrebbero la maggioranza: ' + s.t.D + ' seggi' : 'si fermerebbero a ' + s.t.D + ' seggi su 176'); }
     if (id === 'c2') { if (!s.conVoti) return 'Il voto in Spagna, partito per partito'; const o = Object.entries(s.D.gv).sort((a, b) => b[1] - a[1]); return Il(o[0][0]) + ' è il primo partito con il ' + nf(o[0][1] / s.D.naz.validi * 100, 1) + '%. ' + Il(o[1][0]) + ' ottiene il ' + nf(o[1][1] / s.D.naz.validi * 100, 1) + '%'; }
-    if (id === 'c3') return 'Il partito più votato in ogni circoscrizione';
+    if (id === 'c3') return S.mapCcaa ? 'Il partito più votato in ogni comunità autonoma' : 'Il partito più votato in ogni circoscrizione';
+    if (id === 'c16') return affTitolo16();
     if (id === 'c4') { const n = s.bil.filter(b => b.manca < 1000).length; return n ? 'Per ' + n + (n === 1 ? ' seggio' : ' seggi') + ' il margine è inferiore a mille voti' : 'L’ultimo seggio, provincia per provincia'; }
     if (id === 'c5') { if (!s.ex.length) return 'Gli exit poll'; const v = s.ex.map(e => totBlocchi(e).D), a = Math.min(...v), b = Math.max(...v); return (s.ex.length === 1 ? 'L’exit poll assegna' : 'Gli exit poll assegnano') + ' al blocco di PP e Vox ' + (a === b ? a : 'tra ' + a + ' e ' + b) + ' seggi'; }
     if (id === 'c6') { const u = TR.p[TR.p.length - 1], k = TR.vista, V = trVista(k), chi = k === 'D' ? 'il blocco di PP e Vox' : k === 'S' ? 'il PSOE con gli alleati' : IL(k); if (!u) return 'Lo scrutinio, aggiornamento dopo aggiornamento'; return u.p ? 'Secondo la proiezione, ' + chi + ' avrebbe ' + u.p[k] + ' seggi' + (u.a[k] !== u.b[k] ? ', tra ' + u.a[k] + ' e ' + u.b[k] : '') : (u.r ? 'Con i voti scrutinati, ' + chi + ' arriva a ' + u.r[k] + ' seggi' : 'Lo scrutinio, aggiornamento dopo aggiornamento'); }
@@ -5040,7 +5134,8 @@ window.CARD = (function () {
     const u = ' ' + URL_PAGINA, u_ = u, tag = ' #29N';
     if (id === 'c1') { const sg = s.f.seggi, certo = s.f.tipo === 'scrutinio' || s.f.tipo === 'manuale'; if (certo) return '🇪🇸 Spagna, ' + (s.f.tipo === 'scrutinio' ? s.scrF : 'secondo i dati della redazione') + ' il PP ha ' + (sg.PP || 0) + ' seggi, il PSOE ' + (sg.PSOE || 0) + ', Vox ' + (sg.VOX || 0) + ' e il Frente Amplio ' + (sg.FA || 0) + '. Il blocco di PP e Vox arriva a ' + s.t.D + ' seggi. ' + (s.t.D >= MAGG ? 'La maggioranza assoluta è a 176.' : 'Per la maggioranza assoluta ne servono 176.') + tag + u; return '🇪🇸 Spagna, ' + (s.f.tipo === 'exit' ? nomeExit(s.f) : s.f.tipo === 'proiez' ? 'proiezione sui dati comunali ' + s.scrF.replace(/^con lo /, 'con lo ') : 'media dei sondaggi') + '. Seggi stimati: PP ' + (sg.PP || 0) + ', PSOE ' + (sg.PSOE || 0) + ', Vox ' + (sg.VOX || 0) + ', Frente Amplio ' + (sg.FA || 0) + '. Il blocco di PP e Vox arriverebbe a ' + s.t.D + ' seggi. La maggioranza assoluta è a 176.' + tag + u; }
     if (id === 'c2') return '🇪🇸 Spagna, ' + (!s.conVoti ? 'qui trovi i risultati del voto, provincia per provincia.' : (s.D.naz.frac >= 1 ? 'lo scrutinio è completo' : 'scrutinio ' + alPct(s.D.naz.frac)) + '. Qui trovi i risultati del voto, provincia per provincia.') + tag + u;
-    if (id === 'c3') return '🗺️ Spagna, la mappa mostra il partito più votato in ciascuna delle 52 circoscrizioni.' + tag + u;
+    if (id === 'c3') return '🗺️ Spagna, la mappa mostra il partito più votato ' + (S.mapCcaa ? 'nelle 17 comunità autonome e a Ceuta e Melilla.' : 'in ciascuna delle 52 circoscrizioni.') + tag + u;
+    if (id === 'c16') { const L = affCcaaLista(); if (!L) return ''; const f = o => o.n + ' ' + segno(o.p - o.p23); return '🗳️ Spagna, l’affluenza ' + affNome(L.h) + ' nelle comunità autonome rispetto al 2023: ' + L.v.slice(0, 3).map(f).join(', ') + ' punti. In coda ' + f(L.v[L.v.length - 1]) + '.' + tag + u; }
     if (id === 'c4') { const b = s.bil[0]; return '⚖️ ' + (b ? 'A ' + b.n + ' ' + AL(b.b.g) + ' servirebbero ' + nf(b.manca) + ' voti in più per ottenere l’ultimo seggio, che con i voti scrutinati va ' + AL(b.a.g) + '.' : 'Spagna, i seggi in bilico circoscrizione per circoscrizione.') + tag + u; }
     if (id === 'c5') return '📊 Spagna, i seggi attribuiti al blocco di PP e Vox ' + (s.ex.length === 1 ? 'nell’exit poll' : 'nei diversi exit poll') + '. ' + s.ex.map(e => e.s + ' ' + totBlocchi(e).D).join(', ') + '. Per la maggioranza assoluta ne servono 176.' + tag + u;
     if (id === 'c6') { const u = TR.p[TR.p.length - 1], k = TR.vista, V = trVista(k), chi = k === 'D' ? 'il blocco di PP e Vox' : k === 'S' ? 'il PSOE con gli alleati' : IL(k); if (!u) return ''; return '📈 Spagna, ' + (u.p ? s.scrF + ' la proiezione assegna ' + u.p[k] + ' seggi ' + (k === 'D' ? 'al blocco di PP e Vox' : V.a) + (u.a[k] !== u.b[k] ? ' (intervallo ' + u.a[k] + '–' + u.b[k] + ')' : '') : u.r ? s.scrF + ' ' + chi + ' arriva a ' + u.r[k] + ' seggi' : 'lo scrutinio è appena cominciato') + (V.magg ? '. La maggioranza assoluta è a 176.' : '.') + tag + u_; }

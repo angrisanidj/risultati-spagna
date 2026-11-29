@@ -1,5 +1,5 @@
 {
-  "aggiornato": "20:30 · exit poll da Sigma Dos per RTVE e FORTA, GESOP per Prensa Ibérica, SocioMétrica",
+  "aggiornato": "20:30 · exit poll da Wikipedia",
   "exit": {
     "rtve-sigmados": {
       "n": "Sigma Dos per RTVE e FORTA",
@@ -142,6 +142,26 @@
         "PODEMOS": 0,
         "UPN": 2,
         "CC": 1
+      }
+    },
+    "wiki-ncreport": {
+      "n": "NC Report/La Razón",
+      "s": "NC Report",
+      "ora": "20:30",
+      "fonte": "wikipedia",
+      "seggi": {
+        "PP": [
+          132,
+          136
+        ],
+        "PSOE": [
+          112,
+          116
+        ],
+        "VOX": [
+          64,
+          67
+        ]
       }
     }
   },

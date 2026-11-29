@@ -136,7 +136,7 @@ select{background:var(--s2);color:var(--t1);border:1px solid var(--line-2);borde
 .kpi+.kpi{border-left:1px solid var(--line)}
 .kpi span{display:block;color:var(--t2);font-size:12.5px;font-weight:500}
 .kpi strong{display:block;font:600 26px/1.1 var(--sans);letter-spacing:-.015em;margin:6px 0 4px;font-variant-numeric:tabular-nums}
-.kpi small{color:var(--t3);font-size:12px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.kpi small{color:var(--t3);font-size:12px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .kpi.warn strong{color:var(--t1)}
 
 /* ---------- verdetto e barra della maggioranza ---------- */
@@ -274,6 +274,10 @@ select{background:var(--s2);color:var(--t1);border:1px solid var(--line-2);borde
 .seatsrc{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .seatsrc label{font-size:12.5px;color:var(--t3);font-weight:500}
 .blocchi{display:grid;gap:6px;padding:12px 18px 4px}
+#hemicycle .hcn{font:600 40px Inter,sans-serif}#hemicycle .hcl{font:500 12px Inter,sans-serif}#hemicycle .hcs{font:600 12px Inter,sans-serif}
+@media(max-width:560px){#hemicycle .hcn{font-size:50px}#hemicycle .hcl{font-size:19px;transform:translateY(5px)}#hemicycle .hcs{font-size:19px;transform:translateY(12px)}}
+.cmeta.sotto{display:block;margin-top:4px}
+#sondIst td.istn small{display:block;color:var(--t3);font-size:11.5px;font-weight:400;margin-top:1px}
 .bloc{border:1px solid var(--line);border-radius:var(--r-s);padding:10px 12px;background:var(--s2);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;cursor:pointer;color:var(--t1)}
 .bloc:hover{border-color:var(--line-2)}
 .bloc.win{border-color:rgba(255,138,122,.6)}
@@ -406,6 +410,7 @@ table.conf th .corto{display:none}
 .trwrap{position:relative}
 /* i numeri degli exit poll sulla stessa riga, con o senza la forchetta sotto */
 #natTable td,#exitTable td,#cittaTab td{vertical-align:top}
+td:has(> small.forchetta:not([style])){white-space:nowrap}
 /* il telefono: la prima colonna delle tabelle resta ferma, celle più strette, elenchi lunghi accorciati */
 button.mostra{display:block;margin:6px auto 12px;padding:7px 14px;border-radius:999px}
 button.mostra.hidden{display:none}
@@ -793,7 +798,7 @@ footer a{color:var(--t2)}
 @media(max-width:420px){
   .kpi{padding:12px 14px}
   .kpi strong{font-size:21px}
-  .kpi small{font-size:11.5px}
+  .kpi small{font-size:11.5px;-webkit-line-clamp:6}
 }
 @media(max-width:340px){
   .kpis{grid-template-columns:1fr}
@@ -808,6 +813,8 @@ footer a{color:var(--t2)}
 .bil .bx{display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:var(--t2)}
 .bil .bx i{width:8px;height:8px;border-radius:50%;display:inline-block}
 .bil .bx b{color:var(--t1);font-weight:600}
+.bil .bx .bxg{white-space:nowrap}
+.bil .bx .bxg i{margin:0 5px 0 2px;vertical-align:0}
 .bil .bm{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 .bil .bm small{display:block;font-weight:500;color:var(--t3);font-size:11.5px}
 .bil.stretto .bm{color:var(--amber)}
@@ -846,7 +853,7 @@ footer a{color:var(--t2)}
 #provMap .citta{fill:#fff;pointer-events:none}
 .mapgrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:18px;padding:10px 18px 0;align-items:start}
 @media(max-width:1080px){.mapgrid{grid-template-columns:1fr}}
-@media(max-width:560px){.mapgrid{padding:10px 10px 0}.bil{grid-template-columns:minmax(0,1fr) auto}.bil .bx{grid-column:1/-1;order:3}.bilici,.provlist{padding-left:14px;padding-right:14px}}
+@media(max-width:560px){.mapgrid{padding:10px 10px 0}.bil{grid-template-columns:minmax(0,1fr) auto}.bil .bx{grid-column:1/-1;order:3;flex-direction:column;align-items:flex-start;gap:2px}.bil .bx .bxs{display:none}.bilici,.provlist{padding-left:14px;padding-right:14px}}
 .sondist{margin:4px 18px 0}
 .sondist summary{cursor:pointer;color:var(--t2);font-size:13px;font-weight:600;padding:10px 0}
 .sondist table th:first-child,.sondist table td:first-child{padding-left:0}
@@ -1077,7 +1084,7 @@ footer a{color:var(--t2)}
   </section>
 
   <section class="card apribile chiusa" id="ccaaCard" style="margin-bottom:14px">
-    <div class="cardhead"><div><h2>Il voto nelle comunità autonome</h2></div><div style="display:flex;gap:8px;align-items:center"><span class="cmeta" id="ccaaMeta">—</span><button class="apri" type="button" aria-expanded="false">Apri l’analisi</button></div></div>
+    <div class="cardhead"><div><h2>Il voto nelle comunità autonome</h2><span class="cmeta sotto" id="ccaaMeta">—</span></div><div style="display:flex;gap:8px;align-items:center"><button class="apri" type="button" aria-expanded="false">Apri l’analisi</button></div></div>
     <p class="sommario" id="ccaaSom"></p>
     <p class="subcopy" id="ccaaSub"></p>
     <div class="ccaa" id="ccaaGrid"></div>
@@ -1844,9 +1851,9 @@ function renderEmiciclo() {
   const el = ordinaEmiciclo(f), pts = disegnoEmiciclo(el), t = totBlocchi(f);
   let svg = pts.map(p => p.vuoto ? '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + EMI.r + '" fill="rgba(255,255,255,.08)"></circle>'
     : '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + EMI.r + '" fill="' + p.c + '" data-g="' + esc(p.g) + '" data-b="' + p.b + '"></circle>').join('');
-  svg += '<text x="280" y="244" text-anchor="middle" fill="#f6efe6" style="font:600 40px Inter,sans-serif">' + t.D + '</text>' +
-    '<text x="280" y="262" text-anchor="middle" fill="#bfb0a5" style="font:500 12px Inter,sans-serif">PP e Vox</text>' +
-    '<text x="280" y="278" text-anchor="middle" fill="' + (t.D >= MAGG ? '#9fd0ff' : '#ff8a7a') + '" style="font:600 12px Inter,sans-serif">' + (t.D >= MAGG ? 'maggioranza raggiunta' : 'ne servono 176') + '</text>';
+  svg += '<text x="280" y="244" text-anchor="middle" fill="#f6efe6" class="hcn">' + t.D + '</text>' +
+    '<text x="280" y="262" text-anchor="middle" fill="#bfb0a5" class="hcl">PP e Vox</text>' +
+    '<text x="280" y="279" text-anchor="middle" fill="' + (t.D >= MAGG ? '#9fd0ff' : '#ff8a7a') + '" class="hcs">' + (t.D >= MAGG ? 'maggioranza raggiunta' : 'ne servono 176') + '</text>';
   $('hemicycle').innerHTML = svg;
   $('seatLegend').innerHTML = el.map(e => '<button class="seat-chip" data-g="' + esc(e.g) + '"><i style="background:' + e.p.c + '"></i>' + esc(nomeBreve(e.p)) + ' <strong>' + e.n + '</strong></button>').join('');
   $('blocchi').innerHTML = ['D', 'S', 'N', 'X'].filter(b => b !== 'X' || t.X).map(b => {
@@ -1961,7 +1968,7 @@ function renderBilico() {
   $('bilici').innerHTML = L.slice(0, 12).map(x => {
     const A = infoG(x.a.g), B = infoG(x.b.g);
     return '<div class="bil' + (x.manca < 1000 ? ' stretto' : '') + '" data-c="' + x.c + '"><div class="bp">' + esc(x.n) + '<small>' + x.seggi + (x.seggi === 1 ? ' seggio' : ' seggi') + ' · scrutinio ' + pctScr(x.frac) + '</small></div>' +
-      '<div class="bx"><span>Ultimo seggio a</span><i style="background:' + A.c + '"></i><b>' + esc(nomeBreve(A)) + '</b><span>· Prima lista esclusa:</span><i style="background:' + B.c + '"></i><b>' + esc(nomeBreve(B)) + '</b></div>' +
+      '<div class="bx"><span class="bxg">Ultimo seggio a <i style="background:' + A.c + '"></i><b>' + esc(nomeBreve(A)) + '</b></span><span class="bxg"><span class="bxs">· </span>Prima lista esclusa: <i style="background:' + B.c + '"></i><b>' + esc(nomeBreve(B)) + '</b></span></div>' +
       '<div class="bm">' + nf(x.manca) + '<small>voti</small></div></div>';
   }).join('');
   const C = ceraStima(), elenco = g => g.map(k => esc(nomeBreve(infoG(k)))).join(' e ');
@@ -2004,7 +2011,7 @@ function renderSondaggi() {
   $('sondTable').innerHTML = h + '</tbody>';
   $('sondIstTit').textContent = 'I ' + ist.length + ' sondaggi inclusi nella media';
   $('sondIst').innerHTML = '<thead><tr><th>Istituto e committente</th><th>Fine<small>delle interviste</small></th><th class="m-off">Interviste<small>numero</small></th><th>Peso</th><th>PP</th><th>PSOE</th><th>Vox</th><th class="m-off">FA</th></tr></thead><tbody>' +
-    ist.map(s => '<tr><td>' + esc(s.n) + '</td><td>' + giornoIT(s.fine) + '</td><td class="m-off">' + (s.campione ? nf(s.campione) : '—') + '</td><td>' + nf(s.peso, 2) + '</td><td>' + nf(s.voti.PP, 1) + '</td><td>' + nf(s.voti.PSOE, 1) + '</td><td>' + nf(s.voti.VOX, 1) + '</td><td class="m-off">' + (s.voti.FA != null ? nf(s.voti.FA, 1) : s.voti['FA+FV'] != null ? nf(s.voti['FA+FV'], 1) + '*' : '—') + '</td></tr>').join('') + '</tbody>';
+    ist.map(s => { const [ist_, ...com] = String(s.n).split('/'); return '<tr><td class="istn">' + esc(ist_) + (com.length ? '<small>' + esc(com.join('/')) + '</small>' : '') + '</td><td>' + giornoIT(s.fine) + '</td><td class="m-off">' + (s.campione ? nf(s.campione) : '—') + '</td><td>' + nf(s.peso, 2) + '</td><td>' + nf(s.voti.PP, 1) + '</td><td>' + nf(s.voti.PSOE, 1) + '</td><td>' + nf(s.voti.VOX, 1) + '</td><td class="m-off">' + (s.voti.FA != null ? nf(s.voti.FA, 1) : s.voti['FA+FV'] != null ? nf(s.voti['FA+FV'], 1) + '*' : '—') + '</td></tr>'; }).join('') + '</tbody>';
   $('sondNota').innerHTML = 'La media si basa sulla tabella dei sondaggi di <a href="' + esc(so.fonte) + '" target="_blank" rel="noopener">Wikipedia</a>, consultata ' + ilGiorno(String(so.letto).slice(0, 10)) + '. ' +
     'Consideriamo le rilevazioni concluse nei ' + so.finestra + ' giorni che terminano con la data delle ultime interviste disponibili. Per ogni istituto usiamo il sondaggio più recente. A parità di interviste, il peso attribuito a una rilevazione si dimezza ogni ' + nf(so.emivita, 0) + ' giorni rispetto a una più recente. A parità di data, pesano di più i campioni più ampi. Escludiamo i sondaggi commissionati dai partiti. Come nei sondaggi, il dato del PP comprende UPN. L’asterisco indica una stima unica per Frente Amplio e Front Valencià. ' +
     'Per passare dai voti ai seggi, la redazione usa come riferimento la distribuzione del voto nelle province nel 2023. Per Frente Amplio, Podemos, Front Valencià e Adelante Andalucía prende a riferimento il voto a Sumar. Per SALF ipotizza la stessa percentuale in ogni provincia. Applica poi il metodo D’Hondt. Gli intervalli derivano da 1.000 simulazioni. Il modello tiene conto sia degli errori che possono riguardare un singolo partito o una provincia, sia della possibilità che più sondaggi sottovalutino la stessa area politica. Nel 2023, per esempio, la media sottostimò il PSOE di circa tre punti.';
@@ -2606,6 +2613,8 @@ function flStima() {
    né Sumar che diventa Frente Amplio) */
 const FL_DI = { PP: 'del PP', PSOE: 'del PSOE', VOX: 'di Vox', UP: 'di Unidas Podemos', CS: 'di Ciudadanos', SUM: 'di Sumar', NAZ: 'dei partiti regionali' };
 const FL_AL = { PP: 'al PP', PSOE: 'al PSOE', VOX: 'a Vox', SUM: 'a Sumar', FA: 'al Frente Amplio', POD: 'a Podemos', SALF: 'a Se acabó la fiesta', NAZ: 'ai partiti regionali' };
+const conArticolo = g => (FL_AL[g] || 'a ' + nomeBreve(infoG(g))).replace(/^al /, 'il ').replace(/^ai /, 'i ').replace(/^a /, '');
+const maiuscola = t => t.charAt(0).toUpperCase() + t.slice(1);
 const FL_EREDI = { SUM: 'FA', UP: 'SUM' };
 function flPassaggio(E) {
   if (!E) return null;
@@ -3623,9 +3632,9 @@ function renderAffluenza() {
     ? 'Confrontiamo l’affluenza ' + affNome(h) + ' con quella ' + (h < FIN ? 'del 2023 alla stessa ora' : 'finale del 2023') + '. ' + (liv === 'com' ? 'I comuni' : 'Le province') + ' sono raggruppat' + (liv === 'com' ? 'i' : 'e') + ' in base al partito più votato nel 2023. La media comprende solo ' + (liv === 'com' ? 'i comuni' : 'le province') + ' che hanno ' + (h < FIN ? 'comunicato il dato' : (liv === 'com' ? 'completato lo scrutinio' : 'scrutinato almeno un seggio elettorale')) + ' e tiene conto del numero di elettori di ' + (liv === 'com' ? 'ciascuno' : 'ciascuna') + '.'
     : 'Dopo la rilevazione ' + affNome(h).replace(/^alle /, 'delle ') + ' potrai confrontare l’affluenza con quella del 2023 alla stessa ora. ' + (liv === 'com' ? 'I comuni sono raggruppati' : 'Le province sono raggruppate') + ' in base al partito che vi ottenne più voti nel 2023.';
   const barra = d => d == null ? '' : '<span class="dbar"><i style="' + (d >= 0 ? 'left:50%;width:' : 'right:50%;width:') + (Math.abs(d) / maxd * 50).toFixed(1) + '%;background:' + (d >= 0 ? 'var(--green)' : 'var(--red)') + '"></i></span>';
-  let tb = '<thead><tr><th>Primo partito nel 2023</th><th>' + (liv === 'com' ? 'Comuni' : 'Province') + '<small>' + (h < FIN || liv === 'prov' ? 'con dati disponibili' : 'a scrutinio completo') + '</small></th><th>Oggi<small>' + esc(affNome(h)) + '</small></th><th class="m-off">2023<small>' + (h < FIN ? 'stessa ora' : 'alla chiusura') + '</small></th><th>Differenza<small>punti</small></th></tr></thead><tbody>';
-  for (const r of righe) tb += '<tr><td><div class="partylabel"><i class="partydot" style="background:' + AFF_COL(r.g) + '"></i><span>' + esc(AFF_NOMI[r.g]) + '</span></div></td><td class="mute">' + nf(r.M.n || 0) + ' su ' + nf(r.tot) + '</td><td><b>' + (r.M.n ? affPct(r.M.p) : '—') + '</b></td><td class="m-off mute">' + (r.M.n ? affPct(r.M.p23) : '—') + '</td><td>' + (r.M.n ? segno(r.M.d) + barra(r.M.d) : '—') + '</td></tr>';
-  tb += '<tr class="tot"><td>Tutti</td><td class="mute">' + nf(tutti.n || 0) + ' su ' + nf(n) + '</td><td>' + (tutti.n ? affPct(tutti.p) : '—') + '</td><td class="m-off mute">' + (tutti.n ? affPct(tutti.p23) : '—') + '</td><td>' + (tutti.n ? segno(tutti.d) + barra(tutti.d) : '—') + '</td></tr>';
+  let tb = '<thead><tr><th>Primo partito nel 2023</th><th class="m-off">' + (liv === 'com' ? 'Comuni' : 'Province') + '<small>' + (h < FIN || liv === 'prov' ? 'con dati disponibili' : 'a scrutinio completo') + '</small></th><th>Oggi<small>' + esc(affNome(h)) + '</small></th><th class="m-off">2023<small>' + (h < FIN ? 'stessa ora' : 'alla chiusura') + '</small></th><th>Differenza<small>punti</small></th></tr></thead><tbody>';
+  for (const r of righe) tb += '<tr><td><div class="partylabel"><i class="partydot" style="background:' + AFF_COL(r.g) + '"></i><span>' + esc(AFF_NOMI[r.g]) + '</span></div></td><td class="m-off mute">' + nf(r.M.n || 0) + ' su ' + nf(r.tot) + '</td><td><b>' + (r.M.n ? affPct(r.M.p) : '—') + '</b></td><td class="m-off mute">' + (r.M.n ? affPct(r.M.p23) : '—') + '</td><td>' + (r.M.n ? segno(r.M.d) + barra(r.M.d) : '—') + '</td></tr>';
+  tb += '<tr class="tot"><td>Tutti</td><td class="m-off mute">' + nf(tutti.n || 0) + ' su ' + nf(n) + '</td><td>' + (tutti.n ? affPct(tutti.p) : '—') + '</td><td class="m-off mute">' + (tutti.n ? affPct(tutti.p23) : '—') + '</td><td>' + (tutti.n ? segno(tutti.d) + barra(tutti.d) : '—') + '</td></tr>';
   $('affTab').innerHTML = tb + '</tbody>';
 
   /* il grafico di correlazione, quando il dato di quel momento è arrivato dall'80% dei comuni */
@@ -3808,7 +3817,7 @@ function renderCcaa() {
     const scr = vivo ? ' · scrutinio ' + pctScr(o.mesas ? o.esc / o.mesas : 0) : ' · 2023';
     const righe = mostra.map(([k, v]) => {
       const p = infoG(k), q = v / val, q23 = o.validi23 ? (o.g23[k] || 0) / o.validi23 : 0, d = vivo && q23 ? (q - q23) * 100 : null, ds = vivo ? (seg[k] || 0) - (o.seg23[k] || 0) : null;
-      return '<span class="nm"><i style="background:' + p.c + '"></i>' + esc(nomeBreve(p)) + '</span><span><b>' + pct(q) + '</b>' + (d != null ? ' <em class="' + (d >= 0 ? 'plus' : 'minus') + '">' + segno(d) + '</em>' : vivo ? ' <em>nuovo</em>' : '') + '</span><span>' + (seg[k] || 0) + (seg[k] === 1 ? ' seggio' : ' seggi') + (ds ? ' <em class="' + (ds > 0 ? 'plus' : 'minus') + '">(' + (ds > 0 ? '+' : '−') + Math.abs(ds) + ')</em>' : '') + '</span>';
+      return '<span class="nm"><i style="background:' + p.c + '"></i>' + esc(nomeBreve(p)) + '</span><span><b>' + pct(q) + '</b>' + (d != null ? ' <em class="' + (d >= 0 ? 'plus' : 'minus') + '">' + segno(d) + '</em>' : vivo ? ' <em>nuovo</em>' : '') + '</span><span>' + (seg[k] || 0) + (seg[k] === 1 ? ' seggio' : ' seggi') + (ds ? ' <em class="' + (ds > 0 ? 'plus' : 'minus') + '">(' + (ds > 0 ? '+' : '−') + Math.abs(ds) + ')</em>' : vivo && ds === 0 ? ' <em>(=)</em>' : '') + '</span>';
     }).join('');
     return '<div class="ccr"><h3><span>' + esc(o.n) + '</span><small>' + o.seggi + (o.seggi === 1 ? ' seggio' : ' seggi') + scr + '</small></h3><div class="sg">' + puntiniSeggi(seg) + '</div><div class="pr">' + righe + '</div></div>';
   }).join('');
@@ -3884,10 +3893,10 @@ function renderVotiSeggi() {
   const piu = premio[0], meno = premio[premio.length - 1];
   $('vsMeta').textContent = vivo ? 'sui voti scrutinati ' + alPct(D.naz.frac) : 'il voto del 2023';
   $('vsSom').innerHTML = 'Indice di sproporzione <b>' + nf(G, 1) + '</b>' + (vivo ? ' (nel 2023 ' + nf(G23, 1) + ')' : '') + '. ' +
-    (piu && piu[1] > 0 ? 'Il sistema provinciale dà ' + esc(nomeBreve(infoG(piu[0]))) + ' <b>' + piu[1] + ' seggi in più</b> di un proporzionale nazionale' : '') +
-    (meno && meno[1] < 0 ? '; ' + esc(nomeBreve(infoG(meno[0]))) + ' ne perde <b>' + (-meno[1]) + '</b>.' : '.');
+    (piu && piu[1] > 0 ? 'Con il riparto per circoscrizione ' + esc(conArticolo(piu[0])) + ' ottiene <b>' + piu[1] + (piu[1] === 1 ? ' seggio' : ' seggi') + ' in più</b> rispetto a un collegio unico nazionale.' : '') +
+    (meno && meno[1] < 0 ? ' ' + esc(maiuscola(conArticolo(meno[0]))) + ' ne ottiene <b>' + (-meno[1]) + '</b> in meno.' : '');
   $('vsSub').textContent = 'I deputati del Congresso sono eletti in 52 circoscrizioni. Molte province eleggono solo 3, 4 o 5 deputati. In questi casi è più facile ottenere un seggio per le liste che raccolgono molti voti nella provincia, anche se hanno poco seguito nel resto del paese. La tabella confronta, per ogni partito, la quota dei voti con quella dei seggi.';
-  let h = '<thead><tr><th>Partito</th><th>Voti<small>%</small></th><th>Seggi<small>%</small></th><th>Seggi<small>' + (vivo ? 'scrutinio' : '2023') + '</small></th><th class="c-r">Voti<small>per seggio</small></th><th>Proporzionale<small>nazionale</small></th><th>Premio<small>seggi</small></th></tr></thead><tbody>';
+  let h = '<thead><tr><th>Partito</th><th>Voti<small>%</small></th><th>Seggi<small>%</small></th><th>Seggi<small>' + (vivo ? 'scrutinio' : '2023') + '</small></th><th class="c-r">Voti<small>per seggio</small></th><th>Collegio unico<small>nazionale</small></th><th>Differenza<small>seggi</small></th></tr></thead><tbody>';
   const nS = sum(gs);
   for (const g of gruppi) {
     const p = infoG(g), q = gv[g] / validi, qs = (gs[g] || 0) / nS, d = (gs[g] || 0) - (PN[g] || 0);

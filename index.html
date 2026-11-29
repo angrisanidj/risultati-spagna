@@ -283,6 +283,12 @@ select{background:var(--s2);color:var(--t1);border:1px solid var(--line-2);borde
 .bloc .bp{font-size:12.5px;color:var(--t2);margin-top:2px}
 .bloc .bv{font:600 24px/1 var(--sans);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .bloc .bd{font-size:11.5px;color:var(--t3);text-align:right;margin-top:3px}
+/* il dettaglio («mancano 24 seggi…») va su una riga sua, sotto: a destra resta solo il numero */
+.bloc>div:first-child{grid-column:1;grid-row:1}
+.bloc>div:last-child{display:contents}
+.bloc .bv{grid-column:2;grid-row:1}
+.bloc .bd{grid-column:1/-1;grid-row:2;text-align:left;margin-top:-4px}
+.bloc .bd:empty{display:none}
 .scenari-testa{padding:14px 18px 0;color:var(--t2);font-size:12.5px;font-weight:500}
 .scenari{padding:6px 18px 4px;display:grid;gap:0}
 .scen{display:grid;grid-template-columns:minmax(0,1fr) 46px 46px 46px 46px;gap:8px;align-items:center;padding:7px 8px;border-bottom:1px solid var(--line);font-size:13px}
@@ -368,6 +374,8 @@ table.conf tr.rsez td{padding-top:26px;padding-bottom:8px;border-top:1px solid v
 table.conf tr.rbl td{background:rgba(255,255,255,.025)}
 table.conf tr.rbl td:first-child{color:var(--t2)}
 table.conf tr.rbl td:first-child i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:7px;vertical-align:0}
+table.conf tr.rbl .rbln{display:flex;align-items:baseline;gap:7px}
+table.conf tr.rbl .rbln i{flex:none;margin-right:0}
 table.conf td.attesa{color:var(--t3);font-size:12px;white-space:normal}
 table.conf .partylabel{display:flex;align-items:center;gap:7px}
 table.conf .partydot{flex:0 0 8px}
@@ -1766,16 +1774,18 @@ function renderTabella() {
   const D = S.D, ex = EXIT_ORDINE().map(exitDi).filter(Boolean), gs = partitiInGioco();
   const conVoti = D && D.naz.validi > 0;
   const media = S.stime.sondaggi && S.stime.sondaggi.media || null;
-  let h = '<thead><tr><th>Partito</th><th class="c-v">Voti</th><th>%</th><th class="c-r">±2023<small>punti</small></th>' + (media ? '<th class="c-r">Sondaggi<small>media %</small></th>' : '') + '<th>Seggi<small>scrutinio</small></th><th class="c-r">2023</th>' +
+  /* sul telefono (classe c-r nascosta): con i voti % e seggi dello scrutinio; prima, sondaggi e seggi del 2023 */
+  const cV = conVoti ? '' : ' class="c-r"', cP = conVoti ? 'c-r' : '';
+  let h = '<thead><tr><th>Partito</th><th class="c-v">Voti</th><th' + cV + '>%</th><th class="c-r">±2023<small>punti</small></th>' + (media ? '<th class="' + cP + '">Sondaggi<small>media %</small></th>' : '') + '<th' + cV + '>Seggi<small>scrutinio</small></th><th class="' + cP + '">2023<small>seggi</small></th>' +
     ex.map(e => '<th' + (sum(e.seggi) ? '' : ' class="c-x-vuota"') + '><span class="lungo">' + esc(e.s) + '</span><span class="corto">' + esc(e.s.slice(0, 6)) + '</span><small>exit</small></th>').join('') + '</tr></thead><tbody>';
   for (const g of gs) {
     const p = infoG(g), v = conVoti ? D.gv[g] || 0 : null, q = conVoti ? v / D.naz.validi : null;
     const q23 = (B23.gv[g] || 0) / B23.validi;
     h += '<tr><td><div class="partylabel"><i class="partydot" style="background:' + p.c + '"></i><span>' + esc(nomeBreve(p)) + '</span><span class="bl ' + p.b + '">' + esc(BLOCCHI[p.b].s) + '</span></div>' + (p.minore ? '' : '<span class="pname">' + esc(p.n) + '</span>') + '</td>' +
-      '<td class="c-v">' + (conVoti ? nf(v) : '—') + '</td><td>' + (conVoti ? pct(q, 2) : '—') + '</td>' +
+      '<td class="c-v">' + (conVoti ? nf(v) : '—') + '</td><td' + cV + '>' + (conVoti ? pct(q, 2) : '—') + '</td>' +
       '<td class="c-r ' + (conVoti && q23 ? (Math.abs(q - q23) < 0.0005 ? 'mute' : q - q23 > 0 ? 'plus' : 'minus') : 'mute') + '">' + (conVoti && q23 ? segno((q - q23) * 100) : '—') + '</td>' +
-      (media ? '<td class="c-r">' + (media[g] != null ? nf(media[g], 1) + (conVoti ? '<small class="' + (Math.abs(q * 100 - media[g]) < 0.05 ? 'mute' : q * 100 - media[g] > 0 ? 'plus' : 'minus') + '" style="display:block">scarto ' + segno(q * 100 - media[g]) + '</small>' : '') : '<span class="mute">—</span>') + '</td>' : '') +
-      '<td class="seat">' + (conVoti ? D.gs[g] || 0 : '—') + '</td><td class="c-r mute">' + (B23.gs[g] || 0) + '</td>' +
+      (media ? '<td class="' + cP + '">' + (media[g] != null ? nf(media[g], 1) + (conVoti ? '<small class="' + (Math.abs(q * 100 - media[g]) < 0.05 ? 'mute' : q * 100 - media[g] > 0 ? 'plus' : 'minus') + '" style="display:block">scarto ' + segno(q * 100 - media[g]) + '</small>' : '') : '<span class="mute">—</span>') + '</td>' : '') +
+      '<td class="seat' + (conVoti ? '' : ' c-r') + '">' + (conVoti ? D.gs[g] || 0 : '—') + '</td><td class="' + cP + ' mute">' + (B23.gs[g] || 0) + '</td>' +
       ex.map(e => { const n = e.seggi[g], fo = e.forc[g]; return '<td' + (sum(e.seggi) ? '' : ' class="c-x-vuota"') + '>' + (n != null ? n + (fo ? '<small class="forchetta" style="display:block">' + fo[0] + '–' + fo[1] + '</small>' : '') : '<span class="mute">—</span>') + '</td>'; }).join('') + '</tr>';
   }
   if (conVoti) {
@@ -1849,7 +1859,7 @@ function renderEmiciclo() {
   let sc = '<div class="scen scen-head"><span>Fonte</span><span class="sn">PP+Vox</span><span class="sn">PSOE+</span><span class="sn">Naz.</span><span class="sn">Altri</span></div>';
   F.forEach(x => {
     const tb = totBlocchi(x);
-    sc += '<div class="scen' + (x.k === f.k ? ' att' : '') + '"><span class="sf">' + esc(nomeFonte(x, true)) + (x.ora ? ' <i>' + esc(x.ora) + '</i>' : '') + '</span><span class="sn' + (tb.D >= MAGG ? ' m' : '') + '">' + tb.D + '</span><span class="sn' + (tb.S >= MAGG ? ' m' : '') + '">' + tb.S + '</span><span class="sn">' + tb.N + '</span><span class="sn">' + tb.X + '</span></div>';
+    sc += '<div class="scen' + (x.k === f.k ? ' att' : '') + '"><span class="sf">' + esc(x.tipo === 'stima' ? 'Media dei sondaggi' : x.tipo === 'exit' ? 'Exit poll ' + (x.s || x.n) : x.tipo === 'proiez' ? nomeFonte(x) : nomeFonte(x, true)) + (x.ora ? ' <i>' + esc(x.ora) + '</i>' : '') + '</span><span class="sn' + (tb.D >= MAGG ? ' m' : '') + '">' + tb.D + '</span><span class="sn' + (tb.S >= MAGG ? ' m' : '') + '">' + tb.S + '</span><span class="sn">' + tb.N + '</span><span class="sn">' + tb.X + '</span></div>';
   });
   $('scenari').innerHTML = sc;
   let m;
@@ -1892,7 +1902,7 @@ function renderExit() {
   });
   h += '<tr class="rsez"><td colspan="' + (ex.length + 1) + '">Blocchi</td></tr>';
   ['D', 'S', 'N'].forEach(b => {
-    h += '<tr class="rbl"><td><i style="background:' + BLOCCHI[b].c + '"></i>' + esc(BLOCCHI[b].n) + '</td>' + ex.map(e => { const t = totBlocchi(e)[b]; return '<td><b' + (t >= MAGG ? ' style="color:var(--green)"' : '') + '>' + t + '</b></td>'; }).join('') + '</tr>';
+    h += '<tr class="rbl"><td><span class="rbln"><i style="background:' + BLOCCHI[b].c + '"></i><span>' + esc(BLOCCHI[b].n) + '</span></span></td>' + ex.map(e => { const t = totBlocchi(e)[b]; return '<td><b' + (t >= MAGG ? ' style="color:var(--green)"' : '') + '>' + t + '</b></td>'; }).join('') + '</tr>';
   });
   const D = S.D;
   if (D && D.naz.validi > 0 && D.naz.frac >= FINE_SPOGLIO) {

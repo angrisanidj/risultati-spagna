@@ -501,6 +501,7 @@ table.afftab tr.tot td{border-bottom:0}
 .affdato b{color:var(--t1);font-weight:700}
 .affdato.hidden{display:none}
 .affreg{color:var(--t1);font-weight:700;flex-basis:100%;width:100%}
+.affps{display:block!important;flex-basis:100%;width:100%}.affps b{color:var(--t1)}
 .affcorr{padding:4px 18px 0}
 .affcorr svg{display:block;width:100%;height:auto}
 .affcorr svg text{font-family:var(--sans)}
@@ -904,7 +905,7 @@ body.mappa-aperta{overflow:hidden}
   .mapgrid{display:flex;flex-direction:column;gap:12px}
   .mapgrid>div{display:contents}
   #boxCerca{order:1;width:100%}
-  .mapwrap{order:2}
+  .mapwrap{order:2;width:100%}   /* senza, con align-items:start la mappa dei comuni prende la larghezza del disegno e sparisce se ridisegnata a pagina nascosta */
   #provDetail{order:3}
   #mapLegend{order:4;margin-top:0!important}
   #boxCerca .cerca{margin:0}
@@ -1007,7 +1008,7 @@ body.mappa-aperta{overflow:hidden}
     <div class="affsez"><h3>Dove si vota di più</h3><div class="mapfonte" id="affLiv"><button data-l="com" aria-pressed="true">Comuni</button><button data-l="prov" aria-pressed="false">Province</button></div></div>
     <p class="subcopy" id="affSub"></p>
     <div class="tablewrap"><table id="affTab" class="conf afftab"></table></div>
-    <div class="affsez"><h3>L’affluenza di oggi e il voto del 2023</h3><div class="mapfonte" id="affX"><button data-x="D" aria-pressed="true">PP e Vox</button><button data-x="PSOE" aria-pressed="false">PSOE</button><button data-x="FA" aria-pressed="false">Sumar</button><button data-x="NAZ" aria-pressed="false">Regionali</button></div></div>
+    <div class="affsez"><h3>L’affluenza di oggi e il voto del 2023</h3><div class="mapfonte" id="affX"><button data-x="D" aria-pressed="true">PP e Vox</button><button data-x="PS" aria-pressed="false">PSOE e Sumar</button><button data-x="NAZ" aria-pressed="false">Regionali</button></div></div>
     <div class="affdato hidden" id="affDato"></div>
     <p class="subcopy" id="affCorrTesto"></p>
     <div id="affCorr" class="affcorr"></div>
@@ -2956,7 +2957,7 @@ function trasformazione(el) {
 function disegnaComuni() {
   VISTA.frame = 0;
   const cv = $('comCanvas');
-  if (cv.classList.contains('hidden') || COM.stato !== 'ok') return;
+  if (cv.classList.contains('hidden') || COM.stato !== 'ok' || !cv.clientWidth) return;
   coloriComuni();
   const dpr = Math.min(window.devicePixelRatio || 1, 2), W = cv.clientWidth, H = cv.clientHeight;
   if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
@@ -3477,11 +3478,11 @@ const AFF_NOMI = { PP: 'PP', PSOE: 'PSOE', VOX: 'Vox', FA: 'Sumar', ALT: 'Partit
 const AFF_COL = k => k === 'ALT' ? '#8f8578' : infoG(k).c;
 const AFF_X = {
   D: { n: 'PP e Vox', il: 'PP e Vox', a: 'a PP e Vox', plur: true, f: q => (q.PP || 0) + (q.VOX || 0) + (q.UPN || 0) },
-  PSOE: { n: 'PSOE', il: 'il PSOE', a: 'al PSOE', f: q => q.PSOE || 0 },
-  S: { n: 'PSOE e alleati', il: 'il PSOE e i suoi alleati', a: 'al PSOE e ai suoi alleati', plur: true, f: q => { let t = 0; for (const k in q) if (infoG(k).b === 'S') t += q[k]; return t; } },
-  NAZ: { n: 'Partiti regionali', il: 'i partiti regionali', a: 'ai partiti regionali', plur: true, f: q => { let t = 0; for (const k in q) if (FL_REGIONALI.has(k)) t += q[k]; return t; } },
-  FA: { n: 'Sumar', il: 'Sumar', a: 'a Sumar', f: q => q.FA || 0 }
+  /* PSOE e Sumar insieme (con Sumar nel 2023 correvano anche Podemos e IU); i regionali alleati stanno in NAZ */
+  PS: { n: 'PSOE e Sumar', il: 'PSOE e Sumar', a: 'al PSOE e a Sumar', plur: true, f: q => (q.PSOE || 0) + (q.FA || 0) },
+  NAZ: { n: 'Partiti regionali', il: 'i partiti regionali', a: 'ai partiti regionali', plur: true, f: q => { let t = 0; for (const k in q) if (FL_REGIONALI.has(k)) t += q[k]; return t; } }
 };
+const AFF_PS_NOTA = 'Con Sumar nel 2023 si presentavano anche Podemos e Izquierda Unida. I partiti regionali alleati del PSOE (ERC, EH Bildu, BNG) sono nel grafico dei regionali.';
 const affGr = k => AFF_GRUPPI.includes(k) ? k : 'ALT';
 const affOraIT = o => 'alle ' + String(o || '').replace(/:00$/, '').replace(/^0/, '');
 const affPct = v => v == null || !isFinite(v) ? '—' : nf(v, 1) + '%';
@@ -3738,9 +3739,11 @@ function renderAffluenza() {
     /* a quale dato si riferisce il grafico, ben visibile sopra la frase */
     $('affDato').classList.remove('hidden');
     $('affDato').innerHTML = (h < FIN ? '<b>Dato ' + esc(affNome(h).replace(/^alle /, 'delle ')) + '</b> · confronto con il 2023 alla stessa ora' : '<b>Dato alla chiusura</b>, dallo scrutinio · confronto con l’affluenza finale del 2023');
-    $('affLeg').innerHTML = AFF_GRUPPI.filter(g => pts.some(p => p.g === g)).map(g => '<span><i style="background:' + AFF_COL(g) + '"></i>primo nel 2023: ' + esc(AFF_NOMI[g]) + '</span>').join('') + (AFF.x === 'NAZ' ? '<span>Ogni punto rappresenta un comune. I punti più grandi indicano comuni con più elettori.</span><span class="affreg">Calcolato sui ' + nf(pts.length) + ' comuni delle ' + provinceRegionali().size + ' province dove nel 2023 i partiti regionali hanno superato il 5%</span>' : '<span>Ogni punto rappresenta un comune. I punti più grandi indicano comuni con più elettori · ' + nf(pts.length) + ' comuni</span>');
+    $('affLeg').innerHTML = AFF_GRUPPI.filter(g => pts.some(p => p.g === g)).map(g => '<span><i style="background:' + AFF_COL(g) + '"></i>primo nel 2023: ' + esc(AFF_NOMI[g]) + '</span>').join('') + (AFF.x === 'NAZ' ? '<span>Ogni punto rappresenta un comune. I punti più grandi indicano comuni con più elettori.</span><span class="affreg">Calcolato sui ' + nf(pts.length) + ' comuni delle ' + provinceRegionali().size + ' province dove nel 2023 i partiti regionali hanno superato il 5%</span>' : '<span>Ogni punto rappresenta un comune. I punti più grandi indicano comuni con più elettori · ' + nf(pts.length) + ' comuni</span>') +
+      (AFF.x === 'PS' ? '<span class="affps"><b>PSOE e Sumar</b>: ' + AFF_PS_NOTA.replace(/^C/, 'c') + '</span>' : '');
   }
   $('affNota').textContent = 'I dati sull’affluenza provengono dal Ministero dell’Interno, che fornisce anche il confronto con il 2023 alla stessa ora. Alla chiusura usiamo i dati dello scrutinio e li confrontiamo con l’affluenza finale del 2023. Per i comuni attendiamo che tutti i seggi elettorali abbiano comunicato i risultati. Raggruppiamo i territori in base al partito più votato nel 2023, usando Sumar come riferimento per il Frente Amplio. I voti dei residenti all’estero sono esclusi. ' +
+    'Il grafico «PSOE e Sumar» somma i voti del 2023 dei due partiti. ' + AFF_PS_NOTA + ' ' +
     'Nel grafico, sia la linea di tendenza sia l’indice di correlazione r tengono conto del numero di elettori di ciascun comune. I comuni più popolosi pesano di più. Il grafico indica dove è cambiata maggiormente l’affluenza e quali partiti vi avevano ottenuto più consensi nel 2023. Dai dati comunali non si può risalire alle scelte dei singoli elettori.' +
     (PROVA ? ' Nella prova generale le rilevazioni della giornata sono simulate a partire dai dati del 2023.' : '');
 }
@@ -4397,6 +4400,7 @@ function eventi() {
     $('tab-live').classList.toggle('hidden', b.id !== 'tabbtn-live');
     $('tab-card').classList.toggle('hidden', b.id !== 'tabbtn-card');
     if (b.id === 'tabbtn-card' && window.CARD) window.CARD.mostra();
+    if (b.id === 'tabbtn-live') { ridisegna(); try { renderAffluenza(); } catch (_) { } }
     window.scrollTo({ top: 0 });
   });
   $('refreshBtn').onclick = () => { FEED.firma = null; SEN.ultimo = 0; poll(true); };
@@ -4765,7 +4769,7 @@ window.CARD = (function () {
     const z = cornice(x, { badge: 'AFFLUENZA E VOTO', kicker: s.ambito, title: titolo(id, s),
       sub: G && xk === 'NAZ' ? (ig ? 'Un punto per comune · ' + provinceRegionali().size + ' province con i regionali oltre il 5%' : 'Un punto per comune, nelle ' + provinceRegionali().size + ' province dove nel 2023 i partiti regionali superavano il 5%') : G ? (ig ? 'Un punto per comune · il voto ' + AFF_X[xk].a + ' nel 2023' : 'Un punto per comune: l’affluenza ' + affNome(G.h) + ' rispetto al 2023 e il voto ' + AFF_X[xk].a + ' nel 2023') : '',
       fonte: ig ? 'Fonte: Ministero dell’Interno · elaborazione' : 'Fonte: Ministero dell’Interno (' + s.data + ') · elaborazione della redazione',
-      nota: 'Ogni punto rappresenta un comune: i più grandi hanno più elettori e pesano di più nella linea di tendenza e nella correlazione r. Le scelte dei singoli elettori restano sconosciute.' });
+      nota: xk === 'PS' && ig ? AFF_PS_NOTA : (xk === 'PS' ? AFF_PS_NOTA + ' ' : '') + 'Ogni punto rappresenta un comune: i più grandi hanno più elettori e pesano di più nella linea di tendenza e nella correlazione r. Le scelte dei singoli elettori restano sconosciute.' });
     if (!G) return attesa(x, z, 'Il grafico compare quando l’80% dei comuni ha comunicato il dato');
     const { lim, passoY, xmax } = affScala(G.pts), fz = ig ? 19 : 18;
     let lx = z.M; const ly = z.y0 - 4;
@@ -4796,7 +4800,7 @@ window.CARD = (function () {
       T(x, lab, X(xmax) - 6, ty, { font: F(700, fz + 6), align: 'right' });
     }
   };
-  const card9 = cardCorr('c9', 'D'), card14 = cardCorr('c14', 'S'), card15 = cardCorr('c15', 'NAZ');
+  const card9 = cardCorr('c9', 'D'), card14 = cardCorr('c14', 'PS'), card15 = cardCorr('c15', 'NAZ');
 
   /* ---------- i dati delle quattro card nuove ---------- */
   function senRiassunto() {
@@ -4937,7 +4941,7 @@ window.CARD = (function () {
     { id: 'c7', nome: 'Card 7 — I flussi elettorali', file: 'spagna_7_flussi.png', fn: card7, ok: s => flussiPronti(flStima(), s.D) },
     { id: 'c8', nome: 'Card 8 — L’affluenza', file: 'spagna_8_affluenza.png', fn: card8, ok: () => affPredefinito() >= 0 },
     { id: 'c9', nome: 'Card 9 — Affluenza e voto a PP e Vox', file: 'spagna_9_affluenza_voto.png', fn: card9, ok: () => !!affGraficoPronto('D') },
-    { id: 'c14', nome: 'Card 14 — Affluenza e voto al PSOE e alleati', file: 'spagna_14_affluenza_psoe.png', fn: card14, ok: () => !!affGraficoPronto('S') },
+    { id: 'c14', nome: 'Card 14 — Affluenza e voto al PSOE e a Sumar', file: 'spagna_14_affluenza_psoe_sumar.png', fn: card14, ok: () => !!affGraficoPronto('PS') },
     { id: 'c15', nome: 'Card 15 — Affluenza e voto ai partiti regionali', file: 'spagna_15_affluenza_regionali.png', fn: card15, ok: () => !!affGraficoPronto('NAZ') },
     { id: 'c10', nome: 'Card 10 — Il Senato', file: 'spagna_10_senato.png', fn: card10, ok: () => { const R = senRiassunto(); return !!(R && R.conVoti); } },
     { id: 'c11', nome: 'Card 11 — Le comunità autonome', file: 'spagna_11_comunita.png', fn: card11, ok: () => ccaaRaggruppa().some(o => o.validi > 0) },
@@ -4965,7 +4969,7 @@ window.CARD = (function () {
     if (!G || !G.R) return 'Affluenza e voto ' + AFF_X[xk].a + ' nel 2023, comune per comune';
     if (Math.abs(G.R.r) < 0.1) return 'L’affluenza ' + affNome(G.h) + ' non segue il voto ' + AFF_X[xk].a + ' del 2023';
     /* corto, per stare in due righe anche su Instagram */
-    return 'L’affluenza cresce ' + (G.R.b > 0 ? 'di più' : 'di meno') + ' dove ' + (AFF_X[xk].plur ? 'erano più forti ' : 'era più forte ') + (xk === 'S' ? 'PSOE e alleati' : AFF_X[xk].il);
+    return 'L’affluenza cresce ' + (G.R.b > 0 ? 'di più' : 'di meno') + ' dove ' + (AFF_X[xk].plur ? 'erano più forti ' : 'era più forte ') + AFF_X[xk].il;
   }
 
   /* ---------- titoli e testi ---------- */
@@ -4979,7 +4983,7 @@ window.CARD = (function () {
     if (id === 'c7') { const t = flPassaggio(flStima()); return t ? 'Secondo la stima, ' + t.n + ' elettori ' + FL_DI[t.j] + ' su 100 sono passati ' + FL_AL[t.k] : 'Da dove vengono i voti'; }
     if (id === 'c8') return affTitolo8();
     if (id === 'c9') return affTitolo9('D');
-    if (id === 'c14') return affTitolo9('S');
+    if (id === 'c14') return affTitolo9('PS');
     if (id === 'c15') return affTitolo9('NAZ');
     if (id === 'c10') { const R = senRiassunto(); if (!R || !R.conVoti) return 'Il Senato'; const t = totBlocchi({ seggi: R.tot }); return 'Senato, ' + t.D + ' seggi su ' + R.TOT + ' al blocco di PP e Vox e ' + t.S + ' al PSOE e ai suoi alleati'; }
     if (id === 'c11') { const P = primiCcaa(); if (!P.length) return 'Il voto nelle comunità autonome'; return Il(P[0][0]) + ' è primo in ' + P[0][1] + ' dei 19 territori' + (P[1] ? ', ' + IL(P[1][0]) + ' in ' + P[1][1] : ''); }
@@ -5012,8 +5016,8 @@ window.CARD = (function () {
       return '🏙️ Spagna, il partito più votato nelle grandi città. ' + t + tag + u_;
     }
     if (id === 'c13') { if (!s.conVoti) return ''; const P = premioVS(s.D), a = P[0], b = P[P.length - 1]; return '⚖️ Spagna, ' + (a && a[1] > 0 ? 'con il riparto per circoscrizione ' + IL(a[0]) + ' ottiene ' + a[1] + (a[1] === 1 ? ' seggio' : ' seggi') + ' in più rispetto a un collegio unico nazionale.' : 'voti e seggi con il riparto per circoscrizione.') + (b && b[1] < 0 ? ' ' + Il(b[0]) + ' ne ottiene ' + (-b[1]) + ' in meno.' : '') + ' L’indice di sproporzione è ' + nf(gallagher(s.D.gv, s.D.gs, s.D.naz.validi), 1) + '.' + tag + u_; }
-    const XK = { c9: 'D', c14: 'S', c15: 'NAZ' };
-    if (XK[id]) { const xk = XK[id], G = affGraficoPronto(xk); if (!G || !G.R) return ''; const forte = Math.abs(G.R.r) >= 0.1, nx = AFF_X[xk].n; return '📊 ' + (forte ? 'In Spagna l’affluenza ' + affNome(G.h) + ' è aumentata ' + (G.R.b > 0 ? 'di più' : 'di meno') + ' nei comuni dove ' + AFF_X[xk].il + (AFF_X[xk].plur ? ' erano più forti' : ' era più forte') + '. A 10 punti in più di voto ' + (xk === 'D' || xk === 'S' ? 'al blocco' : xk === 'NAZ' ? 'a questi partiti' : 'al partito') + ' corrispondono in media ' + segno(G.R.b * 10) + ' punti di affluenza rispetto al 2023 (r = ' + nf(G.R.r, 2).replace('-', '−') + ').' : 'In Spagna ' + affTitolo9(xk).replace(/^L/, 'l') + '.') + tag + u_; }
+    const XK = { c9: 'D', c14: 'PS', c15: 'NAZ' };
+    if (XK[id]) { const xk = XK[id], G = affGraficoPronto(xk); if (!G || !G.R) return ''; const forte = Math.abs(G.R.r) >= 0.1, nx = AFF_X[xk].n; return '📊 ' + (forte ? 'In Spagna l’affluenza ' + affNome(G.h) + ' è aumentata ' + (G.R.b > 0 ? 'di più' : 'di meno') + ' nei comuni dove ' + AFF_X[xk].il + (AFF_X[xk].plur ? ' erano più forti' : ' era più forte') + '. A 10 punti in più di voto ' + (xk === 'D' ? 'al blocco' : xk === 'NAZ' ? 'a questi partiti' : AFF_X[xk].a) + ' corrispondono in media ' + segno(G.R.b * 10) + ' punti di affluenza rispetto al 2023 (r = ' + nf(G.R.r, 2).replace('-', '−') + ').' : 'In Spagna ' + affTitolo9(xk).replace(/^L/, 'l') + '.') + tag + u_; }
     return '';
   }
   const titolo = (id, s) => toccati.has('t' + id) ? g('t' + id).value : autoTitolo(id, s);

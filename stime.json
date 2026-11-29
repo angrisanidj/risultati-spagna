@@ -1,5 +1,5 @@
 {
-  "aggiornato": "20:30 · exit poll da Wikipedia",
+  "aggiornato": "20:37 · exit poll da Wikipedia",
   "exit": {
     "rtve-sigmados": {
       "n": "Sigma Dos per RTVE e FORTA",
@@ -161,7 +161,32 @@
         "VOX": [
           64,
           67
-        ]
+        ],
+        "FA": [
+          11,
+          13
+        ],
+        "ERC": [
+          8,
+          9
+        ],
+        "JUNTS": [
+          5,
+          6
+        ],
+        "BILDU": [
+          7,
+          8
+        ],
+        "PNV": [
+          3,
+          4
+        ],
+        "BNG": 2,
+        "CC": 1,
+        "AA": 3,
+        "PODEMOS": 0,
+        "SALF": 0
       }
     }
   },

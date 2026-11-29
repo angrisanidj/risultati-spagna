@@ -3414,7 +3414,10 @@ function coperturaComuni() {
     const x = D.circ[c]; if (!x || x.vuota || !x.esc) continue;
     const lp = COM.live[c]; let esc = 0;
     if (lp) for (const r of Object.values(lp.m)) esc += r[7] || 0;
-    if (esc < 0.70 * x.esc) mancano.push(c);   /* 70%: i comuni arrivano qualche minuto dopo i totali provinciali (29N: 75-80% a scrutinio in corsa) */
+    /* 70%: i comuni arrivano qualche minuto dopo i totali provinciali (29N: 75-80% a scrutinio in corsa).
+       Una provincia indietro blocca la proiezione solo se i seggi elettorali che le mancano pesano più del 2%
+       di quelli scrutinati in Spagna: Tenerife appena partita (29N, verso il 38%) non la fa più sparire */
+    if (esc < 0.70 * x.esc && x.esc - esc > 0.02 * (D.naz.esc || 0)) mancano.push(c);
   }
   return { ok: !mancano.length, mancano };
 }

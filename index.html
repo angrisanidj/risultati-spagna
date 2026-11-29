@@ -4570,20 +4570,33 @@ window.CARD = (function () {
   function card1(x, s) {
     const z = cornice(x, { badge: 'I 350 SEGGI', kicker: s.ambito, title: titolo('c1', s), sub: nomeF(s.f) + ' · maggioranza assoluta a 176', fonte: s.f.tipo === 'exit' ? 'Fonte: ' + s.f.n + (s.f.ora ? ', ore ' + s.f.ora : '') : fonteMin(s) });
     const ig = formato === 'ig', el = ordinaEmiciclo(s.f), pts = disegnoEmiciclo(el);
-    const k = ig ? (z.Wd - 2 * z.M) / 560 : Math.min(950 / 560, (z.y1 - z.y0 + 10) / 268), ox = ig ? z.M : z.M - 10, oy = z.y0 - 10;
+    const k = ig ? (z.Wd - 2 * z.M) / 560 : Math.min(880 / 560, (z.y1 - z.y0 + 10) / 268), ox = ig ? z.M : z.M - 10, oy = z.y0 - 10;
     pts.forEach(p => { x.beginPath(); x.arc(ox + p.x * k, oy + (p.y - 20) * k, EMI.r * k * 0.98, 0, Math.PI * 2); x.fillStyle = p.vuoto ? 'rgba(255,255,255,.08)' : p.c; x.fill(); });
     T(x, String(s.t.D), ox + 280 * k, oy + 236 * k, { font: F(700, 46 * k / 1.4, 'serif'), align: 'center' });
     T(x, 'PP e Vox', ox + 280 * k, oy + 256 * k, { font: F(600, 13 * k), color: C.t2, align: 'center' });
     /* i blocchi e i partiti */
     const lx = ig ? z.M : ox + 560 * k + 50, ly = ig ? oy + 285 * k : z.y0 + 20, lw = ig ? z.Wd - 2 * z.M : z.Wd - z.M - lx;
     ['D', 'S', 'N'].forEach((b, i) => {
-      const y = ly + i * (ig ? 112 : 118), n = s.t[b];
+      const y = ly + i * (ig ? 112 : 128), n = s.t[b];
       fillRR(x, lx, y, 14, 14, 3, BLOCCHI[b].c);
       T(x, BLOCCHI[b].n, lx + 26, y + 14, { font: F(700, 24) });
       T(x, String(n), lx + lw, y + 30, { font: F(700, 54, 'serif'), align: 'right', color: (b === 'D' || b === 'S') && n >= MAGG ? C.green : C.t1 });
-      const mem = el.filter(e => e.b === b).sort((a, c) => c.n - a.n).map(e => nomeBreve(e.p) + ' ' + e.n).join(' · ');
-      T(x, cut(x, mem || '—', lw - 130, F(500, 20)), lx + 26, y + 46, { font: F(500, 20), color: C.t2 });
-      if (b !== 'N') T(x, n >= MAGG ? 'maggioranza' : 'mancano ' + (MAGG - n), lx + 26, y + 76, { font: F(600, 18), color: n >= MAGG ? C.green : C.t3 });
+      /* i partiti del blocco, ognuno con il pallino del colore dei suoi seggi nell'emiciclo */
+      /* la prima riga lascia a destra il numero e «mancano»; se non basta si va a capo, e la seconda riga, più in basso, ha tutta la larghezza */
+      const mem = el.filter(e => e.b === b).sort((a, c) => c.n - a.n), fm = F(500, ig ? 20 : 18), sp = ig ? 20 : 16;
+      let mx = lx + 26, my = y + 46, righe = 1, maxX = lx + lw - 130;
+      if (!mem.length) T(x, '—', mx, my, { font: fm, color: C.t2 });
+      for (const e of mem) {
+        const t = nomeBreve(e.p) + ' ' + e.n, wt = W(x, t, fm);
+        if (mx + 16 + wt > maxX) {
+          if (righe === 2) { T(x, '…', mx, my, { font: fm, color: C.t2 }); break; }
+          righe = 2; mx = lx + 26; my += ig ? 26 : 24; maxX = lx + lw;
+        }
+        fillRR(x, mx, my - 13, 11, 11, 5.5, e.p.c);
+        T(x, t, mx + 16, my, { font: fm, color: C.t2 });
+        mx += 16 + wt + sp;
+      }
+      if (b !== 'N') T(x, n >= MAGG ? 'maggioranza' : 'mancano ' + (MAGG - n), lx + 26, my + 28, { font: F(600, 18), color: n >= MAGG ? C.green : C.t3 });
     });
   }
   /* ---------- 2 · il voto ---------- */

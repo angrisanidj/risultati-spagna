@@ -4513,7 +4513,8 @@ function eventi() {
     $('tab-live').classList.toggle('hidden', b.id !== 'tabbtn-live');
     $('tab-card').classList.toggle('hidden', b.id !== 'tabbtn-card');
     if (b.id === 'tabbtn-card' && window.CARD) window.CARD.mostra();
-    if (b.id === 'tabbtn-live') { ridisegna(); try { renderAffluenza(); } catch (_) { } }
+    /* tornando alla diretta, i grafici disegnati mentre era nascosta (larghezza zero) si rifanno sulla larghezza vera */
+    if (b.id === 'tabbtn-live') { ridisegna(); for (const f of [renderAffluenza, renderVerdetto, renderTraccia, renderFlussi]) { try { f(); } catch (_) { } } }
     window.scrollTo({ top: 0 });
   });
   $('refreshBtn').onclick = () => { FEED.firma = null; SEN.ultimo = 0; poll(true); };

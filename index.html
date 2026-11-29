@@ -4827,9 +4827,11 @@ window.CARD = (function () {
     const cat = exitCat(s.ex);
     const z = cornice(x, { badge: cat === 'sond' ? 'SONDAGGIO DELLE 20' : cat === 'misto' ? 'EXIT POLL E SONDAGGI' : 'EXIT POLL', kicker: s.ambito, title: titolo('c5', s), sub: (cat === 'sond' ? (s.ex.length === 1 ? 'Seggi stimati dal sondaggio diffuso' : 'Seggi stimati dai sondaggi diffusi') + ' alla chiusura delle urne' : cat === 'misto' ? 'Seggi stimati da exit poll e sondaggi della chiusura delle urne' : 'Seggi stimati alla chiusura delle urne') + ' · maggioranza a 176', fonte: 'Fonti: ' + s.ex.map(e => e.n).join(', ') });
     if (!s.ex.length) return attesa(x, z, 'Gli exit poll arrivano alle 20');
-    const ex = s.ex.slice(0, formato === 'ig' ? 3 : 4), gs = [...new Set(ex.flatMap(e => Object.keys(e.seggi)))].sort((a, b) => (B23.gs[b] || 0) - (B23.gs[a] || 0)).slice(0, 9);
-    const righeT = gs.length + 2, h = (z.y1 - z.y0) / (righeT + .5), x0 = z.M + 280, cw = (z.Wd - z.M - x0) / ex.length, fz = Math.min(28, h * .5);
-    ex.forEach((e, j) => T(x, cut(x, e.s, cw - 10, F(800, fz * .8)), x0 + cw * j + cw / 2, z.y0, { font: F(800, fz * .8), color: C.t2, align: 'center' }));
+    /* fino a 6 istituti su X e 5 su Instagram: con molte colonne si stringono la colonna dei nomi e i caratteri */
+    const ig = formato === 'ig', ex = s.ex.slice(0, ig ? 5 : 6), gs = [...new Set(ex.flatMap(e => Object.keys(e.seggi)))].sort((a, b) => (B23.gs[b] || 0) - (B23.gs[a] || 0)).slice(0, 9);
+    const righeT = gs.length + 2, h = (z.y1 - z.y0) / (righeT + .5), x0 = z.M + (ig && ex.length > 3 ? 220 : 280), cw = (z.Wd - z.M - x0) / ex.length, fz = Math.min(28, h * .5, cw * .2);
+    /* i nomi degli istituti: il carattere si stringe finché il nome sta nella colonna */
+    ex.forEach((e, j) => { let fh = fz * .8; while (fh > 13 && W(x, e.s, F(800, fh)) > cw - 8) fh -= .5; T(x, cut(x, e.s, cw - 8, F(800, fh)), x0 + cw * j + cw / 2, z.y0, { font: F(800, fh), color: C.t2, align: 'center' }); });
     gs.forEach((gk, i) => {
       const y = z.y0 + (i + 1) * h, p = infoG(gk);
       fillRR(x, z.M, y - fz * .65, fz * .55, fz * .55, fz * .27, p.c);

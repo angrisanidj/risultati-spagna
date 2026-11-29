@@ -166,6 +166,16 @@ export function proietta({ base, live, seggi, famiglia, par = {} }) {
     }
     for (const f in sh) mancano[p][f] = (mancano[p][f] || 0) + sh[f] / tot * validi;
   }
+  /* i comuni nati dopo l'elezione di confronto (nel 2026 Usansolo, staccato da Galdakao): senza
+     un termine di confronto non entrano nelle variazioni, ma i loro voti contano nella provincia */
+  for (const [ine, l] of Object.entries(live)) {
+    const p = ine.slice(0, 2);
+    if (base[ine] || !mancano[p] || !l.esc || !l.validi) continue;
+    const k = Math.min(1, l.esc / (l.mesas || l.esc)), vl = conBianche(l.v, l.validi);
+    for (const g in vl) contati[p][g] = (contati[p][g] || 0) + vl[g];
+    contProv[p].vo += l.validi;   /* i suoi seggi elettorali sono già fra quelli del comune d'origine */
+    if (k < 1) { const fo = perFamiglia(vl, famiglia), resto = (1 - k) / k; for (const f in fo) mancano[p][f] = (mancano[p][f] || 0) + fo[f] * resto; }
+  }
   /* 4 · dalle famiglie ai partiti, come nei comuni contati della provincia (o del paese) */
   const membri = {};
   const dividi = (p, f, v) => {

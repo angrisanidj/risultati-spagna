@@ -1953,7 +1953,8 @@ function applicaFiltro() {
 function renderExit() {
   const ex = EXIT_ORDINE().map(exitDi).filter(Boolean);
   $('exitTitolo').textContent = { exit: 'Exit poll', sond: 'Sondaggi delle 20', misto: 'Exit poll e sondaggi' }[ex.length ? exitCat(ex) : 'exit'];
-  $('statoStime').textContent = S.stime.aggiornato ? 'stime.json aggiornato alle ' + String(S.stime.aggiornato).replace(' · exit poll da ', ' · Fonte degli exit poll: ') + (ex.length ? ' · ' + ex.length + ' exit poll' : ' · nessun exit poll') : 'stime.json: nessun exit poll ancora';
+  const catS = ex.length ? exitCat(ex) : 'exit', quante = catS === 'sond' ? (ex.length === 1 ? ' sondaggio delle 20' : ' sondaggi delle 20') : catS === 'misto' ? ' fra exit poll e sondaggi delle 20' : ' exit poll';
+  $('statoStime').textContent = S.stime.aggiornato ? 'stime.json aggiornato alle ' + String(S.stime.aggiornato).replace(' · exit poll da ', catS === 'exit' ? ' · Fonte degli exit poll: ' : ' · Fonte: ') + (ex.length ? ' · ' + ex.length + quante : ' · nessun exit poll') : 'stime.json: nessun exit poll ancora';
   if (!ex.length) {
     $('exitTable').innerHTML = '<tbody><tr><td class="attesa" style="text-align:left;padding:14px 18px;color:var(--t3);white-space:normal">Le prime stime sono attese dalle 20. Nel 2023 alcune sovrastimarono i seggi del PP e attribuirono a PP e Vox una maggioranza che non emerse dallo scrutinio.</td></tr></tbody>';
     $('exitValidation').textContent = '';

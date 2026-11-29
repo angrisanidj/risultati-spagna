@@ -873,6 +873,11 @@ footer a{color:var(--t2)}
 #provMap path{stroke:#130c0e;stroke-width:.8;stroke-linejoin:round;cursor:pointer;vector-effect:non-scaling-stroke;transition:fill .3s,opacity .2s}
 /* i contorni evidenziati stanno su uno strato sopra tutto: le province vicine non li coprono */
 #provMap path.ev{fill:none;stroke:#fff;stroke-width:2.2;pointer-events:none;transition:none}
+#provMap #ccaaMap path{pointer-events:none;cursor:default}
+#provMap #ccaaMap .cb{fill:none;stroke:#130c0e;stroke-width:2.8;transition:none}
+#provMap #ccaaMap .cf{stroke-width:1.1}
+#provMap #ccaaMap.hidden{display:none}
+#provMap.ccaa path[data-c]{fill:transparent!important;stroke:none}
 #provMap path#evHover{stroke-width:1.4;opacity:.85}
 #provMap.hassel path[data-c]:not(.sel){opacity:.6}
 #provMap .riquadro{fill:none;stroke:var(--line-2);stroke-width:1;stroke-dasharray:4 3;pointer-events:none}
@@ -3132,6 +3137,12 @@ function costruisciMappa() {
   const svg = $('provMap');
   const [x, y, w, h] = MAPPA.canarie;
   let s = '<rect class="riquadro" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="4"></rect>';
+  /* la mappa delle comunità autonome: per ogni comunità prima i bordi spessi delle sue province, poi i
+     riempimenti, che coprono i bordi interni; restano solo i confini fra comunità. Le province, sopra,
+     diventano trasparenti e servono per il tocco e il passaggio del mouse */
+  const dC = c => { const p = MAPPA.p[c]; if (!p) return ''; return c === '51' || c === '52' ? 'M' + (p.x - 7) + ',' + p.y + 'a7,7 0 1,0 14,0a7,7 0 1,0 -14,0Z' : p.d; };
+  const gruppi = {}; for (const c of COD) (gruppi[CIRC[c][3]] = gruppi[CIRC[c][3]] || []).push(c);
+  s += '<g id="ccaaMap" class="hidden">' + Object.values(gruppi).map(L => L.map(c => dC(c) ? '<path class="cb" d="' + dC(c) + '"></path>' : '').join('') + L.map(c => dC(c) ? '<path class="cf" data-cf="' + c + '" d="' + dC(c) + '"></path>' : '').join('')).join('') + '</g>';
   for (const c of COD) {
     const p = MAPPA.p[c]; if (!p) continue;
     s += '<path data-c="' + c + '" d="' + p.d + '"><title>' + esc(CIRC[c][0]) + '</title></path>';
@@ -3187,6 +3198,9 @@ function renderMappa() {
     $('map2023').classList.add('hidden');
     aggiornaZoom(); ridisegna();
   } else {
+    $('provMap').classList.toggle('ccaa', !!S.mapCcaa); $('ccaaMap').classList.toggle('hidden', !S.mapCcaa);
+    /* il bordo dello stesso colore chiude le fessure fra le province della stessa comunità */
+    if (S.mapCcaa) document.querySelectorAll('#ccaaMap path[data-cf]').forEach(p => { p.style.fill = p.style.stroke = filtroPrimoAttivo() && primoCirc(p.dataset.cf) !== S.filtroPrimo ? COL_SPENTO : coloreCirc(p.dataset.cf); });
     document.querySelectorAll('#provMap path[data-c]').forEach(p => { p.style.fill = filtroPrimoAttivo() && primoCirc(p.dataset.c) !== S.filtroPrimo ? COL_SPENTO : coloreCirc(p.dataset.c); p.classList.toggle('sel', p.dataset.c === S.sel); });
     const ps = S.sel && $('provMap').querySelector('path[data-c="' + S.sel + '"]');
     $('evSel').setAttribute('d', ps ? ps.getAttribute('d') : '');
@@ -4710,7 +4724,17 @@ window.CARD = (function () {
     const k = Math.min(Hm / MAPPA.h, Wm / MAPPA.w) * (ig ? .98 : 1), ox = z.M, oy = z.y0 - 10;
     const salvo = S.mapMode; S.mapMode = 'primo';
     x.save(); x.translate(ox, oy); x.scale(k, k); x.lineWidth = 1 / k; x.strokeStyle = C.bg;
-    for (const c of COD) { const p = MAPPA.p[c]; if (!p) continue; const P = new Path2D(p.d); x.fillStyle = coloreCirc(c); x.fill(P); x.stroke(P); }
+    if (S.mapCcaa) {
+      /* per comunità: i bordi di tutte le sue province, poi i riempimenti che coprono quelli interni */
+      const gr = {}; COD.forEach(c => { if (MAPPA.p[c] && c !== '51' && c !== '52') (gr[CIRC[c][3]] = gr[CIRC[c][3]] || []).push(c); });
+      x.lineWidth = 2.2 / k;
+      for (const L of Object.values(gr)) {
+        const P = L.map(c => new Path2D(MAPPA.p[c].d));
+        P.forEach(q => x.stroke(q));
+        L.forEach((c, i) => { x.fillStyle = coloreCirc(c); x.fill(P[i]); });
+        x.lineWidth = 1.8 / k; L.forEach((c, i) => { x.strokeStyle = coloreCirc(c); x.stroke(P[i]); }); x.strokeStyle = C.bg; x.lineWidth = 2.2 / k;
+      }
+    } else for (const c of COD) { const p = MAPPA.p[c]; if (!p) continue; const P = new Path2D(p.d); x.fillStyle = coloreCirc(c); x.fill(P); x.stroke(P); }
     for (const c of ['51', '52']) { const p = MAPPA.p[c]; x.beginPath(); x.arc(p.x, p.y, 8, 0, Math.PI * 2); x.fillStyle = coloreCirc(c); x.fill(); }
     const [rx, ry, rw, rh] = MAPPA.canarie; x.setLineDash([5, 4]); x.strokeStyle = C.line; x.strokeRect(rx, ry, rw, rh); x.setLineDash([]);
     x.restore();

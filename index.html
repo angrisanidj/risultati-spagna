@@ -2918,7 +2918,7 @@ COM.versione = 0;
 function coloriComuni() {
   const liv = S.mapLiv, modo = liv === 'com23' && (S.mapMode === 'sposta' || S.mapMode === 'scr' || S.mapMode === 'aff') ? 'primo' : S.mapMode;
   const hA = affMomentoMappa();
-  const chiave = COM.versione + '|' + liv + '|' + modo + '|' + S.mapLista + (modo === 'aff' ? '|' + hA + ':' + AFF.mLetto + ':' + (AFF.naz ? 1 : 0) + ':' + (AFF.w ? 1 : 0) : '');
+  const chiave = COM.versione + '|' + liv + '|' + modo + '|' + S.mapLista + (modo === 'aff' ? '|' + hA + ':' + AFF.mLetto + ':' + (AFF.naz ? 1 : 0) + ':' + (AFF.w ? 1 : 0) + ':' + affScalaMappa() : '');
   if (COM.colChiave === chiave) return;
   const col = new Map(), primi = {}, primo = new Map();
   let conVoti = 0;
@@ -3202,7 +3202,7 @@ function renderLegenda() {
     const hA = affMomentoMappa(), mom = affMomenti().filter(i => i < affFIN() || affPronto(affFIN()));
     h = '<h4>Affluenza ' + esc(affNome(hA)) + ' rispetto al 2023</h4>' +
       '<div class="mapfonte" style="display:inline-flex;margin:2px 0 8px">' + mom.map(i => { const pr = affPronto(i); return '<button data-ham="' + i + '" aria-pressed="' + (pr && i === hA) + '"' + (pr ? '' : ' disabled title="Dato non ancora disponibile"') + '>' + esc(affBreve(i)) + '</button>'; }).join('') + '</div>' +
-      '<div class="ramp" style="background:linear-gradient(90deg,#ff6680,#3d2f31,#4bd28b)"></div><div class="rampl"><span>−5 punti</span><span>uguale</span><span>+5 punti</span></div>' +
+      '<div class="ramp" style="background:linear-gradient(90deg,#ff6680,#3d2f31,#4bd28b)"></div><div class="rampl"><span>−' + affScalaMappa() + ' punti</span><span>uguale</span><span>+' + affScalaMappa() + ' punti</span></div>' +
       '<p>' + (hA < affFIN() ? 'La rilevazione del Ministero confrontata con quella del 2023 alla stessa ora' : 'L’affluenza dello scrutinio confrontata con quella finale del 2023') + (com ? '; in grigio i comuni senza il dato.' : '; in grigio le province senza il dato.') + '</p>';
   } else {
     h = '<h4>Seggi elettorali scrutinati</h4><div class="ramp" style="background:linear-gradient(90deg,#2d2224,#ffb199)"></div><div class="rampl"><span>0%</span><span>100%</span></div>';
@@ -3958,10 +3958,27 @@ function renderCitta() {
 
 /* la mappa dell'affluenza: il momento scelto nella scheda «L'affluenza» (di solito l'ultimo) */
 function affMomentoMappa() { const h = AFF.ora != null ? AFF.ora : affPredefinito(); return h < 0 ? 0 : Math.min(h, affFIN()); }
+/* la scala della mappa dell'affluenza si adatta ai dati: il 90% dei territori resta dentro la scala,
+   arrotondata ai 5 punti e mai sotto i 5. Alle 14 basta ±5; alle 18, con +15 quasi ovunque, con una
+   scala fissa sarebbe tutto dello stesso verde */
+let AFF_SC = { k: '', v: 5 };
+function affScalaMappa() {
+  const liv = S.mapLiv === 'prov' || COM.stato !== 'ok' ? 'prov' : 'com', h = affMomentoMappa();
+  const k = liv + '|' + h + '|' + AFF.quando + '|' + AFF.mLetto + '|' + (h >= affFIN() ? COM.versione + ':' + (S.D ? S.D.naz.frac : 0) : '');
+  if (AFF_SC.k === k) return AFF_SC.v;
+  const ds = [];
+  const add = u => { if (u && u.p > 0 && u.p23 > 0) ds.push(Math.abs(u.p - u.p23)); };
+  if (liv === 'prov') COD.forEach(c => add(affProv(c, h)));
+  else for (const ine of h < affFIN() ? Object.keys(AFF.m || {}) : affElenco()) add(affComune(ine, h));
+  ds.sort((a, b) => a - b);
+  const q = ds.length ? ds[Math.floor(0.9 * (ds.length - 1))] : 5;
+  AFF_SC = { k, v: Math.max(5, Math.ceil(q / 5) * 5) };
+  return AFF_SC.v;
+}
 function coloreAff(u) {
   if (!u || !(u.p > 0) || !(u.p23 > 0)) return COL_VUOTO;
-  const d = u.p - u.p23;
-  return d >= 0 ? mix('#3d2f31', '#4bd28b', clamp(d / 5, 0.08, 1)) : mix('#3d2f31', '#ff6680', clamp(-d / 5, 0.08, 1));
+  const d = u.p - u.p23, sc = affScalaMappa();
+  return d >= 0 ? mix('#3d2f31', '#4bd28b', clamp(d / sc, 0.08, 1)) : mix('#3d2f31', '#ff6680', clamp(-d / sc, 0.08, 1));
 }
 
 /* =====================================================================

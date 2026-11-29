@@ -62,7 +62,8 @@ const originOk = o => ORIGINI.some(a => o === a || o.startsWith(a + ':'));
 
 /* Solo parametri conosciuti: ogni variante dell'indirizzo è una voce di cache a sé. */
 const PARAMETRI = { diag: v => v === '1', grezzo: v => v === '1' || PROVINCE.includes(v), comuni: v => v === 'tutti' || PROVINCE.includes(v), senato: v => v === '1', affluenza: v => v === '1' || v === 'comuni' };
-const limitato = s => s === 429 || s === 403;
+/* 202 è la «challenge» anti-bot di AWS WAF (29N, dalle 20:39): conta come un limite, non si insiste */
+const limitato = s => s === 429 || s === 403 || s === 202;
 /* Dopo un 429 o un 403, per un minuto questa istanza non chiede niente al Ministero. */
 const FRENO_MS = 60000;
 let frenoFino = 0;
@@ -204,11 +205,11 @@ async function leggiAmbito(q, res) {
 
   if (q.senato) {
     /* la Spagna con le province, poi le tre province con le isole: quattro richieste */
-    const ris = await aGruppi([['1', SENATO], ...PROV_ISOLE.map(c => [c, SENATO_ISOLE])], 4, ([c, ruta]) => json(url(ruta, c === '1' ? ESPANA : scopeId(c, 30))));
+    const ris = await aGruppi([['1', SENATO], ...PROV_ISOLE.map(c => [c, SENATO_ISOLE])], 2, ([c, ruta]) => json(url(ruta, c === '1' ? ESPANA : scopeId(c, 30))));
     const ok = ris.filter(r => r && !r.errore);
     const lim = ris.find(r => r && r.errore && limitato(r.errore.stato));
     if (!ok.length) {
-      res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=' + (lim ? 300 : 30));
+      res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=' + (lim ? 90 : 30));
       const e = ris.find(r => r && r.errore);
       return res.status(502).json({ errore: 'Senato non disponibile: ' + (e ? e.errore.message : 'nessuna risposta'), stato: e && e.errore.stato || 0 });
     }
@@ -225,14 +226,14 @@ async function leggiAmbito(q, res) {
       res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=30, stale-while-revalidate=60');
       return res.status(200).json(A);
     } catch (e) {
-      res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=' + (limitato(e.stato) ? 300 : 30));
+      res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=' + (limitato(e.stato) ? 90 : 30));
       return res.status(502).json({ errore: 'Affluenza non disponibile: ' + e.message, stato: e.stato || 0 });
     }
   }
 
   if (q.affluenza === 'comuni') {
     /* le 52 province con i comuni dentro, 6 alla volta; una provincia che non risponde resta fuori */
-    const ris = await aGruppi(PROVINCE, 6, c => json(url(AFF_COMUNI, scopeId(c, 30))).then(affluenza));
+    const ris = await aGruppi(PROVINCE, 3, c => json(url(AFF_COMUNI, scopeId(c, 30))).then(affluenza));
     const out = { quando: null, ore: [], m: {}, mancanti: 0 }; let lim = false;
     for (const A of ris) {
       if (!A || A.errore || !Object.keys(A.m).length) { out.mancanti++; if (A && A.errore && limitato(A.errore.stato)) lim = true; continue; }
@@ -241,7 +242,7 @@ async function leggiAmbito(q, res) {
       if (A.quando && (!out.quando || A.quando > out.quando)) out.quando = A.quando;
     }
     if (!Object.keys(out.m).length) {
-      res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=' + (lim ? 300 : 30));
+      res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=' + (lim ? 90 : 30));
       const e = ris.find(x => x && x.errore);
       return res.status(502).json({ errore: 'Affluenza dei comuni non disponibile: ' + (e ? e.errore.message : 'nessun comune nelle risposte'), stato: e && e.errore.stato || 0 });
     }
@@ -252,7 +253,7 @@ async function leggiAmbito(q, res) {
 
   if (q.comuni === 'tutti') {
     /* le 52 province, 6 alla volta; una provincia che non risponde resta fuori da questo giro */
-    const ris = await aGruppi(PROVINCE, 6, c => json(url(COMUNI, scopeId(c, 30))).then(comuni));
+    const ris = await aGruppi(PROVINCE, 3, c => json(url(COMUNI, scopeId(c, 30))).then(comuni));
     const prov = {}; let quando = null, errori = 0, lim = false;
     ris.forEach((C, i) => {
       if (!C || C.errore) { errori++; if (C && C.errore && limitato(C.errore.stato)) lim = true; return; }
@@ -261,7 +262,7 @@ async function leggiAmbito(q, res) {
       if (C.quando && (!quando || C.quando > quando)) quando = C.quando;
     });
     if (!Object.keys(prov).length) {
-      res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=' + (lim ? 300 : 30));
+      res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=' + (lim ? 90 : 30));
       const e = ris.find(x => x && x.errore);
       return res.status(502).json({ errore: 'Comuni non disponibili: ' + (e ? e.errore.message : 'nessun comune nelle risposte'), stato: e && e.errore.stato || 0 });
     }
@@ -277,7 +278,7 @@ async function leggiAmbito(q, res) {
       res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=90, stale-while-revalidate=120');
       return res.status(200).json(C);
     } catch (e) {
-      res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=' + (limitato(e.stato) ? 300 : 30));
+      res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=' + (limitato(e.stato) ? 90 : 30));
       return res.status(502).json({ errore: 'Comuni non disponibili: ' + e.message, stato: e.stato || 0 });
     }
   }
@@ -289,7 +290,7 @@ async function leggiAmbito(q, res) {
       res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=20, stale-while-revalidate=40');
       return res.status(200).json(j);
     } catch (e) {
-      res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=' + (limitato(e.stato) ? 300 : 10));
+      res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=' + (limitato(e.stato) ? 90 : 10));
       return res.status(502).json({ errore: 'Il Ministero ha risposto: ' + e.message, stato: e.stato || 0 });
     }
   }
@@ -302,7 +303,7 @@ async function leggiAmbito(q, res) {
     return res.status(200).json(R);
   } catch (e) {
     const s = e && e.stato || 0;
-    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=' + (limitato(s) ? 300 : 10));
+    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=' + (limitato(s) ? 90 : 10));
     return res.status(502).json({ errore: s === 404 ? 'Il sito dei risultati non pubblica ancora i dati (404)' : 'Il Ministero non risponde: ' + (e && e.message || e), stato: s });
   }
 }

@@ -2256,6 +2256,9 @@ function rigaSenato(d, e) {
   const mg = e && e.margine ? nf(e.margine.d) + ' voti' : e ? pctScr(e.frac) : '';
   return '<details class="sen-r' + (senBilico(e) ? ' sen-hot' : '') + '" data-k="' + d.k + '"' + (SEN.aperti.has(d.k) ? ' open' : '') + '><summary><span class="nm">' + esc(d.n) + (senPatto(d) ? '<em title="Collegio dell’accordo PP-Vox">PP-Vox</em>' : '') + '</span><span class="pt">' + puntiniSenato(d, e) + '</span><span class="mg">' + mg + '</span></summary><div class="sen-x">' + x + '</div></details>';
 }
+/* PSOE e Senado de Progreso (la coalizione PSOE-IU-Más Madrid del 2026) si confrontano con il 2023 come un'area unica */
+const senAccorpa = t => { if (!t || !t.SDP) return t; const o = { ...t }; o.PSOE = (o.PSOE || 0) + o.SDP; delete o.SDP; return o; };
+const senNome = (g, unito, corto) => unito && g === 'PSOE' ? (corto ? 'PSOE + SdP' : 'PSOE e Senado de Progreso') : nomeBreve(infoG(g));
 function renderSenato() {
   if (SEN.stato !== 'ok') { $('senMeta').textContent = SEN.stato === 'errore' ? 'Dati del 2023 al momento non disponibili' : 'Caricamento dei dati in corso…'; return; }
   const col = collegiSenato(), TOT = SEN_TOT(), tot = {}, es = {};
@@ -2272,10 +2275,11 @@ function renderSenato() {
   const fonte = conVoti ? tot : SEN.tot23, nb = conVoti ? TOT : 208;
   const gs = ordineBlocchi(Object.keys(fonte).filter(g => fonte[g]), fonte);
   $('senBarra').innerHTML = gs.map(g => '<b style="width:' + (fonte[g] / nb * 100).toFixed(3) + '%;background:' + infoG(g).c + '" title="' + esc(nomeBreve(infoG(g))) + ' ' + fonte[g] + '"></b>').join('');
-  const ord = [...new Set([...Object.keys(fonte), ...(conVoti ? Object.keys(SEN.tot23) : [])])].filter(g => fonte[g] || SEN.tot23[g]).sort((a, b) => (fonte[b] || 0) - (fonte[a] || 0) || (SEN.tot23[b] || 0) - (SEN.tot23[a] || 0));
+  const unito = conVoti && !!fonte.SDP, fL = unito ? senAccorpa(fonte) : fonte, t23 = unito ? senAccorpa(SEN.tot23) : SEN.tot23;
+  const ord = [...new Set([...Object.keys(fL), ...(conVoti ? Object.keys(t23) : [])])].filter(g => fL[g] || t23[g]).sort((a, b) => (fL[b] || 0) - (fL[a] || 0) || (t23[b] || 0) - (t23[a] || 0));
   $('senLeg').innerHTML = ord.map(g => {
-    const a = fonte[g] || 0, d = a - (SEN.tot23[g] || 0);
-    return '<span><i style="background:' + infoG(g).c + '"></i>' + esc(nomeBreve(infoG(g))) + ' <b>' + a + '</b>' + (conVoti ? ' <small class="' + (d > 0 ? 'plus' : d < 0 ? 'minus' : '') + '">(' + (d ? segno(d, 0) : '=') + ')</small>' : '') + '</span>';
+    const a = fL[g] || 0, d = a - (t23[g] || 0);
+    return '<span><i style="background:' + infoG(g).c + '"></i>' + esc(senNome(g, unito)) + ' <b>' + a + '</b>' + (conVoti ? ' <small class="' + (d > 0 ? 'plus' : d < 0 ? 'minus' : '') + '">(' + (d ? segno(d, 0) : '=') + ')</small>' : '') + '</span>';
   }).join('') + '<span class="sen-nt">' + (conVoti ? (finali === col.length ? 'Eletti. ' : 'Eletti o in posizione utile sui voti scrutinati' + (assegnati < TOT ? ', ' + (TOT - assegnati) + ' ancora da assegnare' : '') + '. ') + 'Accanto, la variazione rispetto al 2023.' : '') + '</span>';
   /* i seggi più contesi, solo con i voti */
   const caldi = col.filter(d => es[d.k] && es[d.k].margine && es[d.k].eletti.length).sort((a, b) => es[a.k].margine.d - es[b.k].margine.d).slice(0, 4);
@@ -5054,7 +5058,8 @@ window.CARD = (function () {
   function card10(x, s) {
     const R = senRiassunto(), ig = formato === 'ig';
     const z = cornice(x, { badge: 'IL SENATO', kicker: s.ambito, title: titolo('c10', s), sub: R && R.conVoti ? R.TOT + ' senatori in ' + R.ncol + ' collegi' + (R.conVoti < R.ncol ? ' · eletti o in posizione utile, risultati in ' + R.conVoti + ' collegi' : ' · eletti') : '', fonte: fonteMin(s),
-      nota: 'Al Senato si votano i singoli candidati. Nelle province peninsulari, di solito il partito più votato elegge tre senatori e il secondo uno. Il conteggio comprende soltanto i senatori eletti direttamente dai cittadini.' });
+      nota: ig && R && R.tot && R.tot.SDP ? 'Si votano i singoli candidati e contano i senatori eletti direttamente. PSOE + SdP: il PSOE e Senado de Progreso (con IU e Más Madrid), insieme nel confronto con il 2023.'
+        : 'Al Senato si votano i singoli candidati. Nelle province peninsulari, di solito il partito più votato elegge tre senatori e il secondo uno. Il conteggio comprende soltanto i senatori eletti direttamente dai cittadini.' + (R && R.tot && R.tot.SDP ? ' PSOE + SdP: il PSOE e Senado de Progreso (PSOE, Izquierda Unida e Más Madrid), confrontati insieme con il 2023.' : '') });
     if (!R || !R.conVoti) return attesa(x, z, 'In attesa dei voti del Senato');
     const M = z.M, Wt = z.Wd - 2 * M, gs = ordineBlocchi(Object.keys(R.tot).filter(g => R.tot[g]), R.tot), nb = Object.values(R.tot).reduce((a, b) => a + b, 0) || 1;
     let bx = M; const by = z.y0, bh = ig ? 54 : 46;
@@ -5063,12 +5068,13 @@ window.CARD = (function () {
     /* la barra ha a sinistra il PSOE e alleati, a destra PP e Vox: le scritte seguono */
     T(x, 'PSOE e alleati ' + t.S, M, by + bh + 34, { font: F(800, ig ? 26 : 24), color: BLOCCHI.S.c });
     T(x, 'PP e Vox ' + t.D, z.Wd - M, by + bh + 34, { font: F(800, ig ? 26 : 24), color: BLOCCHI.D.c, align: 'right' });
-    const ord = Object.keys({ ...R.tot, ...SEN.tot23 }).filter(g => R.tot[g] || SEN.tot23[g]).sort((a, b) => (R.tot[b] || 0) - (R.tot[a] || 0)).slice(0, ig ? 10 : 8);
+    const unito = !!R.tot.SDP, tL = unito ? senAccorpa(R.tot) : R.tot, t23 = unito ? senAccorpa(SEN.tot23) : SEN.tot23;
+    const ord = Object.keys({ ...tL, ...t23 }).filter(g => tL[g] || t23[g]).sort((a, b) => (tL[b] || 0) - (tL[a] || 0)).slice(0, ig ? 10 : 8);
     const cols = ig ? 2 : 4, cw = Wt / cols, y0 = by + bh + (ig ? 96 : 84), rh = ig ? 64 : 58;
     ord.forEach((g, i) => {
-      const cx = M + (i % cols) * cw, cy = y0 + Math.floor(i / cols) * rh, p = infoG(g), n = R.tot[g] || 0, d = n - (SEN.tot23[g] || 0);
+      const cx = M + (i % cols) * cw, cy = y0 + Math.floor(i / cols) * rh, p = infoG(g), n = tL[g] || 0, d = n - (t23[g] || 0);
       fillRR(x, cx, cy - 18, 18, 18, 9, p.c);
-      T(x, cut(x, nomeBreve(p), cw - 150, F(700, 24)), cx + 28, cy, { font: F(700, 24) });
+      T(x, cut(x, senNome(g, unito, true), cw - 150, F(700, 24)), cx + 28, cy, { font: F(700, 24) });
       T(x, String(n), cx + cw - 70, cy + 2, { font: F(700, 32, 'serif'), align: 'right' });
       T(x, d ? segno(d, 0) : '=', cx + cw - 16, cy, { font: F(700, 20), align: 'right', color: d > 0 ? C.green : d < 0 ? C.red : C.t3 });
     });

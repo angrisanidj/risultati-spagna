@@ -4475,7 +4475,7 @@ function testoCondivisione() {
   const f = fonteAttiva();
   if (f.tipo === 'base') return 'Spagna, elezioni generali del 29 novembre: lo spoglio in diretta, con i 350 seggi, gli exit poll e la mappa delle province';
   const t = totBlocchi(f);
-  const chi = f.tipo === 'scrutinio' ? (f.frac >= 1 ? 'scrutinio concluso' : 'scrutinio ' + alPct(f.frac)) : f.tipo === 'exit' ? (f.sond ? 'sondaggio ' : 'exit poll ') + f.n : 'seggi';
+  const chi = f.tipo === 'scrutinio' ? (f.frac >= 0.999 ? 'scrutinio provvisorio concluso' : 'scrutinio ' + alPct(f.frac)) : f.tipo === 'exit' ? (f.sond ? 'sondaggio ' : 'exit poll ') + f.n : 'seggi';
   return 'Spagna, ' + chi + ': PP e Vox a ' + t.D + ' seggi su 350 (maggioranza a 176), PSOE e alleati a ' + t.S + '. Lo spoglio in diretta';
 }
 function linkSocial(rete) {
@@ -4679,12 +4679,12 @@ window.CARD = (function () {
   function snap() {
     const f = fonteAttiva(), D = S.D, t = totBlocchi(f);
     const conVoti = !!(D && D.naz.validi);
-    const scr = conVoti ? (D.naz.frac >= 1 ? 'Scrutinio concluso' : 'Scrutinio ' + alPct(D.naz.frac)) : '';
-    const scrF = conVoti ? (D.naz.frac >= 1 ? 'a scrutinio concluso' : 'con lo scrutinio ' + alPct(D.naz.frac)) : '';
+    const scr = conVoti ? (D.naz.frac >= 0.999 ? 'Scrutinio provvisorio concluso' : 'Scrutinio ' + alPct(D.naz.frac)) : '';
+    const scrF = conVoti ? (D.naz.frac >= 0.999 ? 'a scrutinio provvisorio concluso' : 'con lo scrutinio ' + alPct(D.naz.frac)) : '';
     return { f, D, t, conVoti, scr, scrF, ex: EXIT_ORDINE().map(exitDi).filter(Boolean), bil: bilici(), ambito: g('ambito').value, data: g('dataFonte').value };
   }
   const fonteMin = s => 'Fonte: Ministero dell’Interno, dati provvisori (' + s.data + ')';
-  const nomeF = f => f.tipo === 'scrutinio' ? 'Seggi sui voti scrutinati ' + alPct(f.frac) : f.tipo === 'exit' ? (f.sond ? 'Seggi stimati dal sondaggio ' + f.n : 'Seggi stimati da ' + (/exit poll/i.test(f.n) ? f.n : 'exit poll ' + f.n)) : f.tipo === 'proiez' ? 'Seggi stimati dalla proiezione sui dati comunali' : f.tipo === 'stima' ? 'Seggi stimati dalla media dei sondaggi' : f.tipo === 'manuale' ? 'Seggi inseriti dalla redazione' : 'Seggi del Congresso uscente';
+  const nomeF = f => f.tipo === 'scrutinio' ? (f.frac >= 0.999 ? 'Seggi a scrutinio provvisorio concluso' : 'Seggi sui voti scrutinati ' + alPct(f.frac)) : f.tipo === 'exit' ? (f.sond ? 'Seggi stimati dal sondaggio ' + f.n : 'Seggi stimati da ' + (/exit poll/i.test(f.n) ? f.n : 'exit poll ' + f.n)) : f.tipo === 'proiez' ? 'Seggi stimati dalla proiezione sui dati comunali' : f.tipo === 'stima' ? 'Seggi stimati dalla media dei sondaggi' : f.tipo === 'manuale' ? 'Seggi inseriti dalla redazione' : 'Seggi del Congresso uscente';
 
   /* ---------- 1 · i seggi ---------- */
   function card1(x, s) {

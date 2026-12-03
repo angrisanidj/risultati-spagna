@@ -1289,6 +1289,17 @@ body.mappa-aperta{overflow:hidden}
 const PARAM = new URLSearchParams(location.search);
 const PROVA = PARAM.get('prova') === '2023';
 const PROXY = PARAM.get('proxy') || 'https://spagna-2026-feed-proxy.vercel.app/api/mir';
+/* L'archivio: a scrutinio generale concluso i dati definitivi si salvano nel repository, in
+   dati/finale/ (strumenti/salva-definitivi.mjs). Se ci sono, la pagina li legge da lì, una volta
+   sola, e non interroga più il proxy né il Ministero. */
+const FINALE = 'dati/finale/';
+let ARCHIVIO = false;
+const FINALE_FILE = { '': 'escrutinio', 'senato=1': 'senato', 'comuni=tutti': 'comuni', 'affluenza=1': 'affluenza', 'affluenza=comuni': 'affluenza-comuni' };
+function fonteURL(q) {
+  if (ARCHIVIO) return FINALE + FINALE_FILE[q] + '.json';
+  if (!q) return PROXY;
+  const u = new URL(PROXY, location.href); u.search = ''; const [k, v] = q.split('='); u.searchParams.set(k, v); return u.href;
+}
 const SOLO_COPIA = PARAM.has('copia');
 const COPIA = 'dati/live/escrutinio.json';
 /* Il feed resta spento fino alla sera del voto: si accende da solo domenica 29 novembre alle
@@ -1505,7 +1516,16 @@ function elabora(R) {
     const g = {}, seg = {};
     liste.forEach(l => { g[l.g] = (g[l.g] || 0) + l.v; if (D.seggi[l.k]) seg[l.g] = (seg[l.g] || 0) + D.seggi[l.k]; });
     const frac = a.mesas ? a.esc / a.mesas : (a.pctEsc || 0) / 100;
-    circ[c] = { ...a, seggi, liste, D, g, seg, frac };
+    /* scrutinio generale: con i dati definitivi si rifà anche il riparto dei provvisori della notte,
+       per vedere cosa ha cambiato il voto dall'estero */
+    let segPro = null, gPro = null;
+    if (a.def && a.p) {
+      const lp = Object.entries(a.p).map(([k, [v]]) => { const p = P[k] || [k, '', '']; return { k, v, sigla: p[0], nome: p[1], g: gruppoDi(p[0], p[2], p[1]) }; }).sort((x, y) => y.v - x.v);
+      const Dp = a.validiPro > 0 ? dhondt(lp, a.validiPro, seggi) : { seggi: {} };
+      segPro = {}; gPro = {};
+      lp.forEach(l => { gPro[l.g] = (gPro[l.g] || 0) + l.v; if (Dp.seggi[l.k]) segPro[l.g] = (segPro[l.g] || 0) + Dp.seggi[l.k]; });
+    }
+    circ[c] = { ...a, seggi, liste, D, g, seg, frac, segPro, gPro };
     mesas += a.mesas || 0; esc += a.esc || 0; validi += a.validi || 0; bianche += a.bianche || 0; nulle += a.nulle || 0;
     votanti += a.votanti || 0; censo += a.censo || 0; censoEsc += a.censoEsc || 0;
     if (a.validi > 0) conVoti++;
@@ -1522,8 +1542,13 @@ function elabora(R) {
   naz.frac = naz.mesas ? naz.esc / naz.mesas : 0;
   if (n && n.pctEsc) naz.frac = n.pctEsc / 100;
   naz.aff = naz.censoEsc ? naz.votanti / naz.censoEsc : null;
-  return { circ, gv, gs, naz, conVoti, quando: R.quando ? new Date(R.quando) : null };
+  /* def: le circoscrizioni con i dati definitivi dello scrutinio generale (0 la sera del voto) */
+  const def = COD.filter(c => circ[c] && circ[c].def).length;
+  return { circ, gv, gs, naz, conVoti, def, quando: R.quando ? new Date(R.quando) : null };
 }
+/* i testi dello scrutinio generale: tutto definitivo, in corso, o ancora la notte */
+const defTutto = D => !!(D && D.def >= 52);
+const defStato = D => !D || !D.def ? '' : defTutto(D) ? 'Risultati definitivi, con il voto dall’estero' : 'Scrutinio generale in corso · ' + D.def + (D.def === 1 ? ' circoscrizione' : ' circoscrizioni') + ' su 52 con i dati definitivi';
 
 /* =====================================================================
    3 · FONTI DEI SEGGI
@@ -2008,6 +2033,7 @@ function ceraStima() {
   for (const c of COD) {
     const x = D.circ[c], cera = AFF.cera[c];
     if (!x || x.vuota || !x.validi || !x.liste || !x.liste.length || !cera || x.frac < FINE_SPOGLIO) continue;   /* a scrutinio parziale il voto estero peserebbe troppo */
+    if (x.def) continue;   /* con i dati definitivi il voto dall'estero è già contato: niente stima */
     const tot = Object.values(cera).reduce((a, b) => a + b, 0); if (!tot) continue;
     const prima = {}; for (const l of x.liste) if (!prima[l.g] || l.v > prima[l.g].v) prima[l.g] = l;
     const liste = x.liste.map(l => ({ ...l, v: l.v + (prima[l.g] === l ? cera[l.g] || 0 : 0) }));
@@ -2019,6 +2045,24 @@ function ceraStima() {
   return out;
 }
 
+/* COSA HA CAMBIATO IL VOTO DALL'ESTERO — dallo scrutinio generale: per ogni circoscrizione con i
+   dati definitivi, i seggi della notte (riparto sui provvisori) contro quelli definitivi. */
+function esteroCambi() {
+  const D = S.D, out = { prov: [], seg: {}, segPro: {}, voti: {}, votiTot: 0, n: 0 };
+  if (!D || !D.def) return out;
+  for (const c of COD) {
+    const x = D.circ[c]; if (!x || !x.def || !x.segPro) continue;
+    out.n++;
+    out.votiTot += Math.max(0, (x.validi || 0) - (x.validiPro || 0));
+    for (const g in x.g) out.voti[g] = (out.voti[g] || 0) + Math.max(0, x.g[g] - ((x.gPro || {})[g] || 0));
+    const gs = [...new Set([...Object.keys(x.seg), ...Object.keys(x.segPro)])], d = {};
+    for (const g of gs) { const v = (x.seg[g] || 0) - (x.segPro[g] || 0); if (v) d[g] = v; out.seg[g] = (out.seg[g] || 0) + (x.seg[g] || 0); out.segPro[g] = (out.segPro[g] || 0) + (x.segPro[g] || 0); }
+    if (Object.keys(d).length) out.prov.push({ c, n: CIRC[c][0], d });
+  }
+  out.spostati = out.prov.reduce((a, e) => a + Object.values(e.d).filter(v => v > 0).reduce((x, y) => x + y, 0), 0);
+  return out;
+}
+const esteroRiga = e => Object.entries(e.d).sort((a, b) => b[1] - a[1]).map(([g, v]) => nomeBreve(infoG(g)) + ' ' + segno(v, 0)).join(', ');
 function renderBilico() {
   const L = bilici();
   if (!L.length) {
@@ -2035,7 +2079,11 @@ function renderBilico() {
   }).join('');
   const C = ceraStima(), elenco = g => g.map(k => esc(nomeBreve(infoG(k)))).join(' e ');
   const pronte = COD.filter(c => S.D.circ[c] && !S.D.circ[c].vuota && S.D.circ[c].frac >= FINE_SPOGLIO).length;
-  if (AFF.cera) $('bilici').innerHTML += '<div class="cera"><h3>Quanto può pesare il voto dall’estero?</h3>' + (!pronte ? '<p>La stima compare per ciascuna provincia quando lo scrutinio raggiunge il 90% dei suoi seggi elettorali.</p>' : C.length
+  const E = esteroCambi();
+  if (E.n) $('bilici').innerHTML += '<div class="cera"><h3>Cosa ha cambiato il voto dall’estero</h3>' +
+    (E.prov.length ? E.prov.map(e => '<p><b>' + esc(e.n) + '</b>: ' + esc(esteroRiga(e)) + '</p>').join('') : '<p>' + (E.n === 52 ? 'In nessuna circoscrizione' : 'In nessuna delle ' + E.n + ' circoscrizioni con i dati definitivi') + ' il voto dall’estero sposta un seggio rispetto ai risultati della notte.</p>') +
+    '<p class="n">Confronto fra il riparto sui dati provvisori della notte e quello sui dati definitivi dello scrutinio generale, che comprendono il voto dei residenti all’estero: ' + nf(E.votiTot) + ' voti validi in più' + (E.n < 52 ? ', nelle ' + E.n + ' circoscrizioni già concluse' : '') + '.</p></div>';
+  else if (AFF.cera) $('bilici').innerHTML += '<div class="cera"><h3>Quanto può pesare il voto dall’estero?</h3>' + (!pronte ? '<p>La stima compare per ciascuna provincia quando lo scrutinio raggiunge il 90% dei suoi seggi elettorali.</p>' : C.length
     ? C.map(e => '<p><b>' + esc(e.n) + '</b>: con il voto dall’estero del 2023, ' + (e.perde.length && e.prende.length ? 'l’ultimo seggio passerebbe ' + (e.perde.length === 1 ? 'dal ' : 'da ') + elenco(e.perde) + ' ' + (e.prende.length === 1 ? 'al ' : 'a ') + elenco(e.prende) : e.prende.length ? 'un seggio in più per ' + elenco(e.prende) : 'un seggio in meno per ' + elenco(e.perde)) + ' (' + nf(e.voti) + ' voti dall’estero nel 2023).</p>').join('')
     : '<p>Nelle ' + pronte + ' circoscrizioni con almeno il 90% dei seggi elettorali scrutinati, il riparto resterebbe invariato anche aggiungendo i voti dei residenti all’estero del 2023.</p>') +
     '<p class="n">Il voto dei residenti all’estero viene conteggiato nello scrutinio generale, da venerdì 4 dicembre. Per stimarne il possibile effetto, ai risultati della notte aggiungiamo, partito per partito, i voti ottenuti all’estero nel 2023. Nel 2023 il voto estero fece passare un seggio di Madrid dal PSOE al PP.</p></div>';
@@ -2209,7 +2257,7 @@ async function aggiornaSenato(forza) {
   SEN.ultimo = Date.now();
   await caricaSenato();
   try {
-    const r = await conTimeout(PROXY + '?senato=1', { cache: 'no-cache' }, 30000);
+    const r = await conTimeout(fonteURL('senato=1'), { cache: 'no-cache' }, 30000);
     const j = await r.json().catch(() => null);
     if (!r.ok || !j || !Array.isArray(j.d)) throw new Error(j && j.errore ? j.errore : 'HTTP ' + r.status);
     SEN.live = senatoDaFeed(j); SEN.quando = j.quando; SEN.errore = '';
@@ -3368,8 +3416,7 @@ async function aggiornaComuni() {
   try {
     await caricaComuni();
     if (COM.stato !== 'ok') throw new Error('comuni del 2023 non caricati');
-    const u = new URL(PROXY); u.search = ''; u.searchParams.set('comuni', 'tutti');
-    const r = await conTimeout(u.href, { cache: 'no-cache' }, 40000);
+    const r = await conTimeout(fonteURL('comuni=tutti'), { cache: 'no-cache' }, 40000);
     const j = await r.json().catch(() => null);
     if (!r.ok || !j || !j.prov) throw new Error(j && j.errore ? j.errore : 'HTTP ' + r.status);
     COM.live = j.prov; COM.versione++; COM.errore = j.mancanti ? j.mancanti + ' province senza dati in questo aggiornamento' : '';
@@ -3378,7 +3425,7 @@ async function aggiornaComuni() {
   } catch (e) { COM.errore = e.message; }
   finally {
     COM.giro = false;
-    COM.timer = setTimeout(aggiornaComuni, typeof feedLento === 'function' && feedLento() ? 1800000 : COM_GIRO_MS);
+    if (!FEED.fermo && !ARCHIVIO) COM.timer = setTimeout(aggiornaComuni, typeof feedLento === 'function' && feedLento() ? 1800000 : COM_GIRO_MS);
   }
 }
 
@@ -3595,8 +3642,7 @@ function affBase() {
 }
 
 async function affScarica(par) {
-  const u = new URL(PROXY); u.search = ''; u.searchParams.set('affluenza', par);
-  const r = await conTimeout(u.toString(), { cache: 'no-cache' }, par === 'comuni' ? 60000 : 30000);
+  const r = await conTimeout(fonteURL('affluenza=' + par), { cache: 'no-cache' }, par === 'comuni' ? 60000 : 30000);
   const j = await r.json();
   if (!j || j.errore) throw new Error(j && j.errore || 'risposta vuota');
   return j;
@@ -4270,7 +4316,7 @@ async function scaricaFeed() {
   let motivo = '';
   if (!SOLO_COPIA) {
     try {
-      const r = await conTimeout(PROXY, { cache: 'no-cache' }, 30000);
+      const r = await conTimeout(fonteURL(''), { cache: 'no-cache' }, 30000);
       const j = await r.json().catch(() => null);
       if (r.ok && sembraRiassunto(j)) return { R: j, copia: false };
       motivo = j && j.errore ? j.errore : 'HTTP ' + r.status;
@@ -4306,11 +4352,11 @@ async function poll(forza) {
     const firma = hash(JSON.stringify(F.R));
     const quando = F.R.quando ? new Date(F.R.quando) : new Date();
     const di = F.copia ? 'copia del Ministero ' : 'Ministero ';
-    $('footProxy').textContent = F.copia ? 'Copia dei dati del Ministero pubblicata dalla redazione' : 'Proxy: ' + new URL(PROXY).host;
+    $('footProxy').textContent = ARCHIVIO ? 'Dati del Ministero salvati nell’archivio della pagina' : F.copia ? 'Copia dei dati del Ministero pubblicata dalla redazione' : 'Proxy: ' + new URL(PROXY).host;
     if (firma !== FEED.firma) { FEED.firma = firma; FEED.cambio = Date.now(); applica(F.R, 'feed', quando); if (!COM.timer && !COM.giro) aggiornaComuni(); }
     aggiornaSenato();
     const D = S.D;
-    setFeed(D && D.naz.validi ? (D.naz.frac >= 0.999 ? (matchMedia('(max-width: 640px)').matches ? 'Scrutinio provvisorio concluso alle ' + oraIT(quando) : 'Scrutinio provvisorio concluso · ' + di + oraIT(quando) + ' · i dati definitivi, con il voto dall’estero, da venerdì 4 dicembre') : 'In diretta · ' + di + oraIT(quando) + ' · scrutinio ' + pctScr(D.naz.frac)) : 'Collegamento attivo. Il Ministero non ha ancora pubblicato risultati.', 'ok');
+    setFeed(D && D.naz.validi && D.def ? (matchMedia('(max-width: 640px)').matches ? (defTutto(D) ? 'Risultati definitivi · ' : 'Scrutinio generale in corso · ') + oraIT(quando) : defStato(D) + ' · ' + di + oraIT(quando)) : D && D.naz.validi ? (D.naz.frac >= 0.999 ? (matchMedia('(max-width: 640px)').matches ? 'Scrutinio provvisorio concluso alle ' + oraIT(quando) : 'Scrutinio provvisorio concluso · ' + di + oraIT(quando) + ' · i dati definitivi, con il voto dall’estero, da venerdì 4 dicembre') : 'In diretta · ' + di + oraIT(quando) + ' · scrutinio ' + pctScr(D.naz.frac)) : 'Collegamento attivo. Il Ministero non ha ancora pubblicato risultati.', 'ok');
     $('lastUpdate').textContent = 'Ultimo dato: ' + oraIT(quando);
     avviso('');
   } catch (e) {
@@ -4319,11 +4365,18 @@ async function poll(forza) {
     if (S.dati && REDAZIONE) avviso('I dati del Ministero non sono al momento disponibili (' + e.message + '): la pagina mostra l’ultimo aggiornamento ricevuto.');
   } finally {
     FEED.busy = false;
-    if (!FEED.pausa) FEED.timer = setTimeout(poll, feedLento() ? 600000 : POLL_MS);
+    /* fine delle richieste: con l'archivio subito, altrimenti a dati definitivi in tutte le 52
+       circoscrizioni e senza cambiamenti da 30 minuti */
+    FEED.fermo = ARCHIVIO || (defTutto(S.D) && !!FEED.cambio && Date.now() - FEED.cambio > 30 * 60000);
+    if (FEED.fermo && S.D && S.D.naz.validi) setFeed(defTutto(S.D) ? (matchMedia('(max-width: 640px)').matches ? 'Risultati definitivi' : 'Risultati definitivi del Ministero dell’Interno, con il voto dall’estero · aggiornamento concluso') : 'Scrutinio provvisorio concluso · dati salvati nell’archivio della pagina', 'ok');
+    if (!FEED.pausa && !FEED.fermo) FEED.timer = setTimeout(poll, feedLento() ? (scrutinioGenerale() ? 120000 : 600000) : POLL_MS);
   }
 }
 /* a scrutinio provvisorio concluso, dopo 15 minuti senza cambiamenti, un controllo ogni 10 minuti
    (i comuni ogni 30): restano possibili le correzioni del Ministero, senza carico inutile */
+/* da venerdì 4 dicembre alle 7 a domenica 6 a mezzanotte (ora italiana) lo scrutinio generale può
+   aggiornare i dati in ogni momento: a riposo, un controllo ogni 2 minuti invece che ogni 10 */
+function scrutinioGenerale() { const t = Date.now(); return t >= Date.parse('2026-12-04T06:00:00Z') && t < Date.parse('2026-12-06T23:00:00Z'); }
 function feedLento() { return !!(S.D && S.D.naz.frac >= 0.999 && FEED.cambio && Date.now() - FEED.cambio > 15 * 60000); }
 const STIME_LETTURA = { timer: null, ultima: 0, inCorso: false };
 /* La prova degli exit poll: ?stime=prova legge gli exit poll da stime-prova.json invece che da
@@ -4475,7 +4528,7 @@ function testoCondivisione() {
   const f = fonteAttiva();
   if (f.tipo === 'base') return 'Spagna, elezioni generali del 29 novembre: lo spoglio in diretta, con i 350 seggi, gli exit poll e la mappa delle province';
   const t = totBlocchi(f);
-  const chi = f.tipo === 'scrutinio' ? (f.frac >= 0.999 ? 'scrutinio provvisorio concluso' : 'scrutinio ' + alPct(f.frac)) : f.tipo === 'exit' ? (f.sond ? 'sondaggio ' : 'exit poll ') + f.n : 'seggi';
+  const chi = f.tipo === 'scrutinio' ? (S.D && S.D.def ? (defTutto(S.D) ? 'risultati definitivi' : 'scrutinio generale in corso') : f.frac >= 0.999 ? 'scrutinio provvisorio concluso' : 'scrutinio ' + alPct(f.frac)) : f.tipo === 'exit' ? (f.sond ? 'sondaggio ' : 'exit poll ') + f.n : 'seggi';
   return 'Spagna, ' + chi + ': PP e Vox a ' + t.D + ' seggi su 350 (maggioranza a 176), PSOE e alleati a ' + t.S + '. Lo spoglio in diretta';
 }
 function linkSocial(rete) {
@@ -4612,6 +4665,8 @@ async function avvio() {
   caricaSenato().then(() => { renderSenato(); renderDettaglio(); });
   leggiStime();
   if (STIME_PROVA) { const b = $('testBadge'); b.textContent = PROVA ? 'Prova con i dati del 2023 · exit poll di prova' : 'Exit poll di prova'; b.classList.remove('hidden'); }
+  if (!PROVA && !PARAM.has('proxy')) { try { const r = await fetch(FINALE + 'escrutinio.json?t=' + Date.now(), { cache: 'no-store' }); ARCHIVIO = r.ok; } catch (_) { } }
+  if (ARCHIVIO) $('footProxy').textContent = 'Dati definitivi del Ministero salvati nell’archivio della pagina';
   if (PROVA) avviaProva();
   else poll(true);
   avviaAffluenza();
@@ -4679,12 +4734,12 @@ window.CARD = (function () {
   function snap() {
     const f = fonteAttiva(), D = S.D, t = totBlocchi(f);
     const conVoti = !!(D && D.naz.validi);
-    const scr = conVoti ? (D.naz.frac >= 0.999 ? 'Scrutinio provvisorio concluso' : 'Scrutinio ' + alPct(D.naz.frac)) : '';
-    const scrF = conVoti ? (D.naz.frac >= 0.999 ? 'a scrutinio provvisorio concluso' : 'con lo scrutinio ' + alPct(D.naz.frac)) : '';
+    const scr = conVoti ? (D.def ? (defTutto(D) ? 'Risultati definitivi, con il voto dall’estero' : 'Scrutinio generale in corso (' + D.def + ' circoscrizioni su 52)') : D.naz.frac >= 0.999 ? 'Scrutinio provvisorio concluso' : 'Scrutinio ' + alPct(D.naz.frac)) : '';
+    const scrF = conVoti ? (D.def ? (defTutto(D) ? 'con i risultati definitivi' : 'con lo scrutinio generale in corso') : D.naz.frac >= 0.999 ? 'a scrutinio provvisorio concluso' : 'con lo scrutinio ' + alPct(D.naz.frac)) : '';
     return { f, D, t, conVoti, scr, scrF, ex: EXIT_ORDINE().map(exitDi).filter(Boolean), bil: bilici(), ambito: g('ambito').value, data: g('dataFonte').value };
   }
-  const fonteMin = s => 'Fonte: Ministero dell’Interno, dati provvisori (' + s.data + ')';
-  const nomeF = f => f.tipo === 'scrutinio' ? (f.frac >= 0.999 ? 'Seggi a scrutinio provvisorio concluso' : 'Seggi sui voti scrutinati ' + alPct(f.frac)) : f.tipo === 'exit' ? (f.sond ? 'Seggi stimati dal sondaggio ' + f.n : 'Seggi stimati da ' + (/exit poll/i.test(f.n) ? f.n : 'exit poll ' + f.n)) : f.tipo === 'proiez' ? 'Seggi stimati dalla proiezione sui dati comunali' : f.tipo === 'stima' ? 'Seggi stimati dalla media dei sondaggi' : f.tipo === 'manuale' ? 'Seggi inseriti dalla redazione' : 'Seggi del Congresso uscente';
+  const fonteMin = s => 'Fonte: Ministero dell’Interno, ' + (s.D && s.D.def ? (defTutto(s.D) ? 'dati definitivi' : 'scrutinio generale in corso') : 'dati provvisori') + ' (' + s.data + ')';
+  const nomeF = f => f.tipo === 'scrutinio' ? (S.D && S.D.def ? (defTutto(S.D) ? 'Seggi definitivi, con il voto dall’estero' : 'Seggi con lo scrutinio generale in corso') : f.frac >= 0.999 ? 'Seggi a scrutinio provvisorio concluso' : 'Seggi sui voti scrutinati ' + alPct(f.frac)) : f.tipo === 'exit' ? (f.sond ? 'Seggi stimati dal sondaggio ' + f.n : 'Seggi stimati da ' + (/exit poll/i.test(f.n) ? f.n : 'exit poll ' + f.n)) : f.tipo === 'proiez' ? 'Seggi stimati dalla proiezione sui dati comunali' : f.tipo === 'stima' ? 'Seggi stimati dalla media dei sondaggi' : f.tipo === 'manuale' ? 'Seggi inseriti dalla redazione' : 'Seggi del Congresso uscente';
 
   /* ---------- 1 · i seggi ---------- */
   function card1(x, s) {
@@ -4849,6 +4904,35 @@ window.CARD = (function () {
       fillRR(x, xx, y - 20, 22, 22, 4, p.c);
       T(x, nomeBreve(p), xx + 36, y, { font: F(700, 26) });
       T(x, nf(n) + (n === 1 ? ' comune' : ' comuni'), xx + (ig ? 420 : 380), y, { font: F(600, 22), color: C.t2, align: 'right' });
+    });
+  }
+  /* ---------- 19 · cosa ha cambiato il voto dall'estero (scrutinio generale) ---------- */
+  function card19(x, s) {
+    const E = esteroCambi(), ig = formato === 'ig';
+    const z = cornice(x, { badge: 'IL VOTO DALL’ESTERO', kicker: s.ambito, title: titolo('c19', s), sub: E.n ? defStato(s.D) + (ig ? '' : ' · seggi della notte e seggi definitivi') : '', fonte: fonteMin(s),
+      nota: 'Confronto fra il riparto sui dati provvisori della notte e quello sui dati definitivi dello scrutinio generale, che comprendono il voto dei residenti all’estero.' });
+    if (!E.n) return attesa(x, z, 'In attesa dello scrutinio generale');
+    const M = z.M, gs = Object.keys(E.seg).filter(g => E.seg[g] || E.segPro[g]).sort((a, b) => (E.seg[b] || 0) - (E.seg[a] || 0)).slice(0, ig ? 8 : 7);
+    const colW = ig ? z.Wd - 2 * M : 820, top = z.y0 + 18, hr = Math.min(ig ? 54 : 52, (ig ? 470 : z.y1 - top) / (gs.length + 1));
+    T(x, 'PARTITO', M, z.y0, { font: F(800, 15), color: C.t3 });
+    T(x, 'VOTI DALL’ESTERO', M + colW * .52, z.y0, { font: F(800, 15), color: C.t3, align: 'right' });
+    T(x, E.n < 52 ? 'SEGGI NELLE CIRCOSCRIZIONI CONCLUSE' : 'SEGGI: NOTTE → DEFINITIVI', M + colW, z.y0, { font: F(800, 15), color: C.t3, align: 'right' });
+    gs.forEach((g, i) => {
+      const y = top + (i + .7) * hr, p = infoG(g), a = E.segPro[g] || 0, b = E.seg[g] || 0, d = b - a;
+      if (i) { x.fillStyle = C.line; x.fillRect(M, top + i * hr, colW, 1); }
+      fillRR(x, M, y - 16, 16, 16, 8, p.c);
+      T(x, cut(x, nomeBreve(p), colW * .3, F(700, 24)), M + 26, y, { font: F(700, 24) });
+      T(x, E.voti[g] ? '+' + nf(E.voti[g]) : '—', M + colW * .52, y, { font: F(600, 22), color: C.t2, align: 'right' });
+      T(x, a + ' → ' + b, M + colW - 70, y, { font: F(700, 26, 'serif'), align: 'right' });
+      T(x, d ? segno(d, 0) : '=', M + colW, y, { font: F(700, 22), color: d > 0 ? C.green : d < 0 ? C.red : C.t3, align: 'right' });
+    });
+    const lx = ig ? M : M + colW + 60, ly = ig ? top + (gs.length + 1) * hr + 20 : z.y0;
+    T(x, 'DOVE CAMBIA', lx, ly, { font: F(800, 15), color: C.t3 });
+    const righe = E.prov.length ? E.prov.slice(0, ig ? 5 : 8).map(e => [e.n, esteroRiga(e)]) : [['Nessun seggio cambia', E.n < 52 ? 'nelle ' + E.n + ' circoscrizioni concluse' : 'in nessuna circoscrizione']];
+    righe.forEach(([n, r], i) => {
+      const y = ly + 40 + i * 58;
+      T(x, cut(x, n, z.Wd - M - lx, F(700, 24)), lx, y, { font: F(700, 24) });
+      T(x, cut(x, r, z.Wd - M - lx, F(500, 20)), lx, y + 26, { font: F(500, 20), color: C.t2 });
     });
   }
   /* ---------- 4 · i seggi in bilico ---------- */
@@ -5163,6 +5247,7 @@ window.CARD = (function () {
     { id: 'c2', nome: 'Card 2 — Il voto', file: 'spagna_2_voto.png', fn: card2, ok: s => s.conVoti },
     { id: 'c3', nome: 'Card 3 — La mappa delle province', file: 'spagna_3_mappa.png', fn: card3, ok: s => s.conVoti },
     { id: 'c18', nome: 'Card 18 — La mappa dei comuni', file: 'spagna_18_mappa_comuni.png', fn: card18, ok: s => s.conVoti && !!comuniPrimi() },
+    { id: 'c19', nome: 'Card 19 — Il voto dall’estero', file: 'spagna_19_voto_estero.png', fn: card19, ok: s => !!(s.D && s.D.def) },
     { id: 'c17', nome: 'Card 17 — La mappa delle comunità autonome', file: 'spagna_17_mappa_comunita.png', fn: card17, ok: s => s.conVoti },
     { id: 'c4', nome: 'Card 4 — I seggi in bilico', file: 'spagna_4_bilico.png', fn: card4, ok: s => s.bil.length > 0 },
     { id: 'c5', nome: 'Card 5 — Exit poll e sondaggi delle 20', file: 'spagna_5_exit_poll.png', fn: card5, ok: s => s.ex.length > 0 },
@@ -5208,6 +5293,7 @@ window.CARD = (function () {
     if (id === 'c2') { if (!s.conVoti) return 'Il voto in Spagna, partito per partito'; const o = Object.entries(s.D.gv).sort((a, b) => b[1] - a[1]); return Il(o[0][0]) + ' è il primo partito con il ' + nf(o[0][1] / s.D.naz.validi * 100, 1) + '%. ' + Il(o[1][0]) + ' ottiene il ' + nf(o[1][1] / s.D.naz.validi * 100, 1) + '%'; }
     if (id === 'c3') return 'Il partito più votato in ogni circoscrizione';
     if (id === 'c17') return 'Il partito più votato in ogni comunità autonoma';
+    if (id === 'c19') { const E = esteroCambi(); if (!E.n) return 'Il voto dall’estero'; if (!E.spostati) return 'Il voto dall’estero non sposta nessun seggio' + (E.n < 52 ? ' nelle ' + E.n + ' circoscrizioni concluse' : ''); return 'Il voto dall’estero sposta ' + (E.spostati === 1 ? 'un seggio' : E.spostati + ' seggi') + (E.prov.length === 1 ? ' a ' + E.prov[0].n : ' in ' + E.prov.length + ' circoscrizioni'); }
     if (id === 'c18') { const P = comuniPrimi(); if (!P || !P.ord.length) return 'Il partito più votato comune per comune'; return Il(P.ord[0][0]) + ' è primo in ' + nf(P.ord[0][1]) + ' comuni su ' + nf(P.conDati) + (P.conDati < P.tot ? ' con risultati' : ''); }
     if (id === 'c16') return affTitolo16();
     if (id === 'c4') { const n = s.bil.filter(b => b.manca < 1000).length; return n ? 'Per ' + n + (n === 1 ? ' seggio' : ' seggi') + ' il margine è inferiore a mille voti' : 'L’ultimo seggio, provincia per provincia'; }
@@ -5235,6 +5321,7 @@ window.CARD = (function () {
     }
     if (id === 'c3') return '🗺️ Spagna, la mappa mostra il partito più votato in ciascuna delle 52 circoscrizioni.' + tag + u;
     if (id === 'c17') return '🗺️ Spagna, la mappa mostra il partito più votato nelle 17 comunità autonome e a Ceuta e Melilla.' + tag + u;
+    if (id === 'c19') { const E = esteroCambi(); if (!E.n) return ''; return '🌍 Spagna, lo scrutinio generale con il voto dall’estero' + (E.n < 52 ? ' (' + E.n + ' circoscrizioni su 52)' : '') + ': ' + (E.prov.length ? E.prov.slice(0, 4).map(e => e.n + ' ' + esteroRiga(e)).join('; ') + '.' : 'nessun seggio cambia rispetto ai risultati della notte.') + tag + u; }
     if (id === 'c18') { const P = comuniPrimi(); if (!P || !P.ord.length) return ''; return '🗺️ Spagna, il partito più votato comune per comune. ' + Il(P.ord[0][0]) + ' è primo in ' + nf(P.ord[0][1]) + ' comuni' + (P.ord[1] ? ', ' + IL(P.ord[1][0]) + ' in ' + nf(P.ord[1][1]) : '') + (P.conDati < P.tot ? ' (' + nf(P.conDati) + ' comuni con risultati su ' + nf(P.tot) + ').' : '.') + tag + u; }
     if (id === 'c16') { const L = affCcaaLista(); if (!L) return ''; const f = o => o.n + ' ' + segno(o.p - o.p23); return '🗳️ Spagna, l’affluenza ' + affNome(L.h) + ' nelle comunità autonome rispetto al 2023: ' + L.v.slice(0, 3).map(f).join(', ') + ' punti. In coda ' + f(L.v[L.v.length - 1]) + '.' + tag + u; }
     if (id === 'c4') { const b = s.bil[0]; return '⚖️ ' + (b ? 'A ' + b.n + ' ' + AL(b.b.g) + ' servirebbero ' + nf(b.manca) + ' voti in più per ottenere l’ultimo seggio, che con i voti scrutinati va ' + AL(b.a.g) + '.' : 'Spagna, i seggi in bilico circoscrizione per circoscrizione.') + tag + u; }

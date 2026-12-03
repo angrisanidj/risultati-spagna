@@ -11,7 +11,7 @@
    escrutinio = { fecha, mesasEscrutadas, votosValidos, votosBlancos, votosNulos, votosTotales,
    partidos: [{ siglas, codigo, nombre, votos, cargos, agrupaciones: [{ nivel: 1, siglas }] }] }.
    Ogni numero è una coppia { pro, def }: nel 2023, la sera del voto, erano uguali. Si legge pro,
-   e def se pro manca. Livelli: 1 Spagna, 20 comunità, 30 provincia (= circoscrizione), 90 comune.
+   e def se pro manca; dallo scrutinio generale si legge def (vedi usaDef). Livelli: 1 Spagna, 20 comunità, 30 provincia (= circoscrizione), 90 comune.
 
    Lo scopeId è il codice seguito dal livello, letto come numero decimale e scritto in
    esadecimale su 24 cifre: la Spagna («1» e 1 → 11) è 00…0b, Madrid («28» e 30 → 2830) è
@@ -39,6 +39,19 @@ const n = x => {
   return isFinite(v) ? v : 0;
 };
 
+/* Lo scrutinio generale (da venerdì 4 dicembre 2026): il Ministero aggiorna «def» con i dati
+   definitivi, voto dall'estero (CERA) compreso, mentre «pro» resta quello della notte. Un ambito
+   passa al definitivo quando almeno un numero di def è diverso da pro e def ha voti validi: def
+   a zero vuol dire «non ancora caricato», non un risultato. I provvisori restano in «p» per il
+   confronto (cosa ha cambiato il voto dall'estero). */
+const nDef = x => (x && typeof x === 'object' && x.def != null) ? n(x.def) : n(x);
+const diverso = x => !!x && typeof x === 'object' && x.def != null && x.pro != null && Number(x.def) !== Number(x.pro);
+export function usaDef(e) {
+  if (!e || !(nDef(e.votosValidos) > 0)) return false;
+  return ['votosValidos', 'votosTotales', 'mesasEscrutadas', 'votosBlancos', 'votosNulos'].some(k => diverso(e[k])) ||
+    (e.partidos || []).some(p => diverso(p.votos) || diverso(p.cargos));
+}
+
 /* La data di un ambito: una stringa ISO, o la coppia { pro, def } del 2026. */
 const data = f => (f && typeof f === 'object' ? f.pro || f.def : f) || null;
 
@@ -57,19 +70,22 @@ export function ambito(s, partiti, cat = CANDIDATURE.c) {
     esc: 0, votanti: 0, nulle: 0, bianche: 0, validi: 0, pctEsc: 0, v: {}, quando: null
   };
   if (!e) return out;
-  out.esc = n(e.mesasEscrutadas);
-  out.pctEsc = n(e.porcMesasEscrutadas);
-  out.votanti = n(e.votosTotales);
-  out.nulle = n(e.votosNulos);
-  out.bianche = n(e.votosBlancos);
-  out.validi = n(e.votosValidos);
-  out.censoEsc = n(e.censoNocheEscrutado) || n(e.censoEscrutado);
+  const def = usaDef(e), m = def ? nDef : n;
+  out.esc = m(e.mesasEscrutadas);
+  out.pctEsc = m(e.porcMesasEscrutadas);
+  out.votanti = m(e.votosTotales);
+  out.nulle = m(e.votosNulos);
+  out.bianche = m(e.votosBlancos);
+  out.validi = m(e.votosValidos);
+  out.censoEsc = m(e.censoNocheEscrutado) || m(e.censoEscrutado);
   out.quando = data(e.fecha);
+  if (def) { out.def = true; out.validiPro = n(e.votosValidos); out.p = {}; }
   for (const p of e.partidos || []) {
     const cod = String(p.codigo);
     if (!partiti[cod]) partiti[cod] = voce(p, cat);
-    const v = n(p.votos), seggi = n(p.cargos);
+    const v = m(p.votos), seggi = m(p.cargos);
     if (v || seggi) out.v[cod] = [v, seggi];
+    if (def && (n(p.votos) || n(p.cargos))) out.p[cod] = [n(p.votos), n(p.cargos)];
   }
   return out;
 }
@@ -91,7 +107,9 @@ export function riassumi(risposte) {
     for (const m of Array.isArray(r.mapa) ? r.mapa : []) visita(m);
   }
   const quando = [naz, ...Object.values(circ)].map(a => a && a.quando).filter(Boolean).sort().pop() || null;
-  return { quando, naz, circ, partiti };
+  /* def: quante circoscrizioni hanno già i dati definitivi dello scrutinio generale */
+  const def = Object.values(circ).filter(a => a.def).length;
+  return def ? { quando, naz, circ, partiti, def } : { quando, naz, circ, partiti };
 }
 
 /* I comuni di una provincia, dalla risposta con «mapa» al livello 90. Per ogni comune (codice
@@ -123,22 +141,22 @@ export function comuni(risposta) {
    si erano ipotizzati per il 2023 (partidos[].candidatos, electo/elegido).
    { quando, d: [ { codigo, nivel, n, mesas, esc, validi, partiti: { cod: [sigla, nome, seggi] },
                     cand: [[nome, cod, voti, eletto]] } ] } */
-const candidato = (c, cod) => [
+const candidato = (c, cod, m = n) => [
   [c.nombre, c.apellido1 || c.primerApellido, c.apellido2 || c.segundoApellido].filter(Boolean).join(' ') || c.nombreCompleto || '',
-  cod, n(c.votos), c.cargo === true || c.electo || c.elegido || c.electoProvisional ? 1 : 0];
+  cod, m(c.votos), c.cargo === true || c.electo || c.elegido || c.electoProvisional ? 1 : 0];
 
 export function senato(risposte) {
   const d = []; let quando = null;
   const visita = s => {
     const liv = Number(s && s.nivel); if (liv !== 30 && liv !== 70) return;
-    const e = s.escrutinio || {}, partiti = {}, cand = [];
+    const e = s.escrutinio || {}, partiti = {}, cand = [], def = usaDef(e), m = def ? nDef : n;
     for (const p of e.partidos || []) {
       const cod = String(p.codigo), [sigla, nome, naz] = voce(p, CANDIDATURE.s);
-      partiti[cod] = [sigla, nome, n(p.cargos), naz];
-      for (const c of p.candidatos || []) cand.push(candidato(c, cod));
+      partiti[cod] = [sigla, nome, m(p.cargos), naz];
+      for (const c of p.candidatos || []) cand.push(candidato(c, cod, m));
     }
-    for (const c of e.candidaturas || []) if (c && c.partido && c.partido.codigo != null) cand.push(candidato(c, String(c.partido.codigo)));
-    d.push({ codigo: String(s.codigo), nivel: liv, n: s.nombre || '', mesas: n(s.numMesas), esc: n(e.mesasEscrutadas), validi: n(e.votosValidos), partiti, cand: cand.sort((a, b) => b[2] - a[2]) });
+    for (const c of e.candidaturas || []) if (c && c.partido && c.partido.codigo != null) cand.push(candidato(c, String(c.partido.codigo), m));
+    d.push({ codigo: String(s.codigo), nivel: liv, n: s.nombre || '', mesas: m(s.numMesas), esc: m(e.mesasEscrutadas), validi: m(e.votosValidos), partiti, cand: cand.sort((a, b) => b[2] - a[2]), ...(def ? { def: true } : {}) });
     const f = data(e.fecha);
     if (f && (!quando || f > quando)) quando = f;
   };

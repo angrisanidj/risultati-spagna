@@ -2086,7 +2086,7 @@ function renderBilico() {
   else if (AFF.cera) $('bilici').innerHTML += '<div class="cera"><h3>Quanto può pesare il voto dall’estero?</h3>' + (!pronte ? '<p>La stima compare per ciascuna provincia quando lo scrutinio raggiunge il 90% dei suoi seggi elettorali.</p>' : C.length
     ? C.map(e => '<p><b>' + esc(e.n) + '</b>: con il voto dall’estero del 2023, ' + (e.perde.length && e.prende.length ? 'l’ultimo seggio passerebbe ' + (e.perde.length === 1 ? 'dal ' : 'da ') + elenco(e.perde) + ' ' + (e.prende.length === 1 ? 'al ' : 'a ') + elenco(e.prende) : e.prende.length ? 'un seggio in più per ' + elenco(e.prende) : 'un seggio in meno per ' + elenco(e.perde)) + ' (' + nf(e.voti) + ' voti dall’estero nel 2023).</p>').join('')
     : '<p>Nelle ' + pronte + ' circoscrizioni con almeno il 90% dei seggi elettorali scrutinati, il riparto resterebbe invariato anche aggiungendo i voti dei residenti all’estero del 2023.</p>') +
-    '<p class="n">Il voto dei residenti all’estero viene conteggiato nello scrutinio generale, da venerdì 4 dicembre. Per stimarne il possibile effetto, ai risultati della notte aggiungiamo, partito per partito, i voti ottenuti all’estero nel 2023. Nel 2023 il voto estero fece passare un seggio di Madrid dal PSOE al PP.</p></div>';
+    '<p class="n">Il voto dei residenti all’estero viene conteggiato nello scrutinio generale, iniziato venerdì 4 dicembre. Per stimarne il possibile effetto, ai risultati della notte aggiungiamo, partito per partito, i voti ottenuti all’estero nel 2023. Nel 2023 il voto estero fece passare un seggio di Madrid dal PSOE al PP.</p></div>';
   $('bilicoNote').textContent = 'Il margine indica quanti voti in più servirebbero alla lista che insegue per superare il quoziente che assegna l’ultimo seggio, a voti invariati per le altre liste. Il margine cambia con lo scrutinio. Anche i voti dei residenti all’estero (CERA), conteggiati nei giorni successivi, possono incidere sui seggi più contesi. Mostriamo le prime dodici circoscrizioni in ordine di margine crescente.';
 }
 
@@ -2425,7 +2425,7 @@ async function caricaStoria() {
     const r = await fetch(TR_REMOTO + '?t=' + Math.floor(Date.now() / 60000), { cache: 'no-store' });
     if (!r.ok) return;
     const j = await r.json();
-    if (!j || !Array.isArray(j.p) || !(Date.now() - Date.parse(j.quando) < 3 * 86400e3)) return;
+    if (!j || !Array.isArray(j.p) || !(Date.parse(j.quando) >= ATTIVA_FEED)) return;   /* la storia di questa elezione, anche giorni dopo */
     TR_SERVER = j.p.filter(q => q && isFinite(q.x)).sort((a, b) => a.x - b.x);
     trUnisci(); renderTraccia(); if (window.CARD) window.CARD.segnaSporco();
   } catch (_) { }
@@ -2434,7 +2434,7 @@ function caricaTraccia() {
   if (PROVA || REGISTRA) return;
   try {
     const n = JSON.parse(localStorage.getItem(TR_CHIAVE) || 'null');
-    if (n && Array.isArray(n.p) && Date.now() - (n.quando || 0) < 3 * 86400e3) TR.p = n.p.filter(p => p && isFinite(p.x));
+    if (n && Array.isArray(n.p) && (n.quando || 0) >= ATTIVA_FEED) TR.p = n.p.filter(p => p && isFinite(p.x));
   } catch (_) { }
 }
 /* Nella prova generale il grafico si ricostruisce da solo fino al punto del cursore, come in
@@ -4356,7 +4356,7 @@ async function poll(forza) {
     if (firma !== FEED.firma) { FEED.firma = firma; FEED.cambio = Date.now(); applica(F.R, 'feed', quando); if (!COM.timer && !COM.giro) aggiornaComuni(); }
     aggiornaSenato();
     const D = S.D;
-    setFeed(D && D.naz.validi && D.def ? (matchMedia('(max-width: 640px)').matches ? (defTutto(D) ? 'Risultati definitivi · ' : 'Scrutinio generale in corso · ') + oraIT(quando) : defStato(D) + ' · ' + di + oraIT(quando)) : D && D.naz.validi ? (D.naz.frac >= 0.999 ? (matchMedia('(max-width: 640px)').matches ? 'Scrutinio provvisorio concluso alle ' + oraIT(quando) : 'Scrutinio provvisorio concluso · ' + di + oraIT(quando) + ' · i dati definitivi, con il voto dall’estero, da venerdì 4 dicembre') : 'In diretta · ' + di + oraIT(quando) + ' · scrutinio ' + pctScr(D.naz.frac)) : 'Collegamento attivo. Il Ministero non ha ancora pubblicato risultati.', 'ok');
+    setFeed(D && D.naz.validi && D.def ? (matchMedia('(max-width: 640px)').matches ? (defTutto(D) ? 'Risultati definitivi · ' : 'Scrutinio generale in corso · ') + oraIT(quando) : defStato(D) + ' · ' + di + oraIT(quando)) : D && D.naz.validi ? (D.naz.frac >= 0.999 ? (matchMedia('(max-width: 640px)').matches ? 'Scrutinio provvisorio concluso alle ' + oraIT(quando) : 'Scrutinio provvisorio concluso · ' + di + oraIT(quando) + ' · i dati definitivi, con il voto dall’estero, non sono ancora stati pubblicati dal Ministero') : 'In diretta · ' + di + oraIT(quando) + ' · scrutinio ' + pctScr(D.naz.frac)) : 'Collegamento attivo. Il Ministero non ha ancora pubblicato risultati.', 'ok');
     $('lastUpdate').textContent = 'Ultimo dato: ' + oraIT(quando);
     avviso('');
   } catch (e) {

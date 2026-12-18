@@ -16,41 +16,43 @@
      MIR_BASE   indirizzo del sito dei risultati, con la barra finale
                 (predefinito https://resultados.29neleccionesgenerales.com/, l'indirizzo del
                 comunicato; il .es dei giorni prima era un ambiente di preparazione)
-     MIR_RUTA   percorso di un ambito, con {id} al posto dello scopeId
-                (predefinito backend-difu/scope/data/getScopeData/{id}/1/2/1/0)
-     MIR_MAPA   percorso della Spagna con le province dentro, una richiesta sola
-                (predefinito backend-difu/scope/data/getScopeData/{id}/1/2/1/1/30)
-     MIR_COMUNI percorso di una provincia con i comuni dentro
-                (predefinito backend-difu/scope/data/getScopeData/{id}/1/2/1/1/90: nel 2023 il
-                sito mostrava così la mappa dei comuni di una provincia, da verificare)
-     MIR_SENATO percorso della Spagna con le province dentro, per il Senato (elezione 3)
-                (predefinito backend-difu/scope/data/getScopeData/{id}/2/3/1/1/30: nel 2023 il
-                sito chiedeva il Senato con «2/3» al posto di «1/2», da verificare)
-     MIR_SENATO_ISOLE lo stesso per una provincia con le sue isole (livello 70)
-                (predefinito backend-difu/scope/data/getScopeData/{id}/2/3/1/1/70)
+     MIR_RUTA   percorso di una provincia completa, con {id} al posto dello scopeId
+                (predefinito …/getScopeDataTopPartidosGanadores/{id}/1/2/1/1/90)
+     MIR_MAPA   percorso della Spagna completa, con le province ridotte dentro
+                (predefinito …/getScopeDataTopPartidosGanadores/{id}/1/2/1/1/30)
+     MIR_COMUNI percorso di una provincia con i comuni dentro (stesso file di MIR_RUTA)
+     MIR_SENATO percorso di una circoscrizione del Senato (provincia o isola), completa
+                (predefinito …/getScopeDataTopPartidosGanadores/{id}/2/3/1/1/90)
      MIR_AFF    la Spagna con le province, nel «momento» diurno (0 al posto di 1): l'affluenza
                 (predefinito backend-difu/scope/data/getScopeData/{id}/1/2/0/1/30)
      MIR_AFF_COMUNI lo stesso per una provincia con i suoi comuni
                 (predefinito backend-difu/scope/data/getScopeData/{id}/1/2/0/1/90)
 
-   Una lettura prova prima MIR_MAPA (una richiesta). Se la risposta non contiene le 52
-   province, chiede le province una per una, 6 alla volta. La cache del CDN di Vercel
-   (s-maxage=20) fa sì che molti lettori aperti generino al massimo un giro ogni 20 secondi.
-   I comuni si chiedono tutti insieme (?comuni=tutti), dopo i primi voti contati: servono alla
-   mappa dei comuni e alla proiezione dello spoglio. La risposta resta in cache 90 secondi:
-   al massimo 52 richieste al Ministero ogni 90 secondi, comunque vada il traffico. */
+   Una lettura chiede la Spagna e poi le 52 province, 4 alla volta (53 richieste). La cache del
+   CDN di Vercel (s-maxage=120) fa sì che molti lettori aperti generino al massimo un giro ogni
+   due minuti; il Senato (60 richieste) al massimo uno ogni cinque. I comuni si chiedono tutti
+   insieme (?comuni=tutti): al massimo 52 richieste al Ministero ogni due minuti. */
 
 import { scopeId, PROVINCE, riassumi, valido, comuni, senato, affluenza } from '../lib/normalizza.js';
 
 const BASE = process.env.MIR_BASE || 'https://resultados.29neleccionesgenerales.com/';
-const RUTA = process.env.MIR_RUTA || 'backend-difu/scope/data/getScopeData/{id}/1/2/1/0';
-const MAPA = process.env.MIR_MAPA || 'backend-difu/scope/data/getScopeData/{id}/1/2/1/1/30';
-const COMUNI = process.env.MIR_COMUNI || 'backend-difu/scope/data/getScopeData/{id}/1/2/1/1/90';
-const SENATO = process.env.MIR_SENATO || 'backend-difu/scope/data/getScopeData/{id}/2/3/1/1/30';
-const SENATO_ISOLE = process.env.MIR_SENATO_ISOLE || 'backend-difu/scope/data/getScopeData/{id}/2/3/1/1/70';
+/* Dal 18 dicembre 2026 il Ministero non pubblica più i file «getScopeData» dei risultati (404):
+   restano solo i «getScopeDataTopPartidosGanadores». In questi l'ambito chiesto ha tutte le
+   candidature, ma quelli dentro «mapa» solo le prime (al Congresso quelle con seggi, nei comuni
+   le prime tre, al Senato i seggi senza voti né candidati). Per questo ogni provincia e ogni
+   circoscrizione del Senato si chiede a sé, con il suo file. Non esiste più il file di un ambito
+   senza «mapa»: una provincia si chiede con i suoi comuni (livello 90). L'affluenza resta su
+   getScopeData, che per il «momento» diurno risponde ancora. */
+const TOP = 'backend-difu/scope/data/getScopeDataTopPartidosGanadores/';
+const RUTA = process.env.MIR_RUTA || TOP + '{id}/1/2/1/1/90';
+const MAPA = process.env.MIR_MAPA || TOP + '{id}/1/2/1/1/30';
+const COMUNI = process.env.MIR_COMUNI || TOP + '{id}/1/2/1/1/90';
+const SENATO = process.env.MIR_SENATO || TOP + '{id}/2/3/1/1/90';
 const AFF = process.env.MIR_AFF || 'backend-difu/scope/data/getScopeData/{id}/1/2/0/1/30';
 const AFF_COMUNI = process.env.MIR_AFF_COMUNI || 'backend-difu/scope/data/getScopeData/{id}/1/2/0/1/90';
 const PROV_ISOLE = ['07', '35', '38'];
+/* Le 11 isole del Senato (codice e livello 70), verificate il 18/12/2026 sul sito del Ministero */
+const ISOLE = ['071', '072', '073', '074', '351', '352', '353', '384', '385', '386', '387'];
 const ESPANA = scopeId(1, 1);
 
 /* Origini ammesse. Aggiungi qui il dominio se la pagina va anche altrove. */
@@ -116,22 +118,17 @@ async function aGruppi(lista, k, fn) {
 }
 
 async function leggiTutto() {
-  /* prima la Spagna con le province dentro, in una richiesta */
-  let naz = null, modo = 'mapa';
-  try {
-    naz = await json(url(MAPA, ESPANA));
-    const R = riassumi([naz]);
-    if (Object.keys(R.circ).length === 52) return { R, modo, errori: 0 };
-  } catch (e) { if (limitato(e.stato) || e.stato >= 500) throw e; }   /* il Ministero è in difficoltà: 53 richieste in più non aiutano */
-  /* altrimenti la Spagna e le 52 province una per una */
-  modo = 'province';
-  const ris = await aGruppi(['1', ...PROVINCE], 6, c => json(url(RUTA, c === '1' ? ESPANA : scopeId(c, 30))));
+  /* la Spagna, con tutte le candidature; le province dentro «mapa» hanno solo quelle con seggi */
+  const naz = await json(url(MAPA, ESPANA));
+  /* poi le 52 province, ognuna con il suo file completo, 4 alla volta. Vengono dopo la Spagna:
+     nel riassunto prendono il posto delle province ridotte di «mapa». */
+  const ris = await aGruppi(PROVINCE, 4, c => json(url(RUTA, scopeId(c, 30))));
   const errori = ris.filter(r => r && r.errore);
   const lim = errori.find(r => limitato(r.errore.stato));
   if (lim) throw lim.errore;
-  const R = riassumi(ris.filter(r => r && !r.errore).concat(naz ? [naz] : []));
+  const R = riassumi([naz, ...ris.filter(r => r && !r.errore)]);
   if (!valido(R)) { const e = errori[0] ? errori[0].errore : new Error('nessun ambito leggibile'); throw e; }
-  return { R, modo, errori: errori.length };
+  return { R, modo: 'province ' + (52 - errori.length) + '/52', errori: errori.length };
 }
 
 export default async function handler(req, res) {
@@ -148,7 +145,7 @@ export default async function handler(req, res) {
 
   if (q.diag) {
     const out = { regione: process.env.VERCEL_REGION || 'sconosciuta', quando: new Date().toISOString(), base: BASE, prove: [] };
-    for (const [nome, u] of [['spagna+province', url(MAPA, ESPANA)], ['spagna', url(RUTA, ESPANA)], ['madrid', url(RUTA, scopeId(28, 30))], ['soria+comuni', url(COMUNI, scopeId(42, 30))]]) {
+    for (const [nome, u] of [['spagna+province', url(MAPA, ESPANA)], ['madrid+comuni', url(RUTA, scopeId(28, 30))], ['senato madrid', url(SENATO, scopeId(28, 30))], ['senato la palma', url(SENATO, scopeId('385', 70))], ['affluenza', url(AFF, ESPANA)]]) {
       const t0 = Date.now();
       try {
         const r = await scarica(u, 10000);
@@ -204,8 +201,10 @@ async function leggiAmbito(q, res) {
   }
 
   if (q.senato) {
-    /* la Spagna con le province, poi le tre province con le isole: quattro richieste */
-    const ris = await aGruppi([['1', SENATO], ...PROV_ISOLE.map(c => [c, SENATO_ISOLE])], 2, ([c, ruta]) => json(url(ruta, c === '1' ? ESPANA : scopeId(c, 30))));
+    /* le 49 province che eleggono senatori in proprio (non Baleari, Las Palmas e Santa Cruz de
+       Tenerife) e le 11 isole: 60 richieste, 4 alla volta, ognuna con candidati e voti */
+    const ids = PROVINCE.filter(c => !PROV_ISOLE.includes(c)).map(c => scopeId(c, 30)).concat(ISOLE.map(c => scopeId(c, 70)));
+    const ris = await aGruppi(ids, 4, id => json(url(SENATO, id)));
     const ok = ris.filter(r => r && !r.errore);
     const lim = ris.find(r => r && r.errore && limitato(r.errore.stato));
     if (!ok.length) {
@@ -214,7 +213,7 @@ async function leggiAmbito(q, res) {
       return res.status(502).json({ errore: 'Senato non disponibile: ' + (e ? e.errore.message : 'nessuna risposta'), stato: e && e.errore.stato || 0 });
     }
     const S = senato(ok);
-    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=30, stale-while-revalidate=60');
+    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=300, stale-while-revalidate=600');
     return res.status(200).json({ ...S, mancanti: ris.length - ok.length });
   }
 
@@ -286,7 +285,7 @@ async function leggiAmbito(q, res) {
   if (q.grezzo) {
     const c = String(q.grezzo);
     try {
-      const j = await json(url(RUTA, c === '1' ? ESPANA : scopeId(c, 30)));
+      const j = await json(c === '1' ? url(MAPA, ESPANA) : url(RUTA, scopeId(c, 30)));
       res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=20, stale-while-revalidate=40');
       return res.status(200).json(j);
     } catch (e) {
@@ -298,8 +297,9 @@ async function leggiAmbito(q, res) {
   try {
     const { R, modo, errori } = await leggiTutto();
     res.setHeader('X-Mir-Fetched', new Date().toISOString());
-    res.setHeader('X-Mir-Modo', modo + (errori ? ' (' + errori + ' ambiti mancanti)' : ''));
-    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=20, stale-while-revalidate=40');
+    res.setHeader('X-Mir-Modo', modo);
+    /* 53 richieste a giro: al massimo un giro ogni due minuti (la pagina ora legge ogni 10) */
+    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=120, stale-while-revalidate=240');
     return res.status(200).json(R);
   } catch (e) {
     const s = e && e.stato || 0;

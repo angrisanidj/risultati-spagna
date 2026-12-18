@@ -150,12 +150,15 @@ export function senato(risposte) {
   const visita = s => {
     const liv = Number(s && s.nivel); if (liv !== 30 && liv !== 70) return;
     const e = s.escrutinio || {}, partiti = {}, cand = [], def = usaDef(e), m = def ? nDef : n;
+    /* dal 18/12/2026 gli stessi candidati stanno sia in candidaturas sia in partidos[].candidatos:
+       si leggono da candidaturas, e dalle candidature solo se candidaturas manca */
+    const tutti = (e.candidaturas || []).filter(c => c && c.partido && c.partido.codigo != null);
     for (const p of e.partidos || []) {
       const cod = String(p.codigo), [sigla, nome, naz] = voce(p, CANDIDATURE.s);
       partiti[cod] = [sigla, nome, m(p.cargos), naz];
-      for (const c of p.candidatos || []) cand.push(candidato(c, cod, m));
+      if (!tutti.length) for (const c of p.candidatos || []) cand.push(candidato(c, cod, m));
     }
-    for (const c of e.candidaturas || []) if (c && c.partido && c.partido.codigo != null) cand.push(candidato(c, String(c.partido.codigo), m));
+    for (const c of tutti) cand.push(candidato(c, String(c.partido.codigo), m));
     d.push({ codigo: String(s.codigo), nivel: liv, n: s.nombre || '', mesas: m(s.numMesas), esc: m(e.mesasEscrutadas), validi: m(e.votosValidos), partiti, cand: cand.sort((a, b) => b[2] - a[2]), ...(def ? { def: true } : {}) });
     const f = data(e.fecha);
     if (f && (!quando || f > quando)) quando = f;

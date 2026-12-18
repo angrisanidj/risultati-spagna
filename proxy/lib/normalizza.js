@@ -116,11 +116,16 @@ export function riassumi(risposte) {
    INE di cinque cifre) lo stesso schema di dati/comuni2023.json, più i seggi elettorali contati:
    [nome, seggi elettorali, censo, bianche, nulle, validi, [codice, voti, …], scrutinati].
    Le candidature hanno il codice del Ministero per questa elezione, con sigla e nome in «partiti». */
-export function comuni(risposta) {
+export function comuni(risposta, aff) {
   const partiti = {}, m = {};
   let quando = null;
+  /* iscritti e seggi elettorali dei comuni dal file dell'affluenza, se c'è (serve ai file ridotti) */
+  const A = {};
+  for (const r of [].concat(aff || [])) for (const x of r && Array.isArray(r.mapa) ? r.mapa : []) if (x && Number(x.nivel) === 90) A[String(x.codigo).padStart(5, '0')] = x;
   const visita = s => {
     if (!s || Number(s.nivel) !== 90) return;
+    const e = s.escrutinio;
+    if (e && e.votosValidos == null && Array.isArray(e.partidos)) { m[String(s.codigo).padStart(5, '0')] = ridotto(s, A[String(s.codigo).padStart(5, '0')], partiti); return; }
     const a = ambito(s, partiti);
     const flat = Object.entries(a.v).sort((x, y) => y[1][0] - x[1][0]).flatMap(([k, [v]]) => [Number(k), v]);
     m[String(s.codigo).padStart(5, '0')] = [a.n, a.mesas, a.censo, a.bianche, a.nulle, a.validi, flat, a.esc];
@@ -130,8 +135,51 @@ export function comuni(risposta) {
     if (!r) continue;
     visita(r.scope || r);
     for (const x of Array.isArray(r.mapa) ? r.mapa : []) visita(x);
+    /* nei file ridotti i comuni non hanno data: vale quella della provincia */
+    const f = r.scope && r.scope.escrutinio && data(r.scope.escrutinio.fecha);
+    if (!quando && f && Object.keys(m).length) quando = f;
   }
   return { quando, m, partiti: Object.fromEntries(Object.entries(partiti).map(([k, p]) => [k, [p[0], p[1]]])) };
+}
+
+/* Un comune dal file ridotto del Ministero (dal 18/12/2026): solo i primi tre partiti, con voti e
+   percentuale sui voti validi, i votanti e la percentuale di iscritti scrutinati. Si ricostruisce:
+   - i voti validi, dall'intero che dà le stesse percentuali (troncate a due decimali, come
+     avverte il sito) a tutti e tre i partiti; si sceglie il più vicino al calcolo diretto;
+   - le schede nulle, come votanti meno validi (in Spagna le bianche sono voti validi, e restano
+     a zero perché il file non le dà);
+   - iscritti e seggi elettorali, dal file dell'affluenza (aff); gli scrutinati dalla percentuale.
+   Gli altri partiti del comune mancano. */
+function ridotto(s, a, partiti) {
+  const e = s.escrutinio;
+  const def = (e.partidos || []).some(p => diverso(p.votos)) || diverso(e.votosTotales), m = def ? nDef : n;
+  const ps = [];
+  for (const p of e.partidos) {
+    const cod = String(p.codigo);
+    if (!partiti[cod]) partiti[cod] = voce(p, CANDIDATURE.c);
+    const v = m(p.votos); if (v > 0) ps.push({ cod, v, q: m(p.porcentaje) });
+  }
+  ps.sort((x, y) => y.v - x.v);
+  const votanti = m(e.votosTotales), somma = ps.reduce((t, p) => t + p.v, 0);
+  const validi = stimaValidi(ps, somma, votanti);
+  const mesas = a ? n(a.numMesas) : 0, censo = a ? n(a.censoNoche) || n(a.censoINE) : 0;
+  const pc = m(e.porcCensoNocheEscrutado), esc = pc >= 100 ? mesas : Math.round(mesas * pc / 100);
+  return [s.nombre || (a && a.nombre) || '', mesas, censo, 0, Math.max(0, votanti - validi), validi, ps.flatMap(p => [Number(p.cod), p.v]), esc];
+}
+function stimaValidi(ps, somma, votanti) {
+  const top = ps.find(p => p.q > 0);
+  if (!top) return somma;
+  const c = top.v * 100 / top.q;
+  const tronca = (v, V) => Math.floor(v * 10000 / V + 1e-7) / 100, arrot = (v, V) => Math.round(v * 10000 / V) / 100;
+  const tutti = (f, V) => ps.every(p => !(p.q > 0) || Math.abs(f(p.v, V) - p.q) < 1e-6);
+  const lo = Math.max(somma, Math.floor(top.v * 100 / (top.q + 0.01)) - 1);
+  const hi = Math.min(votanti > 0 ? votanti : Infinity, Math.ceil(top.v * 100 / Math.max(top.q - 0.01, 0.005)) + 1);
+  for (const f of [tronca, arrot]) {
+    let meglio = null;
+    for (let V = lo; V <= hi; V++) if (tutti(f, V) && (meglio == null || Math.abs(V - c) < Math.abs(meglio - c))) meglio = V;
+    if (meglio != null) return meglio;
+  }
+  return Math.max(somma, Math.min(votanti > 0 ? votanti : Infinity, Math.round(c)));
 }
 
 /* Il Senato: ogni circoscrizione (una provincia, livello 30, o un'isola, livello 70) con i

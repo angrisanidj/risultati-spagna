@@ -31,9 +31,19 @@
    Una lettura chiede la Spagna e poi le 52 province, 4 alla volta (53 richieste). La cache del
    CDN di Vercel (s-maxage=120) fa sì che molti lettori aperti generino al massimo un giro ogni
    due minuti; il Senato (60 richieste) al massimo uno ogni cinque. I comuni si chiedono tutti
-   insieme (?comuni=tutti): al massimo 52 richieste al Ministero ogni due minuti. */
+   insieme (?comuni=tutti), con l'affluenza che dà iscritti e seggi elettorali: al massimo 104
+   richieste al Ministero ogni cinque minuti. */
 
 import { scopeId, PROVINCE, riassumi, valido, comuni, senato, affluenza } from '../lib/normalizza.js';
+import { readFileSync } from 'fs';
+
+/* I comuni completi, dal dossier dei risultati provvisori che il Ministero ha pubblicato il
+   3 dicembre 2026 (PDF, pagina «Descargas» del sito), convertiti con strumenti/dossier-comuni.mjs:
+   8.132 comuni con tutte le liste, bianche e nulle; i comuni sommati danno esattamente i voti di
+   ogni provincia. Dal 18 dicembre i file del sito danno solo i primi tre partiti di ogni comune:
+   finché c'è il dossier, i comuni si leggono da qui, senza richieste al Ministero. */
+let DOSSIER = null;
+try { DOSSIER = JSON.parse(readFileSync(new URL('../dati/comuni-dossier.json', import.meta.url), 'utf8')); } catch (_) { DOSSIER = null; }
 
 const BASE = process.env.MIR_BASE || 'https://resultados.29neleccionesgenerales.com/';
 /* Dal 18 dicembre 2026 il Ministero non pubblica più i file «getScopeData» dei risultati (404):
@@ -106,6 +116,13 @@ async function json(u) {
   try { return JSON.parse(t); } catch (_) {
     const e = new Error('risposta non JSON (' + t.slice(0, 60).replace(/\s+/g, ' ') + ')'); e.stato = r.status; throw e;
   }
+}
+
+/* I comuni di una provincia: il file dei risultati, ridotto ai primi tre partiti, più quello
+   dell'affluenza per iscritti e seggi elettorali (se non risponde, i comuni restano senza) */
+async function conAffluenza(c) {
+  const [r, a] = await Promise.all([json(url(COMUNI, scopeId(c, 30))), json(url(AFF_COMUNI, scopeId(c, 30))).catch(() => null)]);
+  return comuni(r, a);
 }
 
 async function aGruppi(lista, k, fn) {
@@ -250,9 +267,17 @@ async function leggiAmbito(q, res) {
     return res.status(200).json(out);
   }
 
+  if (q.comuni && DOSSIER) {
+    res.setHeader('X-Mir-Modo', 'comuni dal dossier del Ministero del 3 dicembre');
+    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=3600, stale-while-revalidate=7200');
+    if (q.comuni === 'tutti') return res.status(200).json({ quando: DOSSIER.quando, fonte: DOSSIER.fonte, prov: DOSSIER.prov, mancanti: 0 });
+    const P = DOSSIER.prov[String(q.comuni)];
+    if (P) return res.status(200).json({ quando: DOSSIER.quando, fonte: DOSSIER.fonte, m: P.m, partiti: P.partiti });
+  }
+
   if (q.comuni === 'tutti') {
     /* le 52 province, 6 alla volta; una provincia che non risponde resta fuori da questo giro */
-    const ris = await aGruppi(PROVINCE, 3, c => json(url(COMUNI, scopeId(c, 30))).then(comuni));
+    const ris = await aGruppi(PROVINCE, 3, c => conAffluenza(c));
     const prov = {}; let quando = null, errori = 0, lim = false;
     ris.forEach((C, i) => {
       if (!C || C.errore) { errori++; if (C && C.errore && limitato(C.errore.stato)) lim = true; return; }
@@ -266,13 +291,14 @@ async function leggiAmbito(q, res) {
       return res.status(502).json({ errore: 'Comuni non disponibili: ' + (e ? e.errore.message : 'nessun comune nelle risposte'), stato: e && e.errore.stato || 0 });
     }
     res.setHeader('X-Mir-Modo', 'comuni ' + Object.keys(prov).length + '/52');
-    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=90, stale-while-revalidate=120');
+    /* 104 richieste a giro (risultati e affluenza): al massimo uno ogni cinque minuti */
+    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=300, stale-while-revalidate=600');
     return res.status(200).json({ quando, prov, mancanti: errori });
   }
 
   if (q.comuni) {
     try {
-      const C = comuni(await json(url(COMUNI, scopeId(String(q.comuni), 30))));
+      const C = await conAffluenza(String(q.comuni));
       if (!Object.keys(C.m).length) throw Object.assign(new Error('nessun comune nella risposta'), { stato: 200 });
       res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=90, stale-while-revalidate=120');
       return res.status(200).json(C);

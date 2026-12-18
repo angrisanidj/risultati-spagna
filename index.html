@@ -3327,6 +3327,8 @@ function dettaglioComune(ine) {
   if (S.mapLiv === 'com' && d && d.x[5]) {
     h += '<div class="dm">Scrutinio ' + pctScr(d.frac) + ' · ' + nf(d.x[5]) + ' voti validi' + (d.x[2] ? ' · elettori ' + nf(d.x[2]) : '') + '</div>';
     h += intest('Partito', '±2023') + righePartiti(d.g, d.x[5], COM.q23[ine]) + '</div>';
+    /* dal 18 dicembre il Ministero dà per ogni comune solo i tre partiti più votati */
+    if (d.x[6].length <= 6 && !d.x[3]) h += '<div class="cmp">Per ogni comune il Ministero pubblica ora soltanto i tre partiti più votati.</div>';
   } else if (S.mapLiv === 'com') {
     h += '<div class="dm">' + (ciSonoComuniLive() ? 'In attesa dei primi risultati.' : 'I risultati di questa elezione non sono ancora disponibili.') + '</div>';
   }

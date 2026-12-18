@@ -1,4 +1,4 @@
 {
   "regions": ["cdg1"],
-  "functions": { "api/mir.js": { "maxDuration": 25 } }
+  "functions": { "api/mir.js": { "maxDuration": 25, "includeFiles": "dati/**" } }
 }
